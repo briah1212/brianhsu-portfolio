@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Board } from "@/components/board/Board";
 import { Container } from "@/components/site/Container";
 import { Eyebrow } from "@/components/site/Eyebrow";
 import { FactsBar } from "@/components/site/FactsBar";
@@ -9,6 +10,7 @@ import { Icon } from "@/components/site/Icon";
 import { NumberedSection } from "@/components/site/NumberedSection";
 import { PartsList } from "@/components/site/PartsList";
 import { PrevNext } from "@/components/site/PrevNext";
+import { BOARDS } from "@/content/boards";
 import { getNeighbors, getProject, PROJECTS } from "@/content/projects";
 import { projectLabel } from "@/content/projects/labels";
 
@@ -30,11 +32,10 @@ export async function generateMetadata({
   return { title: project.title, description: project.summary };
 }
 
-export default async function ProjectPage({
-  params,
-}: ProjectPageProps) {
+export default async function ProjectPage({ params }: ProjectPageProps) {
   const project = getProject((await params).slug);
   if (!project) notFound();
+  const board = BOARDS[project.slug];
 
   return (
     <Container className="flex flex-col gap-12 pb-24 pt-7">
@@ -56,16 +57,20 @@ export default async function ProjectPage({
         </p>
       </header>
 
-      <Image
-        src={project.cover.src}
-        alt={project.cover.alt}
-        width={1600}
-        height={1000}
-        sizes="(min-width: 1200px) 1136px, 100vw"
-        quality={90}
-        preload
-        className="aspect-[16/10] w-full rounded-panel border-2 border-navy object-cover shadow-panel"
-      />
+      {board ? (
+        <Board name={project.title} spec={board} />
+      ) : (
+        <Image
+          src={project.cover.src}
+          alt={project.cover.alt}
+          width={1600}
+          height={1000}
+          sizes="(min-width: 1200px) 1136px, 100vw"
+          quality={90}
+          preload
+          className="aspect-[16/10] w-full rounded-panel border-2 border-navy object-cover shadow-panel"
+        />
+      )}
 
       <FactsBar facts={project.facts} />
       {project.parts && <PartsList parts={project.parts} />}
