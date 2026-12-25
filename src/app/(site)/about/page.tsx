@@ -1,15 +1,16 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import { Button } from "@/components/site/Button";
 import { Container } from "@/components/site/Container";
 import { Mascot } from "@/components/site/Mascot";
 import { Timeline } from "@/components/site/Timeline";
 import { CONTACT, EXPERIENCES, PROFILE, SKILLS } from "@/content/profile";
+import { pageMetadata } from "@/lib/siteMetadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/about",
   title: "About",
   description: PROFILE.about.lead,
-};
+});
 
 const SECTION_TITLE = "text-[clamp(34px,4vw,44px)]";
 

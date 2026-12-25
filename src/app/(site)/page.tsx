@@ -6,8 +6,11 @@ import { Mascot } from "@/components/site/Mascot";
 import { ProjectCard } from "@/components/site/ProjectCard";
 import { PROFILE } from "@/content/profile";
 import { FEATURED_PROJECTS } from "@/content/projects";
+import { pageMetadata } from "@/lib/siteMetadata";
 
 const SECTION_TITLE = "text-[clamp(36px,4vw,48px)]";
+
+export const metadata = pageMetadata({ path: "/" });
 
 export default function HomePage() {
   return (

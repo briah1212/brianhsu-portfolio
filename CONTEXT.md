@@ -1,77 +1,67 @@
-# Portfolio Website
+# Brian Hsu's portfolio
 
-This context defines the language for Brian Hsu's personal website as a focused professional artifact, not a generic resume site or product marketing clone.
+The words used for this site, in the code and when talking about it.
 
-## Language
+## The two worlds
 
-**Proof-of-work portfolio**:
-A personal website whose primary purpose is to demonstrate credible technical ability through concrete work, artifacts, and judgment.
-_Avoid_: Personal playground, fake product site, generic resume site
+**The website**:
+Light blue, yellow and navy, with thick outlines, solid shadows and plenty of room.
+It explains the work: what it was, what Brian did and how it turned out.
+_Avoid_: Mac windows or icons on a page, dense layouts
 
-**Senior technical reviewer**:
-The primary visitor: an experienced technical evaluator who judges Brian's systems and HPC ability by evidence, tradeoffs, and clarity of engineering judgment.
-_Avoid_: Generic recruiter, casual visitor, product buyer
+**The Mac**:
+A clean desktop at `/mac` with Brian's own icons.
+It lets you use the work.
+Nothing on it looks like the website or links back to its pages, apart from the message a phone gets.
+_Avoid_: The website's blue and yellow, "how it went" text, rebuilt look-alikes of an app that could run for real
 
-**Creative systems generalist**:
-Brian's positioning thesis: an engineer who connects infrastructure, analytics, research, and interface design into coherent technical artifacts.
-_Avoid_: Fast generalist, unfocused polymath, visual stylist
+**The laptop**:
+The way from the website into the Mac.
+It opens as Home loads, and a click zooms into its screen.
+On a phone it only says "Open this on a computer".
 
-**Useful artifact world**:
-The desired PostHog-inspired site quality: a playful desktop environment where each visible object leads to a real proof artifact such as a case study, demo, technical note, diagram, resume, or contact path.
-_Avoid_: Decorative desktop, fake product navigation, empty folders
+## On the website
 
-**Deep project case study**:
-The first-class proof artifact: a substantial project page that explains the problem, constraints, architecture, tradeoffs, artifacts, and lessons behind a piece of work.
-_Avoid_: Screenshot placeholder, shallow project card, resume bullet
+**Project**:
+One piece of work, with a page of its own.
+No project is the main one.
+_Avoid_: Flagship, featured artifact, template project
 
-**Capability domain**:
-A top-level project grouping based on what kind of engineering ability the work proves, such as systems/infrastructure, analytics/data, research/ML, or interfaces/tools.
-_Avoid_: Life category, chronology, generic folder
+**Board**:
+The drawing at the top of a project page.
+It shows one section until you open it, and then you can move around the whole thing.
+At most four sections, and calm.
+_Avoid_: Crammed frames, text too small to read, a screenshot of a document
 
-**Fictional artifact OS**:
-The site's interaction shell: a custom operating-system-like environment where windows, files, icons, and maps organize Brian's proof artifacts.
-_Avoid_: Mac clone, normal website with decoration, product OS clone
+**Section** (or frame):
+One outlined part of a board that makes one point.
 
-**Thesis plus proof paths**:
-The required first-screen orientation: a concise positioning statement followed by a small set of obvious routes into the strongest proof artifacts.
-_Avoid_: Desktop map only, hidden thesis, resume-only landing
+**Cover**:
+The 16:10 picture of a project on its card.
 
-**Infrastructure Systems**:
-A primary proof path for work involving clusters, distributed systems, networking, operating environments, and production-like infrastructure.
-_Avoid_: Systems as a catch-all
+**Class page**:
+A project that was a course.
+It shows the ideas and never the code.
 
-**Data & Analytics Systems**:
-A primary proof path for work involving pipelines, measurement, operational analysis, dashboards, and data-informed decisions.
-_Avoid_: Generic analytics, business metrics only
+## On the Mac
 
-**Research/ML Tools**:
-A primary proof path for computational tools that support research, machine learning workflows, scientific computing, or cognitive science exploration.
-_Avoid_: Research as a life category
+**Demo**:
+An app you can really use, like Nudge, Docket or the Clipboard Manager.
+Its data is made up for the demo and stays in the page.
 
-**Flagship proof artifact**:
-The leading case study that should anchor the portfolio: Brian's HPC cluster build involving from-scratch cluster setup, node provisioning, networking, and research into monitoring and verifying InfiniBand and Ethernet behavior together.
-_Avoid_: Template project, placeholder case study, unverifiable claim
+**Viewer**:
+An app that shows a research project's pictures and videos one at a time.
 
-**Sanitized architecture**:
-A public technical artifact that explains architecture, constraints, provisioning flow, networking concepts, tradeoffs, and lessons while removing private identifiers, secrets, employer-specific topology, and sensitive operational details.
-_Avoid_: Confidential implementation dump, vague high-level summary
+**Note**:
+The one short file in a class folder.
 
-**Provisioning/network verification**:
-The core proof claim for the flagship case study: Brian can reason across bare-metal provisioning, cluster networking, measurement loops, system architecture, and the design choices that make the system understandable and verifiable.
-_Avoid_: Installed a cluster, configured some nodes
+**Boot screen**:
+What you see when you open `/mac` by itself.
+Coming in through the laptop skips it.
 
-**Shell plus proof**:
-The visual hierarchy for the fictional artifact OS: the outer shell is a whimsical personal computer world, while the inner proof language uses tactile notes, diagrams, terminals, measurements, sketches, and case studies.
-_Avoid_: Competing metaphors, decorative shell without proof, dense proof without personality
+## Words and claims
 
-**Guided proof feed**:
-The mobile presentation model: a readable linear path through the thesis, proof paths, flagship case study, artifacts, resume, and contact rather than a shrunken desktop interface.
-_Avoid_: Mini desktop, hidden windows, unreadable mobile shell
-
-**Credible scaffold**:
-The near-term completeness standard: every visible object has a real label, real purpose, and honest preview, even when deep case-study content will be refined later.
-_Avoid_: Fake completeness, template projects, dead placeholder surfaces
-
-**Easter egg**:
-A playful secondary object in the fictional artifact OS that can add personality but is not part of the primary proof path.
-_Avoid_: Main navigation, dead utility, distracting decoration
+**Plain copy**:
+Short sentences a person would say.
+Every fact matches Brian's resume or something he wrote.
+_Avoid_: Sales talk, invented numbers, names or details of other people

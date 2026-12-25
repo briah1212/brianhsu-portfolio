@@ -37,7 +37,7 @@ async function settled(page: Page) {
 }
 
 const openButton = (page: Page) =>
-  page.getByRole("button", { name: /^Open the .* board full screen$/ });
+  page.getByRole("button", { name: /^Open the board for .*, full screen$/ });
 
 async function openBoard(page: Page) {
   await page.goto(`/projects/${BOARD.slug}`);

@@ -218,7 +218,7 @@ export function BoardViewer({
             ref={openRef}
             type="button"
             onClick={open}
-            aria-label={`Open the ${name} board full screen`}
+            aria-label={`Open the board for ${name}, full screen`}
             className="board-open absolute inset-0 flex cursor-zoom-in items-start justify-end rounded-[22px] px-[18px] py-3.5"
           >
             <span className="inline-flex items-center gap-2.5 rounded-full border-2 border-navy bg-sun px-5 py-3 text-[16px] font-semibold shadow-pill">

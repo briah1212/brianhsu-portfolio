@@ -289,7 +289,7 @@ test("the Clipboard Manager keeps what is copied and pastes it", async ({
   await paper.fill("copied here");
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.press("ControlOrMeta+c");
-  await page.keyboard.press("End");
+  await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ControlOrMeta+Shift+v");
   await expect(picker.getByRole("listitem").first()).toContainText(
     "copied here",

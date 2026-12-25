@@ -1,12 +1,16 @@
-import type { Metadata } from "next";
 import { Container } from "@/components/site/Container";
 import { Icon } from "@/components/site/Icon";
 import { Mascot } from "@/components/site/Mascot";
 import { CONTACT, PROFILE } from "@/content/profile";
+import { pageMetadata } from "@/lib/siteMetadata";
 
 const INTRO = `Email is the best way to reach me. I'm in ${PROFILE.location}.`;
 
-export const metadata: Metadata = { title: "Contact", description: INTRO };
+export const metadata = pageMetadata({
+  path: "/contact",
+  title: "Contact",
+  description: INTRO,
+});
 
 const LINKS = [
   { label: "Email", value: CONTACT.email, href: `mailto:${CONTACT.email}` },

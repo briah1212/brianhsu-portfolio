@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import * as profile from "./profile";
 import { BOARDS } from "./boards";
 import { VIEWERS } from "./viewers";
+import { getShareImage } from "@/lib/siteMetadata";
 import {
   FEATURED_PROJECTS,
   getNeighbors,
@@ -39,6 +40,8 @@ describe("project content", () => {
       expect(project.sections.length).toBeLessThanOrEqual(4);
       expect(project.cover.src).toMatch(new RegExp(`^/projects/${slug}/`));
       expect(existsSync(path.join("public", project.cover.src))).toBe(true);
+      // Made by "npm run share-images".
+      expect(existsSync(path.join("public", getShareImage(slug)))).toBe(true);
     },
   );
 

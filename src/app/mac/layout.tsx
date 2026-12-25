@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ARRIVAL_SCRIPT, DARK_WALLPAPER } from "@/lib/macArrival";
-import { BASE_METADATA } from "@/lib/siteMetadata";
+import { BASE_METADATA, pageMetadata } from "@/lib/siteMetadata";
 import "./mac.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -12,8 +12,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   ...BASE_METADATA,
-  title: "Mac - Brian Hsu",
-  description: "Brian Hsu's desktop. Open the apps and try them.",
+  ...pageMetadata({
+    path: "/mac",
+    title: "Mac",
+    description: "Brian Hsu's desktop. Open the apps and try them.",
+  }),
 };
 
 export default function MacLayout({
