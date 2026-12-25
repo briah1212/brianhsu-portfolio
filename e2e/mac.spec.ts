@@ -452,6 +452,47 @@ test.describe("with reduced motion", () => {
   });
 });
 
+test("two more ways lead back to the website, in the corner and in Home", async ({
+  page,
+}) => {
+  const inCorner = page.locator(".exit-button");
+  await openMac(page);
+  // Out of the way while a window fills the screen, like the dock.
+  await button(page, "Maximize Home").click();
+  await expect(inCorner).toHaveCSS("opacity", "0");
+  await button(page, "Restore Home").click();
+  await expect(inCorner).toHaveCSS("opacity", "1");
+  await inCorner.click();
+  await expect(page).toHaveURL("/");
+
+  await openMac(page);
+  await appWindow(page, "Home")
+    .getByRole("link", { name: "Back to website" })
+    .click();
+  await expect(page).toHaveURL("/");
+});
+
+test("the way back never covers the dock, however many apps are in it", async ({
+  page,
+}) => {
+  await openMac(page);
+  for (const id of ["nudge", "docket", "rat", "brain", "clipboard"]) {
+    await terminal(page, `open ${id}`);
+    await page.keyboard.press("Escape");
+  }
+  for (const width of [1440, 1280, 1100, 900]) {
+    await page.setViewportSize({ width, height: 800 });
+    const exit = page.locator(".exit-button");
+    await expect
+      .poll(async () => {
+        const a = (await exit.boundingBox())!;
+        const b = (await page.locator(".dock").boundingBox())!;
+        return a.x + a.width < b.x || a.y + a.height < b.y;
+      })
+      .toBe(true);
+  }
+});
+
 test("Log Out leads back to the website", async ({ page }) => {
   await openMac(page);
   await button(page, "Brian Hsu").click();

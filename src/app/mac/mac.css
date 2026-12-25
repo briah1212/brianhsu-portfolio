@@ -176,6 +176,54 @@ body {
   filter: brightness(1.15);
 }
 
+/* The way back to the website, in the dock's strip. */
+.exit-button {
+  position: absolute;
+  bottom: 20px;
+  left: 24px;
+  display: flex;
+  height: 40px;
+  align-items: center;
+  padding: 0 18px;
+  border: 1px solid var(--dock-border);
+  border-radius: 14px;
+  background: var(--dock-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s;
+}
+
+.exit-button:hover {
+  filter: brightness(1.15);
+}
+
+.exit-button:active {
+  transform: scale(0.96);
+}
+
+/* No room beside the dock. */
+.exit-button-raised {
+  bottom: 84px;
+  left: 112px;
+}
+
+/* On a short window the icons run down to the bottom, so it moves over. */
+@media (max-height: 730px) {
+  .exit-button {
+    left: 112px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exit-button {
+    transition: none;
+  }
+}
+
 /* Round buttons on dark pictures. Place them with left or right. */
 .viewer-arrow {
   position: absolute;

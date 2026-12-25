@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { DESKTOP_ASSETS } from "@/components/mac/config/assets";
 import { useWindowStore } from "@/store/windowStore";
 
@@ -23,13 +24,22 @@ export function HomeApp() {
       <p className="mt-2.5 text-sm/[22px] text-foreground/75">
         Welcome to my desktop. Have a look around.
       </p>
-      <button
-        type="button"
-        onClick={() => openApp("projects")}
-        className="mac-button mt-[18px]"
-      >
-        Open Projects
-      </button>
+      <div className="mt-[18px] flex flex-wrap justify-center gap-2">
+        <button
+          type="button"
+          onClick={() => openApp("projects")}
+          className="mac-button"
+        >
+          Open Projects
+        </button>
+        <Link
+          href="/"
+          prefetch={false}
+          className="mac-button flex items-center"
+        >
+          Back to website
+        </Link>
+      </div>
     </div>
   );
 }
