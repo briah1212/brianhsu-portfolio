@@ -87,11 +87,17 @@ export const shape = (
   ...extra,
 });
 
-export const plot = (at: Box, path: string, label: string): BoardPlot => ({
+export const plot = (
+  at: Box,
+  path: string,
+  label: string,
+  extra: Partial<BoardPlot> = {},
+): BoardPlot => ({
   kind: "plot",
   ...box(at),
   path,
   label,
+  ...extra,
 });
 
 export const art = (at: Box, name: BoardArt, label: string): BoardArtItem => ({
