@@ -15,7 +15,7 @@ interface Entry {
 const WELCOME: Entry = {
   input: "",
   output:
-    "Welcome to bh-terminal v1.3. Type 'help' to explore the virtual filesystem.",
+    "Welcome to bh-terminal v2.7. Type 'help' to explore the virtual filesystem.",
   cwd: HOME,
 };
 

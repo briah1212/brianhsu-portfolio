@@ -25,7 +25,7 @@ export const neuralVariability: Project = {
     },
     {
       title: "How it turned out",
-      body: "Variability went down between the two scans, mostly in frontal and parietal areas, which matches the studies across ages. We made a poster, and I wrote up the pipeline and handed it to the lab in July 2025.",
+      body: "Variability went down between the two scans, mostly in frontal and parietal areas, which matches the studies across ages. Since these are the same people a few years later, it suggests the drop comes with aging itself, not just from comparing different generations. That gives researchers a better way to follow how a brain ages.",
     },
   ],
   cover: {

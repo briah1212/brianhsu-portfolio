@@ -25,7 +25,7 @@ export const ratPose: Project = {
     },
     {
       title: "How it turned out",
-      body: "We could rebuild the movement in 3D, and I presented it as a poster in August 2024. Matching the syllables to the dopamine signal wasn't finished when I left.",
+      body: "We rebuilt the movement in 3D, and I presented it as a poster in August 2024. The final objective was to match the syllables to the dopamine signal and see how they correlate. That could tie back to Parkinson's, where losing dopamine makes movements like reaching harder.",
     },
   ],
   cover: {

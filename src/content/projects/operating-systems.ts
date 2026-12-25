@@ -43,8 +43,8 @@ export const operatingSystems: Project = {
       body: "For the thread library I wrote the ready queue, join and the interrupt handlers. For the pager I wrote test cases. For the file server I built the socket setup, the request parsing, and the helpers that create files and find free blocks.",
     },
     {
-      title: "The common thread",
-      body: "All three team projects are about sharing. Threads share the CPUs, programs share memory, and clients share a disk, and the system has to keep them out of each other's way. The course keeps solutions private, so there's no code here.",
+      title: "Lessons",
+      body: "An operating system is really about sharing, abstracting and creating illusions. Threads share the CPU, programs share memory and clients share a disk, but none of them can see it, because the OS keeps them from looking at each other. It was super useful for learning how computers work under the hood.",
     },
   ],
   cover: {

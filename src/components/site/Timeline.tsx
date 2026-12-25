@@ -9,7 +9,7 @@ export function Timeline({ jobs }: { jobs: typeof EXPERIENCES }) {
       {jobs.map(({ role, org, period, detail }, index) => (
         <Panel
           as="li"
-          key={org}
+          key={`${role}, ${org}`}
           className="rise flex flex-wrap gap-x-8 gap-y-3 px-[clamp(24px,3vw,36px)] py-[30px]"
         >
           <div className="flex-[1_1_200px]">

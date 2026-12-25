@@ -103,13 +103,13 @@ export const ratPoseBoard: BoardSpec = {
             note(
               [64, 574, 520, 250],
               "sun",
-              "Next: predict the dopamine signal from the behavior around it.",
+              "Can the rat's behavior predict the dopamine signal?",
               { id: "next-predict-the", size: 26 },
             ),
             card(
               [64, 848, 520, 128],
               "Compare with dopamine",
-              "Match the syllables to the dLight signal. I didn't finish this before I left.",
+              "The objective: learn how dopamine correlates with each behavior.",
               { fill: "sun", titleSize: 25, bodySize: 20, dashed: true },
             ),
           ],
@@ -232,7 +232,7 @@ export const ratPoseBoard: BoardSpec = {
             text(
               [1100, 822, 596],
               21,
-              "We could rebuild the movement in 3D. Matching it to dopamine was still ongoing. Supported by the Magnificent Michigan fellowship.",
+              "The final objective was to correlate the dopamine signals with the kinematics. Supported by the Magnificent Michigan fellowship.",
             ),
           ],
         },

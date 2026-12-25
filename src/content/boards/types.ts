@@ -16,6 +16,7 @@ export type BoardIcon =
   | "eye"
   | "keys"
   | "laptop"
+  | "lock"
   | "pin"
   | "search"
   | "server"
@@ -27,7 +28,11 @@ export type BoardIcon =
 
 /** Pictures drawn in code instead of loaded: see components/board/art. */
 export type BoardArt =
-  "docket-file" | "nudge-routes" | "nudge-ride" | "nudge-alert";
+  | "docket-file"
+  | "nudge-routes"
+  | "nudge-ride"
+  | "nudge-alert"
+  | "quantum-circuit";
 
 interface Placed {
   /** Only needed when an arrow points at it. Unique in its frame. */

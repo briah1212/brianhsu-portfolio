@@ -61,4 +61,4 @@ CI has to pass first: lint, types, unit tests, build and browser tests.
 
 ## Credit
 
-Laptop model by Jonas Silva, CC BY 4.0.
+Laptop model by Jonas Silva, used with permission and without a credit on the site.
