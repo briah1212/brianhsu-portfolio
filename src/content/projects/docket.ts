@@ -11,7 +11,7 @@ export const docket: Project = {
   facts: {
     role: "Design, build and testing",
     when: "2026",
-    with: "On my own, with AI coding agents",
+    with: "Independent project",
     builtWith: "React, TypeScript, Python",
   },
   sections: [

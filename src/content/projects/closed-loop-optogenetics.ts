@@ -25,7 +25,7 @@ export const optogenetics: Project = {
     },
     {
       title: "How it turned out",
-      body: "After this I tracked the whole body in 3D for the same lab.",
+      body: "I learned a lot about running a pose model on something as small as a Jetson Nano, where every step between the camera and the light adds to the delay. I also learned how to use DeepLabCut-Live, and what it's like to work with a lab and build tools for its experiments. After this I tracked the whole body in 3D for the same lab.",
     },
   ],
   cover: {

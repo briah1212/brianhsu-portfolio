@@ -7,7 +7,7 @@ export const PROFILE = {
   location: "New York",
   /** Home, under the name. */
   intro:
-    "I love building software and creating solutions for people, and lately I've been loving AI and building agentic systems. I'm always learning new technology and exploring different topics.",
+    "I love building software and creating solutions for people, and lately I've been loving AI and building agentic systems. I'm always learning new technology and exploring different topics!",
   /** Home, the short About. */
   blurb:
     "I studied Computer Science and Cognitive Science at the University of Michigan. I'm an associate data engineer at Evolution IQ, and I build apps, video pipelines and agent workflows on the side.",
