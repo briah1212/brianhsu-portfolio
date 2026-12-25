@@ -5,7 +5,11 @@ import { refit } from "./pictures";
 const SMALL = { width: 1280, height: 800 };
 const LARGE = { width: 1480, height: 900 };
 const at = (name: string) =>
-  refit({ name, x: 100, y: 100, width: 50, height: 50 }, SMALL, LARGE);
+  refit(
+    { name, x: 100, y: 100, width: 50, height: 50, contents: [] },
+    SMALL,
+    LARGE,
+  );
 
 describe("the desktop on the laptop, in a window of another size", () => {
   it("keeps every part by its own side", () => {

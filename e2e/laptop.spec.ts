@@ -207,6 +207,50 @@ test("the laptop is locked at first, and later shows the desktop it opens on", a
   await expect(desktop("dark")).toBeHidden();
 });
 
+test("someone who comes back lands on the desktop the laptop showed", async ({
+  page,
+}) => {
+  test.slow();
+  await drawAnyway(page);
+  await page.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => {
+      const { dataset, style } = document.documentElement;
+      const picture = style.getPropertyValue("--arrival-desktop");
+      Object.assign(window, { start: [dataset.desktop, picture.slice(0, 16)] });
+    });
+  });
+  await page.setViewportSize({ width: 1000, height: 640 });
+  await page.goto("/mac");
+  await boot(page).click();
+  const layout = () =>
+    page.evaluate(() => sessionStorage.getItem("mac-layout") ?? "");
+  await expect.poll(layout).toContain("window-home");
+  await page.locator(".exit-button").click();
+  await page.waitForURL("/");
+
+  // What changes by the day comes along as it was, like the calendar.
+  const parts: { name: string; contents: { text?: string }[] }[] = JSON.parse(
+    await layout(),
+  ).parts;
+  const calendar = parts.find(({ name }) => name === "calendar");
+  const month = new Date().toLocaleDateString("en-US", { month: "long" });
+  expect(calendar?.contents.map(({ text }) => text)).toContain(
+    month.toUpperCase(),
+  );
+
+  await step(page).hover();
+  await page.locator("canvas:not(.laptop-lock)").waitFor({ state: "attached" });
+  await step(page).click();
+  await page.waitForURL("/mac", { timeout: 60_000 });
+  await expect(home(page)).toBeVisible();
+  expect(await page.evaluate(() => Reflect.get(window, "start"))).toEqual([
+    "ready",
+    expect.stringMatching(/^url\("data:image/),
+  ]);
+  // Then it is a desktop like any other.
+  await expect(page.locator("html")).not.toHaveAttribute("data-desktop");
+});
+
 test("the lid waits for its pictures, and opens without them", async ({
   page,
 }) => {

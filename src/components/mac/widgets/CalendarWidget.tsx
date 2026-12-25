@@ -22,6 +22,7 @@ export function CalendarWidget() {
         day: "numeric",
       })}
       data-part="calendar"
+      data-live
       className="widget widget-glass col-start-2 px-[13px] py-[11px]"
     >
       <p className="text-[11px]/[14px] font-bold tracking-[0.02em] text-(--down) uppercase">

@@ -18,6 +18,7 @@ export function WordWidget() {
     <section
       aria-label="Word of the day"
       data-part="word"
+      data-live
       className="widget widget-glass col-span-2 px-3.5 py-[11px]"
     >
       <div className="flex items-center justify-between text-(--menu-bar-fg-muted)">

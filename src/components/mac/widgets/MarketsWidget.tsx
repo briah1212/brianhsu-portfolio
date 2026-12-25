@@ -81,6 +81,7 @@ export function MarketsWidget({ markets }: { markets: Markets }) {
       type="button"
       onClick={() => setInPoints((current) => !current)}
       data-part="markets"
+      data-live
       className="widget widget-glass col-span-2 px-3.5 pt-2 pb-[7px] text-left"
     >
       {markets.quotes.map((quote) => (

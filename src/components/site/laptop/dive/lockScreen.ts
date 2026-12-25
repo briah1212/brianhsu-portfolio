@@ -1,7 +1,7 @@
 import { cameraAt } from "./camera";
 import type { Camera, Size } from "./camera";
 
-const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+export const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
 
 export const viewSize = (): Size => ({
   width: innerWidth,
@@ -25,7 +25,11 @@ export async function loadPicture(src: string): Promise<HTMLImageElement> {
 
 let mascot: Promise<HTMLImageElement> | undefined;
 export const loadMascot = () =>
-  (mascot ??= loadPicture("/site/mascot-small.webp"));
+  (mascot ??= loadPicture("/site/mascot-small.webp").catch((error) => {
+    // The next one tries again.
+    mascot = undefined;
+    throw error;
+  }));
 
 /** A lock screen with the time on it, as it looks in a window of this size. */
 export function paintLockScreen(

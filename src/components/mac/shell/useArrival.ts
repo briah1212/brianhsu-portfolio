@@ -5,6 +5,7 @@ import {
   rememberMac,
   type MacPart,
 } from "@/lib/macArrival";
+import { readContents } from "./readContents";
 
 /** Everything has slid or opened into place by then. */
 const SETTLES_AFTER_MS = 1500;
@@ -26,14 +27,15 @@ const LAYERS = [
   "menu-bar",
 ];
 
-function findParts(selector = "[data-part]"): MacPart[] {
-  return [...document.querySelectorAll<HTMLElement>(selector)]
+function findParts(): MacPart[] {
+  return [...document.querySelectorAll<HTMLElement>("[data-part]")]
     .map((element) => {
       const { x, y, width, height } = element.getBoundingClientRect();
       const name = element.dataset.part ?? "";
       const layer = LAYERS.findIndex((start) => name.startsWith(start));
       const depth = Number(element.style.zIndex) || 0;
-      return { part: { name, x, y, width, height }, layer, depth };
+      const contents = readContents(element);
+      return { part: { name, x, y, width, height, contents }, layer, depth };
     })
     .toSorted((a, b) => a.layer - b.layer || a.depth - b.depth)
     .map(({ part }) => part);
@@ -65,23 +67,29 @@ export function useArrival() {
   };
 }
 
+/** These start in the same place every time, wherever they are now. */
+const startsOver = ({ name }: MacPart) => /^(window-|dock|exit)/.test(name);
+
 /** Tells Home what the desktop looks like when it starts, for its laptop. */
 export function useRememberMac(isReady: boolean): void {
   useEffect(() => {
     if (!isReady) return;
-    let parts: MacPart[] = [];
-    const { innerWidth: width, innerHeight: height } = window;
-    const remember = () => rememberMac({ width, height, parts });
+    let started: MacPart[] = [];
+    const remember = () => {
+      const { innerWidth: width, innerHeight: height } = window;
+      const now = findParts().filter((part) => !startsOver(part));
+      const back = now.filter(({ name }) => !/^(chat|menu-bar)/.test(name));
+      const front = now.filter((part) => !back.includes(part));
+      const parts = [...back, ...started, ...front];
+      rememberMac({ width, height, parts });
+    };
     const timer = setTimeout(() => {
-      parts = findParts();
+      started = findParts().filter(startsOver);
       remember();
     }, SETTLES_AFTER_MS);
-    // The icons stay where someone drags them.
+    // By then icons were dragged, and the widgets have the latest.
     const onLeave = () => {
-      if (parts.length === 0) return;
-      const items = findParts('[data-part^="item-"]');
-      parts = [...items, ...parts.filter((p) => !p.name.startsWith("item-"))];
-      remember();
+      if (started.length > 0) remember();
     };
     window.addEventListener("pagehide", onLeave);
     return () => {

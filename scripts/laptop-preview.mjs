@@ -54,12 +54,13 @@ async function capture(theme) {
       return { name: part.dataset.part, x, y, width, height };
     }),
   );
-  // Everything but the part goes, and the clock, which would soon be wrong.
+  // Everything but the part goes, and what it says if that changes by the
+  // day. The Mac remembers that itself (readContents.ts).
   await page.addStyleTag({
     content:
       "html,body{background:none!important}body *{visibility:hidden!important}" +
       "[data-shot],[data-shot] *{visibility:visible!important}" +
-      "[data-shot] time{visibility:hidden!important}",
+      "[data-shot][data-live] *,[data-shot] [data-live]{visibility:hidden!important}",
   });
   const shots = [];
   for (const { name, ...box } of found) {

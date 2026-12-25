@@ -42,6 +42,37 @@ const LAYOUT_KEY = "mac-layout";
 /** An older note is from a load that never finished. */
 const NOTE_LIFETIME_MS = 20_000;
 
+/** A piece of a widget, placed from the widget's own corner. */
+export type Drawing =
+  | {
+      kind: "text";
+      text: string;
+      x: number;
+      middle: number;
+      width: number;
+      size: number;
+      weight: string;
+      color: string;
+    }
+  | {
+      kind: "box";
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+      radius: number;
+      color: string;
+    }
+  | {
+      kind: "path";
+      path: string;
+      matrix: number[];
+      fill: string | null;
+      stroke: string | null;
+      lineWidth: number;
+      isRound: boolean;
+    };
+
 /** Something on the desktop, by its data-part, and where it is. */
 export interface MacPart {
   name: string;
@@ -49,6 +80,8 @@ export interface MacPart {
   y: number;
   width: number;
   height: number;
+  /** What it says, where that changes from day to day. */
+  contents: Drawing[];
 }
 
 /** The desktop, from back to front, in a window of this size. */

@@ -1,6 +1,7 @@
 import type { MacLayout, MacPart, MacTheme } from "@/lib/macArrival";
 import { MAT_DOTS, MAT_PATH, MAT_SIZE } from "../mat";
 import type { Size } from "./camera";
+import { paintContents } from "./contents";
 import { getContext } from "./lockScreen";
 import PARTS from "./parts.json";
 
@@ -106,6 +107,11 @@ export function paintDesktop(
       if (middle > 0) slice(left + 100, 1, left - 0.5, middle + 1);
       slice(0, left, 0, left);
       slice(cut.size[0] - right, right, part.width - right, right);
+      // The clock keeps to the right.
+      context.save();
+      context.translate(part.x + part.width - saved.width, part.y);
+      paintContents(context, part.contents);
+      context.restore();
       continue;
     }
     const [insetX, insetY, insetWidth, insetHeight] = cut.inset;
@@ -124,6 +130,10 @@ export function paintDesktop(
       cut.size[0] * stretchX,
       cut.size[1] * stretchY,
     );
+    context.save();
+    context.translate(part.x, part.y);
+    paintContents(context, part.contents);
+    context.restore();
   }
   return canvas;
 }
