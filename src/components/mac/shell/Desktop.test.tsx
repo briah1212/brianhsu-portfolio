@@ -5,7 +5,7 @@ import { useWindowStore } from "@/store/windowStore";
 import {
   getDefaultDesktopIconPositions,
   getDefaultFolderPositions,
-} from "@/config/desktopLayout";
+} from "@/components/mac/config/desktopLayout";
 
 vi.mock("animejs", () => ({
   createTimeline: () => ({

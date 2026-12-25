@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { AnimatePresence } from "framer-motion";
-import { isProjectCategory } from "@/config/categories";
+import { isProjectCategory } from "@/components/mac/config/categories";
 import { getAllProjects, getProjectBySlug } from "@/data/projects";
 import { useWindowStore } from "@/store/windowStore";
 import { CategoryProjectsView } from "@/components/mac/projects/CategoryProjectsView";

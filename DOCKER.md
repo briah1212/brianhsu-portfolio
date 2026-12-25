@@ -75,7 +75,7 @@ docker-compose up
 **What reloads automatically:**
 - `src/**/*.tsx` - React components
 - `src/**/*.ts` - TypeScript files
-- `src/app/globals.css` - Styles
+- `src/app/(site)/site.css`, `src/app/mac/mac.css` - Styles
 - `public/*` - Static assets
 
 ### 2. Test Production Build
@@ -343,7 +343,7 @@ ssh -L 3000:localhost:3000 <user>@<ssh-host>
 # 3. Open browser: http://localhost:3000
 
 # 4. Edit code on SSH machine (vim/nano/VSCode Remote)
-vim src/components/apps/TerminalApp.tsx
+vim src/components/mac/apps/TerminalApp.tsx
 
 # 5. See changes instantly in browser!
 

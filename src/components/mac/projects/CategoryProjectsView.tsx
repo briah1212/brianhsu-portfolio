@@ -1,6 +1,6 @@
 "use client";
 
-import { getCategoryConfig } from "@/config/categories";
+import { getCategoryConfig } from "@/components/mac/config/categories";
 import { getProjectsByCategory } from "@/data/projects";
 import { ProjectCard } from "@/components/mac/projects/ProjectCard";
 import type { ProjectCategory } from "@/types";

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Moon, Sun, Wifi } from "lucide-react";
-import { getAppConfig } from "@/config/apps";
+import { getAppConfig } from "@/components/mac/config/apps";
 import { useWindowStore } from "@/store/windowStore";
 import { MenuDropdown, MenuDivider, MenuItem } from "./MenuDropdown";
 import { ShortcutsModal } from "./ShortcutsModal";

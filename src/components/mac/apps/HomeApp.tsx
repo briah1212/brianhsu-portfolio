@@ -8,7 +8,7 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import { DESKTOP_ASSETS } from "@/config/assets";
+import { DESKTOP_ASSETS } from "@/components/mac/config/assets";
 import {
   EXPERIENCES,
   FOCUS_AREAS,

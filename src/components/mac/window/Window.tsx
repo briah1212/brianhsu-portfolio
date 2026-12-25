@@ -8,7 +8,7 @@ import {
   useMotionValue,
 } from "framer-motion";
 import { useWindowStore } from "@/store/windowStore";
-import { getAppConfig } from "@/config/apps";
+import { getAppConfig } from "@/components/mac/config/apps";
 import { AppContainer } from "@/components/mac/apps/AppContainer";
 import { WindowResizeHandles } from "./WindowResizeHandles";
 import {

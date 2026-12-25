@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback } from "react";
-import { DESKTOP_ASSETS } from "@/config/assets";
-import { PROJECT_CATEGORIES } from "@/config/categories";
-import { DESKTOP_ICONS } from "@/config/desktopIcons";
+import { DESKTOP_ASSETS } from "@/components/mac/config/assets";
+import { PROJECT_CATEGORIES } from "@/components/mac/config/categories";
+import { DESKTOP_ICONS } from "@/components/mac/config/desktopIcons";
 import { useWindowStore } from "@/store/windowStore";
 import { DesktopItem } from "./DesktopItem";
 import type { DesktopIconId, ProjectCategory } from "@/types";

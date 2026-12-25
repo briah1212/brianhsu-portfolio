@@ -1,5 +1,3 @@
-/* The website's styles. Everything is scoped to .site or to a theme value,
-   because a stylesheet stays loaded after a client-side navigation to the Mac. */
 @import "tailwindcss" source(none);
 @source "../../components/site";
 @source "../../components/board";
@@ -16,6 +14,9 @@
   --color-mist: #e4edf3;
   --color-night: #0b1026;
 
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), sans-serif;
+
   --radius-panel: 24px;
 
   --shadow-chip: 0 3px 0 var(--color-navy);
@@ -28,53 +29,47 @@
   --animate-bob: site-bob 4.5s ease-in-out infinite;
 }
 
-/* Inline, because the font variables are set on .site and not on :root. */
-@theme inline {
-  --font-display: var(--font-space-grotesk), sans-serif;
-  --font-body: var(--font-inter), system-ui, sans-serif;
-}
-
 @layer base {
-  .site {
-    min-height: 100dvh;
+  body {
     background: var(--color-mist);
     color: var(--color-navy);
-    font-family: var(--font-inter), system-ui, sans-serif;
     line-height: normal;
   }
 
-  .site :is(h1, h2, h3) {
-    font-family: var(--font-space-grotesk), sans-serif;
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
     font-weight: 700;
     letter-spacing: -0.01em;
   }
 
-  .site h1 {
+  h1 {
     letter-spacing: -0.02em;
     line-height: 1;
     text-wrap: balance;
   }
 
-  .site p {
+  p {
     color: var(--color-ink);
     line-height: 1.6;
     text-wrap: pretty;
   }
 
-  .site :is(button, summary) {
+  button {
     cursor: pointer;
   }
 
-  .site :is(a, button):focus-visible {
+  :is(a, button):focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 4px;
   }
 
-  .site footer :is(a, button):focus-visible {
+  footer :is(a, button):focus-visible {
     outline-color: var(--color-sun);
   }
 
-  .site ::selection {
+  ::selection {
     background: var(--color-sun);
     color: var(--color-navy);
   }
@@ -100,55 +95,56 @@
   }
 }
 
-@layer components {
-  /* Buttons and pills: sink onto their shadow when hovered, flat when pressed. */
-  .press {
-    transition:
-      transform 0.12s ease-out,
-      box-shadow 0.12s ease-out;
-  }
+/* The classes below sit outside the layers, so their hover and pressed shadows
+   win over the shadow utility on the same element. */
 
-  .press:hover {
-    transform: translateY(2px);
-    box-shadow: 0 3px 0 var(--color-navy);
-  }
+/* Buttons and pills: sink onto their shadow when hovered, flat when pressed. */
+.press {
+  transition:
+    transform 0.12s ease-out,
+    box-shadow 0.12s ease-out;
+}
 
-  .press:active {
-    transform: translateY(5px);
-    box-shadow: 0 0 0 var(--color-navy);
-  }
+.press:hover {
+  transform: translateY(2px);
+  box-shadow: 0 3px 0 var(--color-navy);
+}
 
-  /* Cards: lift when hovered, sink when pressed. */
-  .lift {
-    transition:
-      transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
-      box-shadow 0.2s ease-out;
-  }
+.press:active {
+  transform: translateY(5px);
+  box-shadow: 0 0 0 var(--color-navy);
+}
 
-  .lift:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 12px 0 var(--color-navy);
-  }
+/* Cards: lift when hovered, sink when pressed. */
+.lift {
+  transition:
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.2s ease-out;
+}
 
-  .lift:active {
-    transform: translateY(5px);
-    box-shadow: 0 1px 0 var(--color-navy);
-  }
+.lift:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 0 var(--color-navy);
+}
 
-  /* Panels grow into place as they scroll into view. */
-  @supports (animation-timeline: view()) {
-    .rise {
-      animation: site-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 55%;
-    }
+.lift:active {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 var(--color-navy);
+}
+
+/* Panels grow into place as they scroll into view. */
+@supports (animation-timeline: view()) {
+  .rise {
+    animation: site-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 55%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .site *,
-  .site *::before,
-  .site *::after {
+  *,
+  *::before,
+  *::after {
     animation: none !important;
     transition: none !important;
   }

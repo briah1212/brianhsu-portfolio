@@ -3,7 +3,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { getEffectiveDockArea } from "@/components/mac/window/resizeUtils";
-import { clampFolderPosition } from "@/config/desktopLayout";
+import { clampFolderPosition } from "@/components/mac/config/desktopLayout";
 
 const DRAG_THRESHOLD = 6;
 const DRAG_SCALE = 1.08;

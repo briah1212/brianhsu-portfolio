@@ -1,7 +1,7 @@
 "use client";
 
 import { useWindowStore } from "@/store/windowStore";
-import { DESKTOP_ASSETS } from "@/config/assets";
+import { DESKTOP_ASSETS } from "@/components/mac/config/assets";
 
 export function Wallpaper() {
   const theme = useWindowStore((s) => s.theme);

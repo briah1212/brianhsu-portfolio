@@ -46,6 +46,22 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  {
+    files: ["src/content/**", "src/data/**", "src/lib/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "components/|store/",
+              message: "Shared code may not import from either world.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

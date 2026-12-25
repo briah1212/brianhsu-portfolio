@@ -11,8 +11,8 @@ import {
   useReducedMotion,
   type MotionValue,
 } from "framer-motion";
-import { APPS } from "@/config/apps";
-import { isSvgAsset } from "@/config/assets";
+import { APPS } from "@/components/mac/config/apps";
+import { isSvgAsset } from "@/components/mac/config/assets";
 import { useWindowStore } from "@/store/windowStore";
 import type { AppConfig, AppId } from "@/types";
 

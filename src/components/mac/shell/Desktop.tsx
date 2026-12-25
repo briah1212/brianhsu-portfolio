@@ -56,6 +56,10 @@ export function Desktop() {
   }, [hydrateTheme, hydrateFolderPositions, hydrateDesktopIconPositions]);
 
   useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+  }, [theme]);
+
+  useEffect(() => {
     if (!desktopReady) return;
     const timer = setTimeout(() => {
       // Open About first so Home (opened last) gets the higher z-index and

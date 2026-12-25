@@ -1,4 +1,4 @@
-import { DESKTOP_ASSETS } from "@/config/assets";
+import { DESKTOP_ASSETS } from "@/components/mac/config/assets";
 import type { DesktopIconId } from "@/types";
 
 export const DESKTOP_ICONS: {

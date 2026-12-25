@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getAllProjects, getProjectBySlug, getProjectsByCategory } from "@/data/projects";
-import { PROJECT_CATEGORIES, getCategoryConfig } from "@/config/categories";
+import { PROJECT_CATEGORIES, getCategoryConfig } from "@/components/mac/config/categories";
 import { PROFILE, EXPERIENCES, SKILLS, FOCUS_AREAS } from "@/data/profile";
 import { useWindowStore } from "@/store/windowStore";
 import type { ProjectCategory } from "@/types";
