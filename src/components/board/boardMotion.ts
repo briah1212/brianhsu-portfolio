@@ -103,7 +103,10 @@ export class BoardMotion {
     this.busy = true;
     const { viewport, pageFrame } = this.options;
     const from = this.screenBox();
+    // Measured with the page's scrollbar back, as it will be at the end.
+    document.documentElement.style.overflow = "";
     const to = this.pageBox();
+    document.documentElement.style.overflow = "hidden";
     const target = pageCamera({ width: to[2], height: to[3] }, pageFrame);
     this.glide(target, CLOSE_MS, {
       onStep: (progress) => this.setBox(from, to, progress),
@@ -149,18 +152,21 @@ export class BoardMotion {
   }
 
   zoomTo(pointer: { x: number; y: number }, factor: number) {
+    if (!this.ready) return;
     this.wholeBoard = false;
     this.glide(zoomAt(this.camera, this.size(), pointer, factor), 260);
   }
 
   /** Follows a pinch or a scroll wheel, with no easing. */
   zoomNow(pointer: { x: number; y: number }, factor: number) {
+    if (!this.ready) return;
     this.stop();
     this.set(zoomAt(this.camera, this.size(), pointer, factor));
   }
 
   /** Moves the board by screen pixels. */
   panBy(dx: number, dy: number) {
+    if (!this.ready) return;
     this.stop();
     const { scale } = this.camera;
     this.set({
@@ -172,6 +178,7 @@ export class BoardMotion {
 
   /** An arrow key: a short, smooth step. */
   nudge(dx: number, dy: number) {
+    if (!this.ready) return;
     this.wholeBoard = false;
     const { scale } = this.camera;
     this.glide(
@@ -186,6 +193,7 @@ export class BoardMotion {
 
   /** Puts a point of the board in the middle. Used by the small map. */
   centerOn(x: number, y: number) {
+    if (!this.ready) return;
     this.stop();
     this.set({ ...this.camera, x, y });
   }

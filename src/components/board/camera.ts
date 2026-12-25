@@ -40,7 +40,7 @@ export function clampCamera(camera: Camera, bounds: Rect): Camera {
 
 /** The part of the full screen that the controls leave free. */
 export function freeArea({ width, height }: Size) {
-  const left = width > WIDE ? 256 : 12;
+  const left = width >= WIDE ? 256 : 12;
   const right = 16;
   const top = 80;
   const bottom = 88;
@@ -67,7 +67,7 @@ export function fitCamera(screen: Size, area: Rect): Camera {
 /** Full screen: goes to one section, from its top left corner on a phone. */
 export function sectionCamera(screen: Size, area: Rect): Camera {
   const camera = fitCamera(screen, area);
-  if (screen.width > WIDE || camera.scale >= 0.43) return camera;
+  if (screen.width >= WIDE || camera.scale >= 0.43) return camera;
   const free = freeArea(screen);
   return {
     ...camera,

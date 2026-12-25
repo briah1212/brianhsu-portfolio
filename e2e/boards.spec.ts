@@ -127,6 +127,26 @@ for (const slug of Object.keys(BOARDS)) {
           }
         }
       }
+      for (const path of document.querySelectorAll<SVGPathElement>(
+        "svg.board-links path",
+      )) {
+        const toScreen = path.getScreenCTM()!;
+        for (let at = 0; at <= path.getTotalLength(); at += 10) {
+          const { x, y } = path.getPointAtLength(at).matrixTransform(toScreen);
+          for (const title of document.querySelectorAll("[data-go-to-frame]")) {
+            const box = title.getBoundingClientRect();
+            if (
+              x > box.left &&
+              x < box.right &&
+              y > box.top &&
+              y < box.bottom &&
+              !found.includes(`arrow over: ${title.textContent}`)
+            ) {
+              found.push(`arrow over: ${title.textContent}`);
+            }
+          }
+        }
+      }
       return found;
     });
     expect(problems).toEqual([]);
@@ -219,6 +239,20 @@ test("drag, scroll and pinch move the board", async ({ page }) => {
   expect((900 - after.x) / after.scale).toBeCloseTo(boardX, 0);
 });
 
+test("Escape in the middle of a drag still closes the board", async ({
+  page,
+}) => {
+  await openBoard(page);
+  await page.mouse.move(850, 440);
+  await page.mouse.down();
+  await page.mouse.move(900, 470, { steps: 4 });
+  await page.keyboard.press("Escape");
+  await page.mouse.move(950, 500, { steps: 8 });
+  await page.mouse.up();
+  await expect(openButton(page)).toBeFocused();
+  await expect(page.locator("html")).not.toHaveCSS("overflow", "hidden");
+});
+
 test("the controls, the list, the map and the keyboard all work", async ({
   page,
 }) => {
@@ -226,6 +260,7 @@ test("the controls, the list, the map and the keyboard all work", async ({
   const toolbar = page.getByRole("toolbar", { name: "Board controls" });
   const press = (name: string) => toolbar.getByRole("button", { name }).click();
 
+  await expect(toolbar).toContainText(`${Math.round(overview.scale * 100)}%`);
   await press("Next section");
   await expect(toolbar).toContainText(`1 of ${SECTIONS}`);
   await press("Next section");
@@ -331,6 +366,19 @@ test.describe("on a phone", () => {
     await expect(openButton(page)).toBeVisible();
   });
 });
+
+for (const width of [360, 320]) {
+  test(`the toolbar fits a phone ${width} wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 700 });
+    await openBoard(page);
+    const buttons = page.getByRole("toolbar").getByRole("button");
+    for (const button of await buttons.all()) {
+      const box = (await button.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(12);
+      expect(box.x + box.width).toBeLessThanOrEqual(width - 12);
+    }
+  });
+}
 
 test("reduced motion opens the board at once", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });

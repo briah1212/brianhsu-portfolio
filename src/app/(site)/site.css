@@ -232,6 +232,16 @@
   transform: translateY(-5px) scale(1.03);
 }
 
+/* The board cuts off an outline around the whole picture. */
+.board-open:focus-visible {
+  outline: none;
+}
+
+.board-open:focus-visible > span {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 4px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

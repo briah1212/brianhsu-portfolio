@@ -131,7 +131,7 @@ export function BoardControls({
           />
           <span
             aria-live="polite"
-            className="min-w-[92px] whitespace-nowrap pl-1 pr-2.5 text-center text-[15px] font-semibold max-[480px]:min-w-[84px]"
+            className="min-w-[92px] whitespace-nowrap pl-1 pr-2.5 text-center text-[15px] font-semibold max-[480px]:min-w-[84px] max-[340px]:px-0"
           >
             {section === null
               ? "Overview"
@@ -145,10 +145,10 @@ export function BoardControls({
           />
           <span
             aria-hidden="true"
-            className="mx-1.5 h-[26px] w-0.5 bg-sky max-[480px]:mx-0.5"
+            className="mx-1.5 h-[26px] w-0.5 bg-sky max-[480px]:mx-0.5 max-[380px]:hidden"
           />
           <Control icon="minus" label="Zoom out" onClick={() => onZoom(-1)} />
-          <span className="w-[42px] text-center text-[15px] font-semibold">
+          <span className="w-[42px] text-center text-[15px] font-semibold max-[380px]:hidden">
             {Math.round(scale * 100)}%
           </span>
           <Control icon="plus" label="Zoom in" onClick={() => onZoom(1)} />
@@ -179,7 +179,7 @@ function Control({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className={`${CONTROL} max-[480px]:min-w-11 ${className}`}
+      className={`${CONTROL} max-[480px]:min-w-11 max-[340px]:min-w-10 ${className}`}
     >
       <Icon name={icon} />
     </button>
