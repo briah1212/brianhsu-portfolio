@@ -13,7 +13,7 @@ _Avoid_: Mac windows or icons on a page, dense layouts
 A clean desktop at `/mac` with Brian's own icons.
 It lets you use the work.
 Nothing on it looks like the website.
-The way back is always in sight: the laptop in the bottom left corner, a button in the Home window, and Log Out.
+The way back is always in sight: Log Out in the bottom left corner and in the menu bar, and a button in the Home window.
 _Avoid_: The website's blue and yellow, "how it went" text, rebuilt look-alikes of an app that could run for real
 
 **The laptop**:
