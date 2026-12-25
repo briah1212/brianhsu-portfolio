@@ -6,12 +6,13 @@ import { DESKTOP_ASSETS } from "@/components/mac/config/assets";
 import {
   getFolderTitle,
   getMacProject,
-  getNotePath,
+  getProjectIcon,
+  isClass,
   MAC_PROJECTS,
 } from "@/components/mac/config/categories";
 import { useWindowStore } from "@/store/windowStore";
 import type { WindowState } from "@/types";
-import { useCodeStore } from "./code/codeStore";
+import { openProject } from "./openProject";
 
 interface FinderItem {
   name: string;
@@ -27,8 +28,6 @@ export function FinderApp({
 }) {
   const paneRef = useRef<HTMLDivElement>(null);
   const navigateInWindow = useWindowStore((s) => s.navigateInWindow);
-  const openApp = useWindowStore((s) => s.openApp);
-  const openFile = useCodeStore((s) => s.openFile);
 
   const goTo = (folder?: string) => {
     navigateInWindow(id, folder);
@@ -37,22 +36,20 @@ export function FinderApp({
   };
 
   const project = route ? getMacProject(route) : undefined;
-  const items: FinderItem[] = project
+  const openClass = project && isClass(project) ? project : undefined;
+  const items: FinderItem[] = openClass
     ? [
         {
-          name: project.note.file,
+          name: openClass.note.file,
           icon: DESKTOP_ASSETS.fileNormal,
-          open: () => {
-            openFile(getNotePath(project));
-            openApp("code");
-          },
+          open: () => openProject(openClass),
         },
       ]
     : MAC_PROJECTS.filter(({ folder }) => !route || folder === route).map(
-        ({ slug, name }) => ({
-          name,
-          icon: DESKTOP_ASSETS.folder,
-          open: () => goTo(slug),
+        (item) => ({
+          name: item.name,
+          icon: getProjectIcon(item),
+          open: () => (isClass(item) ? goTo(item.id) : openProject(item)),
         }),
       );
 
@@ -62,7 +59,7 @@ export function FinderApp({
       tabIndex={-1}
       className="flex h-full flex-col outline-none"
     >
-      {project && (
+      {openClass && (
         <div className="border-b border-(--window-border) px-2 py-1.5">
           <button
             type="button"

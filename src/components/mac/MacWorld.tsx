@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import { ChatButton } from "@/components/mac/chat/ChatButton";
-import { MobileView } from "@/components/mac/mobile/MobileView";
 import { Desktop } from "@/components/mac/shell/Desktop";
+import { PhoneMessage } from "@/components/mac/shell/PhoneMessage";
 
 // The chatbot needs API keys, which only production has.
 const SHOW_CHATBOT = process.env.NODE_ENV === "production";
@@ -20,13 +20,11 @@ export function MacWorld() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="hidden h-screen w-screen overflow-hidden md:block">
+      <div className="h-screen w-screen overflow-hidden phone:hidden">
         <Desktop />
+        {SHOW_CHATBOT && desktopLoaded && <ChatButton />}
       </div>
-      <div className="md:hidden">
-        <MobileView />
-      </div>
-      {SHOW_CHATBOT && desktopLoaded && <ChatButton />}
+      <PhoneMessage />
     </MotionConfig>
   );
 }

@@ -47,7 +47,7 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    files: ["src/content/**", "src/data/**", "src/lib/**"],
+    files: ["src/content/**", "src/lib/**"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -71,6 +71,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Claude Code session data (background-task worktrees live here)
     ".claude/**",
+    // Built elsewhere: Docket's demo.
+    "public/**",
   ]),
 ]);
 

@@ -9,7 +9,12 @@ export type AppId =
   | "calculator"
   | "photos"
   | "trash"
-  | "code";
+  | "code"
+  | "nudge"
+  | "docket"
+  | "textedit"
+  | "rat"
+  | "brain";
 
 export interface Point {
   x: number;
@@ -30,6 +35,10 @@ export interface AppConfig {
   position?: (viewport: Size) => Point;
   /** Allow window resizing (default: true). */
   resizable?: boolean;
+  /** Opened from the Projects folder, and only in the dock while it is open. */
+  isProject?: boolean;
+  /** Only a title bar, with the app floating under it. */
+  isBare?: boolean;
 }
 
 export interface WindowState extends Point, Size {
@@ -51,32 +60,3 @@ export interface WindowState extends Point, Size {
 export type ProjectCategory = MacFolder;
 
 export type DesktopIconId = "trash" | "calculator" | "fileImage";
-
-export interface ProjectLink {
-  label: string;
-  url: string;
-}
-
-export interface Project {
-  slug: string;
-  title: string;
-  tagline: string;
-  description: string;
-  category: ProjectCategory;
-  techStack: string[];
-  problem: string;
-  approach: string;
-  solution: string;
-  learned: string;
-  /** Optional: constraints & scope for deep case studies (sanitized) */
-  constraints?: string;
-  /** Optional: sanitized architecture overview for deep case studies */
-  architecture?: string;
-  /** Optional: explicit tradeoffs section for deep case studies */
-  tradeoffs?: string;
-  links: ProjectLink[];
-  image?: string;
-  featured?: boolean;
-  /** If true this project is hidden from listings (placeholder not yet ready) */
-  comingSoon?: boolean;
-}

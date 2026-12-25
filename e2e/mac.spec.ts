@@ -116,6 +116,7 @@ test("the calculator only takes keys while it is in front", async ({
   await openMac(page);
   await button(page, "Open Calculator").click();
   const calculator = appWindow(page, "Calculator");
+  await expect(calculator.locator(".app-content")).toBeFocused();
   await page.keyboard.type("12+30");
   await page.keyboard.press("Enter");
   await expect(calculator.getByText("42", { exact: true })).toBeVisible();
@@ -135,6 +136,171 @@ test("the calculator only takes keys while it is in front", async ({
   await page.keyboard.type("5");
   await expect(calculator.locator(".text-4xl")).toHaveText("5");
 });
+
+const terminal = async (page: Page, line: string) => {
+  await button(page.getByLabel("Dock"), "Open Terminal").click();
+  const input = appWindow(page, "Terminal").getByRole("textbox");
+  await input.fill(line);
+  await input.press("Enter");
+};
+
+test("Nudge goes through a whole ride and sends its alerts", async ({
+  page,
+}) => {
+  await openMac(page);
+  await button(page.getByLabel("Dock"), "Open Projects").click();
+  await expect(button(page, "Open Nudge")).toHaveCount(0);
+  await button(appWindow(page, "Projects"), "Nudge").dblclick();
+  const phone = appWindow(page, "Nudge");
+  // It is in the dock only while it is open.
+  await expect(button(page, "Open Nudge")).toBeVisible();
+
+  for (const name of [
+    "Bedford Av, from Grand Army Plaza",
+    "Back to Nudge",
+    "Bedford Av, from Grand Army Plaza",
+    "Start ride",
+    "I boarded the 4",
+    "Ride the 4",
+  ]) {
+    await button(phone, name).click();
+  }
+  await expect(page.getByText("Next stop: 14 St-Union Sq")).toBeVisible();
+  await button(phone, "OK").click();
+  await expect(page.getByText("Next stop: 14 St-Union Sq")).toBeHidden();
+  for (const name of ["Next stop", "OK", "I boarded the L", "OK"]) {
+    await button(phone, name).click();
+  }
+  await expect(page.getByText("Get off now: Bedford Av")).toBeVisible();
+  await button(phone, "OK").click();
+  await button(phone, "Done").click();
+  await expect(
+    button(phone, "Bedford Av, from Grand Army Plaza"),
+  ).toBeVisible();
+
+  await button(page, "Close Nudge").click();
+  await expect(button(page, "Open Nudge")).toHaveCount(0);
+});
+
+test("Docket works on its sample tasks, in a page of its own", async ({
+  page,
+}) => {
+  await openMac(page);
+  await terminal(page, "open docket");
+  const docket = page.frameLocator('iframe[title="Docket"]');
+  const task = docket.getByText("Portfolio").first();
+  await expect(task).toBeVisible();
+  await expect(appWindow(page, "Docket").getByText("Opening")).toHaveCount(0);
+
+  // A click inside its page brings the window forward.
+  await button(page.getByLabel("Dock"), "Open Terminal").click();
+  const layer = (name: string) =>
+    appWindow(page, name).evaluate((el) => Number(getComputedStyle(el).zIndex));
+  expect(await layer("Terminal")).toBeGreaterThan(await layer("Docket"));
+  await docket.locator("body").click({ position: { x: 600, y: 4 } });
+  await expect
+    .poll(async () => (await layer("Docket")) > (await layer("Terminal")))
+    .toBe(true);
+});
+
+test("the Clipboard Manager keeps what is copied and pastes it", async ({
+  page,
+}) => {
+  await openMac(page);
+  await terminal(page, "open clipboard");
+  const picker = page.getByRole("dialog", { name: "Clipboard History" });
+  const paper = page.getByRole("textbox", { name: "Untitled document" });
+  await expect(picker).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  await expect(picker).toHaveCount(0);
+  await expect(paper).toBeFocused();
+  await expect(paper).toHaveValue(/^func nextStop/);
+
+  await paper.fill("copied here");
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("ControlOrMeta+c");
+  await page.keyboard.press("End");
+  await page.keyboard.press("ControlOrMeta+Shift+v");
+  await expect(picker.getByRole("listitem").first()).toContainText(
+    "copied here",
+  );
+  await page.keyboard.press("1");
+  await expect(paper).toHaveValue("copied herecopied here");
+
+  await button(page, "Clipboard History").click();
+  await page.keyboard.press("Escape");
+  await expect(picker).toHaveCount(0);
+  await expect(paper).toBeFocused();
+});
+
+test("the rat's viewer plays its videos and turns its skeleton", async ({
+  page,
+}) => {
+  await openMac(page);
+  await terminal(page, "open rat");
+  const viewer = appWindow(page, "3D Rat Tracking");
+  await expect(button(viewer, "Previous")).toBeDisabled();
+  await button(viewer, "Next").click();
+  const videos = viewer.locator("video");
+  const time = (index: number) =>
+    videos.nth(index).evaluate((el) => (el as HTMLVideoElement).currentTime);
+  await expect.poll(() => time(0)).toBeGreaterThan(0.2);
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => time(1)).toBeGreaterThan(10.2);
+  expect(
+    await videos.first().evaluate((el) => (el as HTMLVideoElement).paused),
+  ).toBe(true);
+
+  await button(viewer, "5 of 6").click();
+  const canvas = viewer.locator("canvas");
+  const drawn = () =>
+    canvas.evaluate((el) => (el as HTMLCanvasElement).toDataURL());
+  const before = await drawn();
+  await expect.poll(drawn).not.toBe(before);
+  await page.keyboard.press("ArrowRight");
+  await expect(button(viewer, "Next")).toBeDisabled();
+});
+
+test("the brain scan goes through its slices", async ({ page }) => {
+  await openMac(page);
+  await terminal(page, "open brain");
+  const viewer = appWindow(page, "Brain Signal and Aging");
+  const slice = viewer.getByRole("slider", { name: "Slice" });
+  await expect(slice).toHaveValue("11");
+  const box = (await viewer
+    .getByRole("img", { name: "A slice of a brain scan" })
+    .boundingBox())!;
+  await page.mouse.move(box.x + 100, box.y + 100);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 190, box.y + 100, { steps: 5 });
+  await page.mouse.up();
+  await expect(slice).toHaveValue("16");
+  await slice.press("ArrowRight");
+  await expect(slice).toHaveValue("17");
+  await expect(button(viewer, "Previous")).toBeDisabled();
+});
+
+for (const [name, size] of [
+  ["a phone", { width: 390, height: 844 }],
+  ["a phone on its side", { width: 844, height: 390 }],
+] as const) {
+  test.describe(`on ${name}`, () => {
+    test.use({ viewport: size, hasTouch: true, isMobile: true });
+
+    test("the Mac only says to use a computer", async ({ page }) => {
+      await page.goto("/mac");
+      await expect(
+        page.getByRole("heading", { name: "Open this on a computer" }),
+      ).toBeVisible();
+      await expect(page.getByLabel("Skip boot sequence")).toBeHidden();
+      await page.getByRole("link", { name: "Back to Home" }).click();
+      await expect(page).toHaveURL("/");
+    });
+  });
+}
 
 test.describe("with reduced motion", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });

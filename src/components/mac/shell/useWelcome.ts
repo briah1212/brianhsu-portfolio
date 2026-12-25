@@ -1,16 +1,22 @@
 import { useEffect } from "react";
 import { useNotificationStore } from "@/store/notificationStore";
 import { useWindowStore } from "@/store/windowStore";
+import { getAppConfig } from "@/components/mac/config/apps";
+import type { AppId } from "@/types";
 
 const OPEN_AFTER_MS = 300;
 const NOTE_AFTER_MS = 900;
 const NOTE_STAYS_MS = 9000;
 const NOTE_ID = "welcome";
 
+/** The visitor is in Projects, or already in one of them. */
+const isFound = (appId: AppId) =>
+  appId === "projects" || Boolean(getAppConfig(appId)?.isProject);
+
 /**
  * What happens once the desktop is up: About and Home open, then a
  * notification says where to look. It leaves on its own, or as soon as
- * Projects is open.
+ * Projects or a project is open.
  */
 export function useWelcome(isReady: boolean): void {
   useEffect(() => {
@@ -38,7 +44,7 @@ export function useWelcome(isReady: boolean): void {
       ),
     ];
     const stopWatching = useWindowStore.subscribe(({ windows }) => {
-      if (windows.some(({ appId }) => appId === "projects")) {
+      if (windows.some(({ appId }) => isFound(appId))) {
         clearTimeout(timers[1]);
         dismiss(NOTE_ID);
       }

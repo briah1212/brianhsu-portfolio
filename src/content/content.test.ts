@@ -41,6 +41,17 @@ describe("project content", () => {
     },
   );
 
+  it("gives each project on the Mac a name and note file of its own", () => {
+    const entries = PROJECTS.flatMap(({ mac }) => mac ?? []);
+    const ids = entries.map(({ id }) => id);
+    const files = entries.flatMap((entry) =>
+      "note" in entry ? entry.note.file : [],
+    );
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(new Set(files).size).toBe(files.length);
+    for (const id of ids) expect(id).toMatch(/^[a-z0-9]+$/);
+  });
+
   it("links each project to the ones around it, and wraps at the ends", () => {
     const first = PROJECTS[0];
     const last = PROJECTS[PROJECTS.length - 1];

@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { FileDown, Globe, Link2, Mail } from "lucide-react";
-import { CONTACT } from "@/data/profile";
+import { CONTACT } from "@/content/profile";
 
 const links = [
   {
@@ -13,14 +13,14 @@ const links = [
   },
   {
     label: "LinkedIn",
-    value: `linkedin.com/in/${CONTACT.linkedin}`,
-    href: `https://linkedin.com/in/${CONTACT.linkedin}`,
+    value: `linkedin.com/in/${CONTACT.linkedin.handle}`,
+    href: CONTACT.linkedin.url,
     icon: Link2,
   },
   {
     label: "GitHub",
-    value: `github.com/${CONTACT.github}`,
-    href: `https://github.com/${CONTACT.github}`,
+    value: `github.com/${CONTACT.github.handle}`,
+    href: CONTACT.github.url,
     icon: Globe,
   },
 ];

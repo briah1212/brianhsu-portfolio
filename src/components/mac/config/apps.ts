@@ -84,6 +84,49 @@ export const APPS: readonly AppConfig[] = [
     icon: DESKTOP_ASSETS.trash,
     defaultSize: { width: 720, height: 560 },
   },
+  {
+    id: "nudge",
+    title: "Nudge",
+    icon: "/mac/icons/nudge.webp",
+    defaultSize: { width: 275, height: 616 },
+    // Beside the Projects folder, and clear of the widgets.
+    position: ({ width }) => ({ x: Math.min(800, width - 650), y: 36 }),
+    resizable: false,
+    isProject: true,
+    isBare: true,
+  },
+  {
+    id: "docket",
+    title: "Docket",
+    icon: "/mac/icons/docket.webp",
+    defaultSize: { width: 1120, height: 612 },
+    position: () => ({ x: 120, y: 38 }),
+    isProject: true,
+  },
+  {
+    id: "rat",
+    title: "3D Rat Tracking",
+    icon: "/mac/icons/rat.webp",
+    defaultSize: { width: 960, height: 600 },
+    position: () => ({ x: 140, y: 44 }),
+    isProject: true,
+  },
+  {
+    id: "brain",
+    title: "Brain Signal and Aging",
+    icon: "/mac/icons/brain.webp",
+    defaultSize: { width: 960, height: 600 },
+    position: () => ({ x: 140, y: 44 }),
+    isProject: true,
+  },
+  {
+    id: "textedit",
+    title: "TextEdit",
+    icon: DESKTOP_ASSETS.fileNormal,
+    defaultSize: { width: 520, height: 320 },
+    position: () => ({ x: 250, y: 250 }),
+    isProject: true,
+  },
 ];
 
 export function getAppConfig(appId: AppId): AppConfig | undefined {

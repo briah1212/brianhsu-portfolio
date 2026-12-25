@@ -2,8 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Moon, Sun, Wifi } from "lucide-react";
+import { ClipboardList, Moon, Sun, Wifi } from "lucide-react";
 import { getWindowTitle } from "@/components/mac/config/windowTitle";
+import { useClipboardStore } from "@/store/clipboardStore";
 import { useWindowStore } from "@/store/windowStore";
 import { MenuDropdown, MenuDivider, MenuItem } from "./MenuDropdown";
 import { ShortcutsModal } from "./ShortcutsModal";
@@ -55,6 +56,7 @@ export function MenuBar() {
   const bringAllToFront = useWindowStore((s) => s.bringAllToFront);
   const focusWindow = useWindowStore((s) => s.focusWindow);
   const restoreWindow = useWindowStore((s) => s.restoreWindow);
+  const openClipboard = useClipboardStore((s) => s.open);
 
   const openWindows = windows.filter((w) => !w.isMinimized);
   const hasWindows = windows.length > 0;
@@ -247,6 +249,18 @@ export function MenuBar() {
         </div>
 
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            className="menu-bar-status-btn menu-bar-status-icon"
+            onClick={() => {
+              closeAllPanels();
+              openClipboard();
+            }}
+            aria-label="Clipboard History"
+          >
+            <ClipboardList size={13} />
+          </button>
+
           <button
             type="button"
             className="menu-bar-status-btn hidden sm:inline-flex"

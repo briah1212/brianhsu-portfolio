@@ -32,4 +32,5 @@ export const neuralVariability: Project = {
     src: "/projects/neural-variability/cover.webp",
     alt: "A noisy brain signal becoming a clean one, above brain maps",
   },
+  mac: { id: "brain", folder: "research", name: "Brain Signal and Aging" },
 };

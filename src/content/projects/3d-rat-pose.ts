@@ -32,4 +32,5 @@ export const ratPose: Project = {
     src: "/projects/3d-rat-pose/cover.webp",
     alt: "A rat with tracked points in two camera views, leading to a 3D skeleton",
   },
+  mac: { id: "rat", folder: "research", name: "3D Rat Tracking" },
 };

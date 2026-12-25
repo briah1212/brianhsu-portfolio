@@ -52,6 +52,7 @@ export const operatingSystems: Project = {
     alt: "Three stacked layers: threads, memory and files",
   },
   mac: {
+    id: "eecs482",
     folder: "academics",
     name: "EECS 482 Operating Systems",
     note: operatingSystemsNote,

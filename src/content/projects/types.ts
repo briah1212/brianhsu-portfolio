@@ -8,12 +8,24 @@ export type MacFolder =
   | "systems"
   | "personal";
 
+/** The projects you can try on the Mac. Each is an app in src/components/mac. */
+export type MacDemo = "nudge" | "docket" | "clipboard" | "rat" | "brain";
+
 /** The one short file in a class folder on the Mac. */
 export interface ClassNote {
   /** Its name, ending in .md. */
   file: string;
   text: string;
 }
+
+/**
+ * Where a project is on the Mac. `id` is what you type in Terminal to open it.
+ * A demo opens its app. A class is a folder with a note in it.
+ */
+export type MacEntry = { folder: MacFolder; name: string } & (
+  | { id: MacDemo }
+  | { id: string; note: ClassNote }
+);
 
 /**
  * One project. The website list, the project page, next and previous links and
@@ -36,6 +48,6 @@ export interface Project {
   sections: readonly { title: string; body: string }[];
   /** 16:10 picture. The alt text says what it shows. */
   cover: { src: string; alt: string };
-  /** Puts it in a folder on the Mac. A class is a folder with a note in it. */
-  mac?: { folder: MacFolder; name: string; note: ClassNote };
+  /** Puts it on the Mac. */
+  mac?: MacEntry;
 }

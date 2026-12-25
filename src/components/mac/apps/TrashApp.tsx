@@ -42,7 +42,7 @@ export function TrashApp() {
   const [selectedItem, setSelectedItem] = useState<TrashItem | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [currentFolder, setCurrentFolder] = useState<TrashItem | null>(null);
-  const [showEmptyConfirm, setShowEmptyConfirm] = useState(false);
+  const [dialog, setDialog] = useState<"ask" | "kidding" | null>(null);
 
   useEffect(() => {
     // Load trash items from manifest
@@ -79,14 +79,7 @@ export function TrashApp() {
   };
 
   const handleEmptyTrash = () => {
-    setShowEmptyConfirm(true);
-  };
-
-  const confirmEmpty = () => {
-    // Simulate emptying trash with animation
-    setShowEmptyConfirm(false);
-    // In a real app, this would delete items
-    alert("Just kidding! These easter eggs are staying forever. 😏");
+    setDialog("ask");
   };
 
   const currentItems = currentFolder?.children || items;
@@ -211,15 +204,17 @@ export function TrashApp() {
 
       {/* Empty trash confirmation modal */}
       <AnimatePresence>
-        {showEmptyConfirm && (
+        {dialog && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="absolute inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50"
-            onClick={() => setShowEmptyConfirm(false)}
+            onClick={() => setDialog(null)}
           >
             <motion.div
+              role="dialog"
+              aria-label="Empty Trash?"
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
@@ -230,28 +225,30 @@ export function TrashApp() {
                 <Trash2 size={20} className="text-red-400 mt-0.5" />
                 <div>
                   <h3 className="text-sm font-semibold text-foreground/90 mb-1">
-                    Empty Trash?
+                    {dialog === "ask" ? "Empty Trash?" : "Just kidding!"}
                   </h3>
                   <p className="text-xs text-foreground/60 leading-relaxed">
-                    Are you sure you want to permanently delete all {items.length} items? 
-                    This includes cursed selfies, embarrassing code, and whatever else 
-                    you&apos;ve been hiding in here...
+                    {dialog === "ask"
+                      ? `Are you sure you want to permanently delete all ${items.length} items? This includes cursed selfies, embarrassing code, and whatever else you've been hiding in here...`
+                      : "These easter eggs are staying forever."}
                   </p>
                 </div>
               </div>
               <div className="flex gap-2 justify-end">
                 <button
-                  onClick={() => setShowEmptyConfirm(false)}
+                  onClick={() => setDialog(null)}
                   className="px-4 py-2 text-xs font-medium text-foreground/60 hover:text-foreground/90 rounded transition-colors"
                 >
-                  Cancel
+                  {dialog === "ask" ? "Cancel" : "OK"}
                 </button>
-                <button
-                  onClick={confirmEmpty}
-                  className="px-4 py-2 text-xs font-medium bg-red-500 hover:bg-red-600 text-white rounded transition-colors"
-                >
-                  Empty Trash
-                </button>
+                {dialog === "ask" && (
+                  <button
+                    onClick={() => setDialog("kidding")}
+                    className="px-4 py-2 text-xs font-medium bg-red-600 hover:bg-red-700 text-white rounded transition-colors"
+                  >
+                    Empty Trash
+                  </button>
+                )}
               </div>
             </motion.div>
           </motion.div>

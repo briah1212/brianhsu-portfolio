@@ -298,6 +298,11 @@ export function Dock() {
     [windows]
   );
 
+  const apps = APPS.filter(
+    ({ id, isProject }) => !isProject || windows.some((w) => w.appId === id),
+  );
+  const firstProject = apps.find(({ isProject }) => isProject);
+
   useLayoutEffect(() => {
     return () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
@@ -386,10 +391,10 @@ export function Dock() {
         }}
         onMouseMove={handleMouseMove}
       >
-        {APPS.map((app, index) => (
+        {apps.map((app, index) => (
           <Fragment key={app.id}>
-            {/* Separator between primary apps and desk accessories */}
-            {app.id === "calculator" && (
+            {/* Between the primary apps, the desk accessories and the projects */}
+            {(app.id === "calculator" || app === firstProject) && (
               <div
                 className="dock-separator"
                 style={{

@@ -297,7 +297,9 @@ export function Window({ window: win }: WindowProps) {
   return (
     <motion.section
       aria-label={`${title} window`}
-      className={`window absolute flex flex-col overflow-hidden ${
+      className={`window absolute flex flex-col ${
+        config?.isBare ? "window-bare" : "overflow-hidden"
+      } ${
         theme === "dark" ? "window-dark" : "window-light"
       } ${isActive ? "window-active" : "window-inactive"} ${
         isResizing ? "window-resizing" : ""
@@ -395,7 +397,9 @@ export function Window({ window: win }: WindowProps) {
         <div className="w-[52px] shrink-0" />
       </div>
 
-      <div className="flex-1 overflow-hidden">
+      <div
+        className={`min-h-0 flex-1 ${config?.isBare ? "" : "overflow-hidden"}`}
+      >
         <AppContainer window={win} />
       </div>
 

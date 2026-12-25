@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
 const SHORTCUTS = [
+  { keys: "⌘ ⇧ V", description: "Clipboard history" },
   { keys: "⌘ W", description: "Close active window" },
   { keys: "⌘ M", description: "Minimize active window" },
   { keys: "⌘ 1-5", description: "Focus window by position" },

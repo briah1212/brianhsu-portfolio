@@ -20,7 +20,9 @@ function Viewer({
   const previous = () => onShow(wrap(index - 1));
   const next = () => onShow(wrap(index + 1));
 
-  useEffect(() => ref.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    ref.current?.focus({ preventScroll: true });
+  }, []);
 
   return (
     <div

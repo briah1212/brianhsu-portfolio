@@ -32,4 +32,5 @@ export const clipboardManager: Project = {
     src: "/projects/clipboard-manager/cover.webp",
     alt: "The clipboard picker over the full history window, with the shortcut keys",
   },
+  mac: { id: "clipboard", folder: "personal", name: "Clipboard Manager" },
 };
