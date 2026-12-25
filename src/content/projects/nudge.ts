@@ -32,4 +32,5 @@ export const nudge: Project = {
     src: "/projects/nudge/cover.webp",
     alt: "Subway signals feeding into the Nudge app, then an alert to get ready",
   },
+  mac: { id: "nudge", folder: "personal", name: "Nudge" },
 };

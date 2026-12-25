@@ -1,5 +1,6 @@
 import {
   getNotePath,
+  isClass,
   MAC_PROJECTS,
   PROJECT_CATEGORIES,
 } from "@/components/mac/config/categories";
@@ -9,7 +10,7 @@ import {
   FOCUS_AREAS,
   PROFILE,
   SKILLS,
-} from "@/data/profile";
+} from "@/content/profile";
 
 export type CodeLanguage =
   "json" | "python" | "html" | "css" | "markdown" | "plain";
@@ -36,7 +37,9 @@ export const PROJECT_NAME = "brian-hsu";
 /** The class notes from src/content/notes, in folders like the desktop's. */
 const NOTE_FOLDERS: CodeFolder[] = PROJECT_CATEGORIES.flatMap(
   ({ id }): CodeFolder[] => {
-    const projects = MAC_PROJECTS.filter(({ folder }) => folder === id);
+    const projects = MAC_PROJECTS.filter(isClass).filter(
+      ({ folder }) => folder === id,
+    );
     if (projects.length === 0) return [];
     return [
       {
@@ -83,7 +86,7 @@ const BRIAN_JSON = `${JSON.stringify(
     name: PROFILE.name,
     location: PROFILE.location,
     education: PROFILE.education,
-    focus: FOCUS_AREAS.map((area) => area.label),
+    focus: FOCUS_AREAS,
     experience: EXPERIENCES.map(({ role, org, period }) => ({
       role,
       org,

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Wallpaper } from "./Wallpaper";
+import { ClipboardPicker } from "@/components/mac/clipboard/ClipboardPicker";
 import { DesktopFolders } from "./DesktopFolders";
 import { getDockIconCenter } from "./dockIcon";
 import { MenuBar } from "./MenuBar";
@@ -113,6 +114,7 @@ export function Desktop() {
             <WindowManager />
             <Dock />
             <NotificationBanner />
+            <ClipboardPicker />
           </ClickSpark>
         </div>
       )}

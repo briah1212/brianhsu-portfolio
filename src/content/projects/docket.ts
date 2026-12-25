@@ -32,4 +32,5 @@ export const docket: Project = {
     src: "/projects/docket/cover.webp",
     alt: "A plain text to-do file leading to the Docket board",
   },
+  mac: { id: "docket", folder: "personal", name: "Docket" },
 };

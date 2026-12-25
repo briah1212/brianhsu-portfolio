@@ -395,7 +395,7 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
     set({ windows: [], activeWindowId: null, dockVisible: true }),
 
   openAllApps: () => {
-    for (const app of APPS) get().openApp(app.id);
+    for (const app of APPS) if (!app.isProject) get().openApp(app.id);
   },
 
   bringAllToFront: () => {

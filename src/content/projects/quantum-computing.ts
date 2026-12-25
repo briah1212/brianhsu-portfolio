@@ -52,6 +52,7 @@ export const quantumComputing: Project = {
     alt: "Four stacked projects: math, a simulator, a search and fixing errors",
   },
   mac: {
+    id: "eecs479",
     folder: "academics",
     name: "EECS 479 Quantum Computing",
     note: quantumComputingNote,

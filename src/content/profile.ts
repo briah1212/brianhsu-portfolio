@@ -1,5 +1,5 @@
-// Every fact about Brian on the website and in the chatbot. Every claim has to
-// match his current resume. The Mac still reads the older copy in src/data.
+// Every fact about Brian, for the website, the Mac and the chatbot. Every claim
+// has to match his current resume.
 
 export const PROFILE = {
   name: "Brian Hsu",
@@ -18,6 +18,7 @@ export const PROFILE = {
       "I got into CS because I wanted to make my life easier. As a kid I modded Android games so one of my brothers could win. Now I work on data pipelines, and on my own time I build apps and an AI video pipeline, and test a lot of new AI tools.",
   },
   education: {
+    studied: "Computer Science and Cognitive Science",
     school: "University of Michigan, Ann Arbor",
     degree:
       "B.S. in Computer Science and Cognitive Science (double major), Computation and Cognition track.",
@@ -69,7 +70,7 @@ export const EXPERIENCES = [
 export const PROFILE_CARD = [
   { label: "Work", value: `${EXPERIENCES[0].role}, ${EXPERIENCES[0].org}` },
   { label: "School", value: "University of Michigan" },
-  { label: "Studied", value: "Computer Science and Cognitive Science" },
+  { label: "Studied", value: PROFILE.education.studied },
   { label: "Based in", value: PROFILE.location },
 ] as const;
 
@@ -82,4 +83,13 @@ export const SKILLS = [
   "SLURM",
   "React",
   "PyTorch",
+] as const;
+
+export const FOCUS_AREAS = [
+  "HPC & Supercomputing",
+  "Distributed Systems",
+  "Scientific Computing",
+  "Systems Programming",
+  "Machine Learning",
+  "Cognitive Science",
 ] as const;

@@ -16,7 +16,7 @@ npm run dev        # http://localhost:3000
 ```
 
 Node 22 matches CI.
-On `/mac`, screens narrower than the `md` breakpoint get the mobile feed (`src/components/mac/mobile/MobileView.tsx`) instead of the desktop.
+On `/mac`, a phone only gets "Open this on a computer" (`src/components/mac/shell/PhoneMessage.tsx`). The `phone` variant in `mac.css` decides what counts as one.
 The chatbot only renders in production builds, because it needs API keys.
 
 ## Checks
@@ -35,14 +35,14 @@ npm run test:e2e   # Playwright against that build; `npx playwright install chro
 
 - `src/content/profile.ts` - the single source of truth for Brian's name, links, experience, education and skills on the website and in the chatbot.
 - `src/content/projects/` - one file per project, listed in order in `index.ts`. The list, the pages, next and previous, and the chatbot read from it. `src/content/content.test.ts` fails on a repeated slug, a missing image, empty alt text or a leftover draft note.
-- `src/content/notes/` - the class notes the Mac opens in its Code app. A project with a `mac` field gets a folder on the Mac; the note never contains code.
+- A project with a `mac` field shows up on the Mac, in the Projects folder and in Terminal. A class gets a folder with a note from `src/content/notes/`, which never contains code. Any other project opens an app of its own (`MacDemo` in `types.ts`).
 - `src/content/boards/` - one board per project page, written as data with the helpers in `items.ts` and listed in `index.ts` by slug. Four sections at most.
-- `src/data/` - the older copy that only the Mac still reads, until its apps move to `src/content/`.
 - `src/lib/chatPrompt.ts` - builds the chatbot's system prompt from the data above and sanitizes incoming chat history.
 - `src/app/(site)/` and `src/components/site/` - the website, with its own fonts, theme values and styles in `site.css`.
 - `src/components/board/` - draws a board at build time (`BoardCanvas`), and pans and zooms it (`BoardViewer`, `boardMotion.ts`, `gestures.ts`, with the math in `camera.ts`). `boards.test.ts` and `e2e/boards.spec.ts` fail on overlaps, text that does not fit, a fifth section or an arrow to nowhere.
-- `src/app/mac/` and `src/components/mac/` - the desktop at `/mac`: `shell/` (desktop, dock, menu bar, boot screen), `window/` (window chrome, drag, resize), `apps/` (one component per app), `config/` (apps, desktop icons, folders, default layout), `widgets/`, `mobile/`, `chat/`. Styles are in `mac.css`.
+- `src/app/mac/` and `src/components/mac/` - the desktop at `/mac`: `shell/` (desktop, dock, menu bar, boot screen), `window/` (window chrome, drag, resize), `apps/` (one component per app), `config/` (apps, desktop icons, folders, default layout), `widgets/`, `clipboard/` (the Clipboard Manager), `chat/`. Styles are in `mac.css`.
 - The two worlds share content and `src/lib`, never components, and ESLint fails an import across. Each has its own root layout, so going from one to the other is a full page load and their styles never mix.
+- `public/mac/` - what the Mac's demos show. `docket/docket.js` is a built copy of Docket with sample tasks, made in its own private repo: replace it, never edit it. It runs in an iframe, so its styles stay out of the Mac.
 - `public/Resume.pdf` - the resume every "Resume" link serves.
 
 ## Content rules

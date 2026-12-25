@@ -25,7 +25,7 @@ export function ChatMessage({ message }: ChatMessageProps) {
       <div
         className={`max-w-[80%] rounded-[12px] px-3.5 py-2.5 text-[13px] leading-relaxed ${
           isUser
-            ? "bg-[#007aff] text-white"
+            ? "bg-[#0068d9] text-white"
             : "bg-[var(--window-border)] text-[var(--foreground)]"
         }`}
         style={{
