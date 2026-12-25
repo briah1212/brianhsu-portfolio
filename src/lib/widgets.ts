@@ -16,6 +16,7 @@ export interface Weather {
 export interface Quote {
   name: string;
   label: string;
+  unit: "dollars" | "percent";
   close: number;
   previousClose: number;
   /** The last closes, oldest first. */
@@ -36,8 +37,8 @@ export interface WidgetData {
 const TIMEOUT_MS = 6000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const OLDEST_WEATHER_MS = 2 * 60 * 60 * 1000;
-/** Long enough for a holiday weekend. */
-const OLDEST_CLOSE_MS = 6 * DAY_MS;
+/** They come a day or two late, and a holiday weekend adds to that. */
+const OLDEST_CLOSE_MS = 8 * DAY_MS;
 const HISTORY_DAYS = 45;
 const HISTORY_LENGTH = 22;
 
@@ -55,13 +56,29 @@ const WEATHER_URL =
   });
 
 /**
- * Daily closes from FRED, the St. Louis Fed's data service. Its API needs a
- * free key in FRED_API_KEY, and asks for the notice in AboutModal.
+ * Daily figures from FRED, the St. Louis Fed's data service. Its API needs a
+ * free key in FRED_API_KEY, and asks for the notice in AboutModal. All three
+ * are public domain. Stock indexes are not: their owners have to agree first.
  */
-const INDEXES = [
-  { series: "DJIA", name: "Dow Jones", label: "Industrial Average" },
-  { series: "SP500", name: "S&P 500", label: "500 large companies" },
-  { series: "NASDAQCOM", name: "Nasdaq", label: "Composite" },
+const SERIES = [
+  {
+    series: "DCOILWTICO",
+    name: "Crude oil",
+    label: "WTI, per barrel",
+    unit: "dollars",
+  },
+  {
+    series: "DHHNGSP",
+    name: "Natural gas",
+    label: "Henry Hub, per MMBtu",
+    unit: "dollars",
+  },
+  {
+    series: "DGS10",
+    name: "10-year Treasury",
+    label: "US government bond yield",
+    unit: "percent",
+  },
 ] as const;
 
 /** The WMO codes Open-Meteo uses. */
@@ -128,8 +145,8 @@ export function toMarkets(
   now: number,
 ): Markets | null {
   const series = answers.map(parseCloses);
-  if (series.length !== INDEXES.length) return null;
-  // One index can be a day ahead of the others. Show the last day all have.
+  if (series.length !== SERIES.length) return null;
+  // One can be a day ahead of the others. Show the last day all have.
   const date = series
     .map((closes) => closes.at(-1)?.date ?? "")
     .reduce((a, b) => (a < b ? a : b));
@@ -141,18 +158,19 @@ export function toMarkets(
       .slice(-HISTORY_LENGTH)
       .map(({ close }) => close);
     if (history.length < 2) return [];
-    const { name, label } = INDEXES[index];
+    const { name, label, unit } = SERIES[index];
     return [
       {
         name,
         label,
+        unit,
         close: history[history.length - 1],
         previousClose: history[history.length - 2],
         history,
       },
     ];
   });
-  return quotes.length === INDEXES.length ? { date, quotes } : null;
+  return quotes.length === SERIES.length ? { date, quotes } : null;
 }
 
 async function getJson(url: string): Promise<unknown> {
@@ -174,7 +192,7 @@ async function loadMarkets(now: number): Promise<Markets | null> {
     .toISOString()
     .slice(0, 10);
   const answers = await Promise.all(
-    INDEXES.map(({ series }) =>
+    SERIES.map(({ series }) =>
       getJson(
         "https://api.stlouisfed.org/fred/series/observations?" +
           new URLSearchParams({

@@ -16,17 +16,17 @@ function sparkLine(values: readonly number[]): string {
   return `M${points.join(" L")}`;
 }
 
-const formatPrice = (value: number) =>
+const formatNumber = (value: number) =>
   value.toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
 
 const formatChange = (value: number) =>
-  `${value < 0 ? "-" : "+"}${formatPrice(Math.abs(value))}`;
+  `${value < 0 ? "-" : "+"}${formatNumber(Math.abs(value))}`;
 
 function QuoteRow({ quote, inPoints }: { quote: Quote; inPoints: boolean }) {
-  const { name, label, close, previousClose, history } = quote;
+  const { name, label, unit, close, previousClose, history } = quote;
   const change = close - previousClose;
   const color = change < 0 ? "text-(--down)" : "text-(--up)";
 
@@ -53,7 +53,9 @@ function QuoteRow({ quote, inPoints }: { quote: Quote; inPoints: boolean }) {
       </svg>
       <span className="w-[74px] text-right tabular-nums">
         <span className="block text-[13px]/4 font-semibold">
-          {formatPrice(close)}
+          {unit === "percent"
+            ? `${formatNumber(close)}%`
+            : `$${formatNumber(close)}`}
         </span>
         <span className={`block text-[11px]/[14px] font-semibold ${color}`}>
           {inPoints
@@ -65,8 +67,8 @@ function QuoteRow({ quote, inPoints }: { quote: Quote; inPoints: boolean }) {
   );
 }
 
-/** The last close. Click to switch between percent and points. */
-export function StocksWidget({ markets }: { markets: Markets }) {
+/** The latest figures. Click to switch between percent and points. */
+export function MarketsWidget({ markets }: { markets: Markets }) {
   const [inPoints, setInPoints] = useState(false);
   const date = new Date(markets.date).toLocaleDateString("en-US", {
     month: "short",
@@ -84,7 +86,7 @@ export function StocksWidget({ markets }: { markets: Markets }) {
         <QuoteRow key={quote.name} quote={quote} inPoints={inPoints} />
       ))}
       <span className="block text-[10px]/[14px] text-(--menu-bar-fg-muted)">
-        At close, {date}
+        As of {date}
       </span>
       <span className="sr-only">Switch between percent and points</span>
     </button>

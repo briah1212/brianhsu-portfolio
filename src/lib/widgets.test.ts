@@ -78,7 +78,7 @@ describe("markets", () => {
     ]);
   });
 
-  it("shows the last day every index has", () => {
+  it("shows the last day every series has", () => {
     const markets = toMarkets([upTo24, upTo23, upTo24], NOW);
     expect(markets?.date).toBe("2026-12-23");
     expect(
@@ -90,7 +90,7 @@ describe("markets", () => {
     ]);
   });
 
-  it("gives nothing when an index is missing, broken or old", () => {
+  it("gives nothing when a series is missing, broken or old", () => {
     expect(toMarkets([upTo24, upTo24], NOW)).toBeNull();
     expect(toMarkets([upTo24, upTo24, { error_code: 400 }], NOW)).toBeNull();
     expect(
