@@ -62,6 +62,23 @@ test("someone who picked the light theme stays in the light", async ({
   await expect(home(page)).toBeVisible();
 });
 
+test("Home comes back when the Mac can't be reached", async ({ page }) => {
+  await page.clock.install();
+  await page.route("**/mac", (route) =>
+    route.request().isNavigationRequest()
+      ? route.fulfill({ status: 204 })
+      : route.continue(),
+  );
+  await page.goto("/");
+  await step(page).click();
+  await expect(zoom(page)).toBeVisible();
+  const note = () => page.evaluate(() => sessionStorage.getItem("from-laptop"));
+  await expect.poll(note).not.toBeNull();
+  await page.clock.fastForward(21_000);
+  await expect(zoom(page)).toHaveCount(0);
+  await expect(page).toHaveURL("/");
+});
+
 test("a visit through the laptop that never arrived is forgotten", async ({
   page,
 }) => {

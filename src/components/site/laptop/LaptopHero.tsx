@@ -32,7 +32,9 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * and it is the way into the Mac.
  */
 export function LaptopHero() {
-  const [zoom, setZoom] = useState<"off" | "loading" | "running">("off");
+  const [zoom, setZoom] = useState<"off" | "loading" | "running" | "leaving">(
+    "off",
+  );
   const [lid, setLid] = useState<"closed" | "opening" | "open">("closed");
   const lidPictures = useRef<HTMLImageElement>(null);
   const phoneDialog = useRef<HTMLDialogElement>(null);
@@ -63,6 +65,13 @@ export function LaptopHero() {
     window.addEventListener("pageshow", onPageShow);
     return () => window.removeEventListener("pageshow", onPageShow);
   }, []);
+
+  // Still here after a while: the Mac can't be reached, so show Home again.
+  useEffect(() => {
+    if (zoom !== "leaving") return;
+    const timer = setTimeout(() => setZoom("off"), GIVE_UP_MS);
+    return () => clearTimeout(timer);
+  }, [zoom]);
 
   const goNear = () => {
     if (matches(PHONE_QUERY)) return;
@@ -166,12 +175,11 @@ export function LaptopHero() {
       </a>
       {zoom !== "off" && (
         <Zoom
-          isReady={zoom === "running"}
+          isReady={zoom !== "loading"}
           onEnd={() => {
             announceArrival();
             window.location.assign(MAC_PATH);
-            // Still here: the Mac could not be reached, so show Home again.
-            setTimeout(() => setZoom("off"), GIVE_UP_MS);
+            setZoom("leaving");
           }}
         />
       )}
