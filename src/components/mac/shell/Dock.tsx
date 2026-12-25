@@ -15,6 +15,7 @@ import { APPS } from "@/components/mac/config/apps";
 import { hasMaximizedWindow, useWindowStore } from "@/store/windowStore";
 import type { AppConfig, AppId } from "@/types";
 import { DOCK_ICON_ATTRIBUTE, getDockIconCenter } from "./dockIcon";
+import { ExitButton } from "./ExitButton";
 
 const ICON_SIZE = 52;
 const ICON_GAP = 12;
@@ -340,6 +341,11 @@ export function Dock() {
       globalThis.removeEventListener("pointermove", handlePointerMove);
   }, [isCovered, isInRevealProximity, showDock]);
 
+  const restWidth =
+    restCenterX(apps.length - 1, apps.filter(hasSeparator).length) +
+    ICON_SIZE / 2 +
+    DOCK_PADDING_X;
+
   const revealZoneActive = isCovered;
   const showRevealHint = revealZoneActive && !dockVisible;
   const revealZoneHeight = getRevealProximityPx();
@@ -423,6 +429,7 @@ export function Dock() {
           </Fragment>
         ))}
       </motion.nav>
+      <ExitButton dockWidth={restWidth} isShown={dockVisible} />
       </motion.div>
     </>
   );

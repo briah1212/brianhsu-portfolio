@@ -17,7 +17,6 @@ import { useWelcome } from "./useWelcome";
 import { Widgets } from "@/components/mac/widgets/Widgets";
 import { WindowManager } from "@/components/mac/window/Window";
 import { LoadingScreen } from "@/components/mac/shell/LoadingScreen";
-import { ExitButton } from "@/components/mac/shell/ExitButton";
 import { ClickSpark } from "@/components/mac/shell/ClickSpark";
 import { hasArrived } from "@/lib/macArrival";
 import { useWindowStore } from "@/store/windowStore";
@@ -115,7 +114,6 @@ export function Desktop({ onLoaded }: { onLoaded: () => void }) {
             <MenuBar />
             <WindowManager />
             <Dock />
-            <ExitButton />
             <NotificationBanner />
             <ClipboardPicker />
           </ClickSpark>
