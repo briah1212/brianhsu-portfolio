@@ -37,12 +37,61 @@ test("the laptop itself opens the Mac too, from the keyboard", async ({
 });
 
 test("less motion goes straight to the desktop", async ({ page }) => {
+  const requests: string[] = [];
+  page.on("request", (request) => requests.push(request.url()));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await step(page).click();
   await page.waitForURL("/mac");
   await expect(home(page)).toBeVisible();
   await expect(boot(page)).toHaveCount(0);
+  // Pictures it would never show.
+  expect(requests.filter((url) => /laptop-(front|lid)/.test(url))).toEqual([]);
+});
+
+test("someone who picked the light theme stays in the light", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("portfolio-theme", "light"));
+  await step(page).click();
+  const LIGHT = /rgb\(232, 244, 252\)/;
+  await expect(zoom(page).locator("> div").last()).toHaveCSS(
+    "background-image",
+    LIGHT,
+  );
+  await page.waitForURL("/mac");
+  await expect(page.locator("body")).toHaveCSS("background-image", LIGHT);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(home(page)).toBeVisible();
+});
+
+test("Home comes back when the Mac can't be reached", async ({ page }) => {
+  await page.clock.install();
+  await page.route("**/mac", (route) =>
+    route.request().isNavigationRequest()
+      ? route.fulfill({ status: 204 })
+      : route.continue(),
+  );
+  await page.goto("/");
+  await step(page).click();
+  await expect(zoom(page)).toBeVisible();
+  const note = () => page.evaluate(() => sessionStorage.getItem("from-laptop"));
+  await expect.poll(note).not.toBeNull();
+  await page.clock.fastForward(21_000);
+  await expect(zoom(page)).toHaveCount(0);
+  await expect(page).toHaveURL("/");
+});
+
+test("a visit through the laptop that never arrived is forgotten", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() =>
+    sessionStorage.setItem("from-laptop", String(Date.now() - 60_000)),
+  );
+  await page.goto("/mac");
+  await expect(boot(page)).toBeVisible();
 });
 
 test("the zoom still ends when its picture never arrives", async ({ page }) => {

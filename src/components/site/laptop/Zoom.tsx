@@ -1,4 +1,4 @@
-import { DARK_WALLPAPER } from "@/lib/macArrival";
+import { getSavedTheme, WALLPAPERS } from "@/lib/macArrival";
 import { ZOOM_PICTURE } from "./prepareMac";
 
 interface ZoomProps {
@@ -27,7 +27,7 @@ export function Zoom({ isReady, onEnd }: ZoomProps) {
           </div>
           <div
             className="absolute inset-0 animate-[site-fade-in_0.45s_ease-out_1.25s_both]"
-            style={{ background: DARK_WALLPAPER }}
+            style={{ background: WALLPAPERS[getSavedTheme() ?? "dark"] }}
             onAnimationEnd={onEnd}
           />
         </>

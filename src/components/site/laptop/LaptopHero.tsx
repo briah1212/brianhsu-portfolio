@@ -6,7 +6,7 @@ import { Icon } from "@/components/site/Icon";
 import { announceArrival, MAC_PATH } from "@/lib/macArrival";
 import { PHONE_QUERY } from "@/lib/phone";
 import { PhoneDialog } from "./PhoneDialog";
-import { prepareMac } from "./prepareMac";
+import { prepareMac, prepareZoom } from "./prepareMac";
 import { Zoom } from "./Zoom";
 
 /** The longest the page stays dark waiting for the zoom's picture. */
@@ -16,6 +16,8 @@ const MAX_LID_WAIT_MS = 4000;
 /** One clear pixel, so nothing is downloaded that would not be seen. */
 const NO_PICTURE =
   "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+/** How long the zoom stays up while the Mac loads. */
+const GIVE_UP_MS = 20_000;
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
 /** The mat under the laptop, in the laptop picture's own coordinates. */
@@ -30,7 +32,9 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * and it is the way into the Mac.
  */
 export function LaptopHero() {
-  const [zoom, setZoom] = useState<"off" | "loading" | "running">("off");
+  const [zoom, setZoom] = useState<"off" | "loading" | "running" | "leaving">(
+    "off",
+  );
   const [lid, setLid] = useState<"closed" | "opening" | "open">("closed");
   const lidPictures = useRef<HTMLImageElement>(null);
   const phoneDialog = useRef<HTMLDialogElement>(null);
@@ -62,8 +66,21 @@ export function LaptopHero() {
     return () => window.removeEventListener("pageshow", onPageShow);
   }, []);
 
+  // Still here after a while: the Mac can't be reached, so show Home again.
+  useEffect(() => {
+    if (zoom !== "leaving") return;
+    const timer = setTimeout(() => {
+      // Or it could still pull someone away from Home later.
+      window.stop();
+      setZoom("off");
+    }, GIVE_UP_MS);
+    return () => clearTimeout(timer);
+  }, [zoom]);
+
   const goNear = () => {
-    if (!matches(PHONE_QUERY)) void prepareMac();
+    if (matches(PHONE_QUERY)) return;
+    prepareMac();
+    if (!matches(REDUCED_MOTION)) void prepareZoom();
   };
 
   const stepInside = async (event: MouseEvent) => {
@@ -83,7 +100,8 @@ export function LaptopHero() {
     event.preventDefault();
     if (zoom !== "off") return;
     setZoom("loading");
-    await Promise.race([prepareMac(), wait(MAX_WAIT_MS)]);
+    prepareMac();
+    await Promise.race([prepareZoom(), wait(MAX_WAIT_MS)]);
     setZoom("running");
   };
 
@@ -161,10 +179,11 @@ export function LaptopHero() {
       </a>
       {zoom !== "off" && (
         <Zoom
-          isReady={zoom === "running"}
+          isReady={zoom !== "loading"}
           onEnd={() => {
             announceArrival();
             window.location.assign(MAC_PATH);
+            setZoom("leaving");
           }}
         />
       )}

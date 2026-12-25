@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { getSavedTheme, THEME_KEY } from "@/lib/macArrival";
 import { APPS, getAppConfig } from "@/components/mac/config/apps";
 import {
   getMaximizedWindowBounds,
@@ -19,18 +20,11 @@ import {
   clampStoredPositions,
 } from "@/components/mac/config/desktopLayout";
 
-const THEME_STORAGE_KEY = "portfolio-theme";
 const FOLDER_POSITIONS_KEY = "portfolio:folder-positions";
 const DESKTOP_ICON_POSITIONS_KEY = "portfolio:desktop-icon-positions";
 
 function hasMaximizedWindow(windows: WindowState[]): boolean {
   return windows.some((w) => w.isMaximized && !w.isMinimized);
-}
-
-function readStoredTheme(): "light" | "dark" | null {
-  if (typeof window === "undefined") return null;
-  const stored = localStorage.getItem(THEME_STORAGE_KEY);
-  return stored === "light" || stored === "dark" ? stored : null;
 }
 
 interface WindowStore {
@@ -295,13 +289,13 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
     set((state) => {
       const theme = state.theme === "dark" ? "light" : "dark";
       if (typeof window !== "undefined") {
-        localStorage.setItem(THEME_STORAGE_KEY, theme);
+        localStorage.setItem(THEME_KEY, theme);
       }
       return { theme };
     }),
 
   hydrateTheme: () => {
-    const stored = readStoredTheme();
+    const stored = getSavedTheme();
     if (stored) set({ theme: stored });
   },
 
