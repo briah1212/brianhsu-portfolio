@@ -74,12 +74,12 @@ function Shape({ sky, isDay }: { sky: Sky; isDay: boolean }) {
 export function SkyIcon(props: { sky: Sky; isDay: boolean }) {
   return (
     <svg
-      width="22"
-      height="22"
+      width="20"
+      height="20"
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden
-      className="mt-[3px] block"
+      className="mt-0.5 block"
     >
       <Shape {...props} />
     </svg>

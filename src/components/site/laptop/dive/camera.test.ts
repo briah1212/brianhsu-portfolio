@@ -48,8 +48,20 @@ describe("the way into the laptop", () => {
     expect(x).toBeCloseTo(width / 2 + 100);
   });
 
+  it("knows which part of the window the laptop is in", () => {
+    const { bounds } = cameraAt(0, LAPTOP, VIEW);
+    expect(bounds!.x).toBeLessThan(LAPTOP.x + 10);
+    expect(bounds!.y).toBeLessThan(LAPTOP.y + 20);
+    expect(bounds!.x + bounds!.width).toBeGreaterThan(
+      LAPTOP.x + LAPTOP.width - 10,
+    );
+    expect(bounds!.width).toBeLessThan(VIEW.width * 0.6);
+    // Up close part of it is behind the camera, so it can be anywhere.
+    expect(cameraAt(1, LAPTOP, VIEW).bounds).toBeNull();
+  });
+
   it("dims the room from Home's own color", () => {
-    expect(roomColorAt(0)).toBe("rgb(228,237,243)");
-    expect(roomColorAt(9)).toBe("rgb(7,9,24)");
+    expect(roomColorAt(0)).toEqual([228, 237, 243]);
+    expect(roomColorAt(9)).toEqual([7, 9, 24]);
   });
 });

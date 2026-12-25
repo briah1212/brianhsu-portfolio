@@ -1,5 +1,6 @@
 /**
- * Draws the laptop on its mat, and the world on its screen. The laptop is two
+ * Draws the laptop on its mat, and the world on its screen, in three steps:
+ * GLOW, SCENE and FINAL. The laptop is two
  * flat shapes in 3D, the base and the lid, wearing the page's own picture of
  * it, projected from the camera it was rendered with (SEEN_FROM). So the first
  * frame is the laptop on the page, and the camera can go anywhere from there.
@@ -10,7 +11,8 @@ void main() {
   gl_Position = vec4(v * 2. - 1., 0., 1.);
 }`;
 
-export const FRAGMENT = `#version 300 es
+/** What the three pictures share. Each adds a main of its own below. */
+const SHARED = `#version 300 es
 precision highp float;
 
 // The screen's middle, and its directions.
@@ -29,11 +31,13 @@ uniform vec3 lens;          // world units per pixel, and the pixel it looks at
 uniform vec2 view, aim;     // the window, and where the screen's middle is in it
 uniform float size;         // pixels per world unit, once landed
 uniform float ratio, seconds, flown, dark, blur, laptopLod;
-uniform float isGlowPass, isInside;
+uniform float isInside;
 uniform float clock, calm, day, ring, hasRing;
 uniform float faceLift, faceFade, faceLod;
-uniform sampler2D laptop, mat_, face, glow;
-out vec4 color;
+uniform sampler2D laptop, mat_, face, glow, scene, sceneShown;
+uniform vec2 sceneUsed;
+uniform vec3 roomColor;
+uniform float veil;
 
 float toEdge(vec2 l) {
   vec2 e = abs(l) - HALF + .004;
@@ -177,25 +181,37 @@ vec4 room(vec2 px, out float shown) {
   return c;
 }
 
-void main() {
-  vec2 px = vec2(gl_FragCoord.x, view.y * ratio - gl_FragCoord.y) / ratio;
-  float grain = random(gl_FragCoord.xy + fract(seconds) * 61.), light;
+vec2 pixel() { return vec2(gl_FragCoord.x, view.y * ratio - gl_FragCoord.y) / ratio; }
+float grainAt() { return random(gl_FragCoord.xy + fract(seconds) * 61.); }
+vec2 glassUnder(vec2 px) {
   vec3 ray = rayTo(px);
-  vec2 l = onGlass(eye + ray * dot(C - eye, N) / dot(ray, N));
-  vec2 flat_ = vec2(l.x, -l.y) * size, g = ripple(flat_, light);
+  return onGlass(eye + ray * dot(C - eye, N) / dot(ray, N));
+}
+`;
 
-  // The ribbons are soft, so they are drawn small first.
-  if (isGlowPass > .5) {
-    color = vec4(isInside > .5 || toEdge(l) < .012 ? ribbons(g) : vec3(0.), 1.);
-    return;
-  }
+/** The ribbons. They are soft, so this is drawn small. */
+export const GLOW = `${SHARED}
+out vec4 color;
+void main() {
+  vec2 l = glassUnder(pixel());
+  float light;
+  bool isSeen = isInside > .5 || toEdge(l) < .012;
+  color = vec4(isSeen ? ribbons(ripple(vec2(l.x, -l.y) * size, light)) : vec3(0.), 1.);
+}`;
 
+/** The laptop on its mat, and how much of the screen's own world shows. */
+export const SCENE = `${SHARED}
+layout(location = 0) out vec4 color;
+layout(location = 1) out vec4 coverage;
+void main() {
+  vec2 px = pixel(), l = glassUnder(px);
   float shown = 0., part;
   vec4 c = vec4(0.);
   // Between a point on the glass and its middle all is glass, so nothing blurs.
-  if (isInside > .5 || (flown > .4 && toEdge(l) < -.0012 && (abs(l.x) > .021 || l.y < .084 || flown > .62))) {
+  if (flown > .4 && toEdge(l) < -.0012 && (abs(l.x) > .021 || l.y < .084 || flown > .62)) {
     shown = 1.;
   } else if (blur > .003) {
+    float grain = grainAt();
     for (int i = 0; i < 8; i++) {
       c += room(px + (aim - px) * blur * (float(i) + grain) / 8., part);
       shown += part;
@@ -204,11 +220,28 @@ void main() {
     shown /= 8.;
   } else {
     c = room(px, shown);
+    c.rgb += pictured * shown * (1. - smoothstep(0., .3, seconds));
+  }
+  color = c;
+  coverage = vec4(shown);
+}`;
+
+/** All of it together, with what is on the screen as sharp as can be. */
+export const FINAL = `${SHARED}
+out vec4 color;
+void main() {
+  vec2 px = pixel(), at = gl_FragCoord.xy / (view * ratio);
+  float shown = 1.;
+  vec4 c = vec4(0.);
+  if (isInside < .5) {
+    c = texture(scene, at * sceneUsed);
+    shown = texture(sceneShown, at * sceneUsed).r;
   }
 
   if (shown > 0.) {
-    vec3 world = texture(glow, gl_FragCoord.xy / (view * ratio)).rgb;
-    world = mix(pictured, world, smoothstep(0., .3, seconds));
+    float light;
+    vec2 l = glassUnder(px), flat_ = vec2(l.x, -l.y) * size, g = ripple(flat_, light);
+    vec3 world = texture(glow, at).rgb * smoothstep(0., .3, seconds);
     // Bent less than the light, so that it stays readable.
     vec2 u = .5 + (mix(flat_, g, .4) + vec2(0., faceLift * view.y)) / view;
     if (faceFade > 0. && min(u.x, u.y) > 0. && max(u.x, u.y) < 1.) {
@@ -219,9 +252,13 @@ void main() {
     c += vec4(world, 1.) * shown;
   }
 
+  float bare = 1. - c.a;
+  // Fading the page itself would be slow. This looks the same.
+  c += vec4(roomColor, 1.) * veil * bare;
+
   // The screen's light in the dark room.
   vec2 q = (px - aim) / view.y;
   c.rgb += mix(vec3(.10, .14, .42), vec3(.20, .26, .36), day) * dark
-    * exp(-dot(q, q) * 4.5 / max(.12, flown * flown * 6.)) * (1. - c.a) * .9;
-  color = vec4(c.rgb + (grain - .5) / 255. * c.a, c.a);
+    * exp(-dot(q, q) * 4.5 / max(.12, flown * flown * 6.)) * bare * .9;
+  color = vec4(c.rgb + (grainAt() - .5) / 255. * c.a, c.a);
 }`;

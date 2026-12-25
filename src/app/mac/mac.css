@@ -9,7 +9,7 @@
   --window-bg: #ffffff;
   --window-border: #e5e5ea;
   --title-bar-bg: #f5f5f7;
-  --dock-bg: rgba(255, 255, 255, 0.72);
+  --dock-bg: rgba(240, 247, 252, 0.9);
   --dock-border: rgba(0, 0, 0, 0.08);
   --menu-bar-bg: rgba(255, 255, 255, 0.82);
   --menu-bar-fg: #1d1d1f;
@@ -29,7 +29,7 @@
   --window-bg: #1e1e23;
   --window-border: #3a3a3f;
   --title-bar-bg: #28282d;
-  --dock-bg: rgba(30, 30, 35, 0.72);
+  --dock-bg: rgba(26, 27, 37, 0.9);
   --dock-border: rgba(255, 255, 255, 0.1);
   --menu-bar-bg: rgba(28, 28, 32, 0.88);
   --menu-bar-fg: rgba(255, 255, 255, 0.92);
@@ -171,7 +171,6 @@ body {
 .menu-bar {
   color: var(--menu-bar-fg);
   background: var(--menu-bar-bg);
-  backdrop-filter: blur(20px) saturate(180%);
   border-bottom: 1px solid var(--window-border);
 }
 
@@ -260,7 +259,6 @@ body {
   border: 1px solid var(--dock-border);
   border-radius: 14px;
   background: var(--dock-bg);
-  backdrop-filter: blur(24px) saturate(180%);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
   font-size: 13px;
   font-weight: 500;
@@ -403,7 +401,8 @@ body {
 }
 
 .notification {
-  backdrop-filter: blur(30px) saturate(180%);
+  /* Solid, or the widgets under it would show through. */
+  background: rgb(from var(--glass) r g b);
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.32);
 }
 
@@ -767,8 +766,9 @@ body {
   filter: brightness(1.08);
 }
 
+/* No blur here, on purpose. The wallpaper is too soft to show one, and it
+   would be worked out again for every frame in which anything moves. */
 .dock {
-  backdrop-filter: blur(24px) saturate(180%);
   border: 1px solid var(--dock-border);
   box-shadow:
     0 8px 32px rgba(0, 0, 0, 0.25),
@@ -967,6 +967,10 @@ body {
 .window-dragging {
   transition: none !important;
   user-select: none;
+}
+
+.window-dragging {
+  will-change: translate;
 }
 
 .window-resizing {

@@ -22,6 +22,12 @@ const drawAnyway = (page: Page) =>
     } as typeof getExtension;
   });
 
+/** Once the pointer is near, it gets ready. Drawn like this, that takes long. */
+const isReady = (page: Page) =>
+  page
+    .locator("canvas[data-ready]")
+    .waitFor({ state: "attached", timeout: 60_000 });
+
 /** Keeps requests waiting until they are sent on. */
 function holdRequests() {
   let held: (() => void)[] = [];
@@ -148,7 +154,7 @@ test("the way in is drawn from the laptop on the page, and can be undone", async
   await page.setViewportSize({ width: 800, height: 600 });
   await page.goto("/");
   await step(page).hover();
-  await page.locator("canvas:not(.laptop-lock)").waitFor({ state: "attached" });
+  await isReady(page);
   await step(page).click();
   const canvas = page.locator("canvas[data-testid='laptop-dive']");
   await expect(canvas).toBeVisible();
@@ -243,7 +249,7 @@ test("someone who comes back lands on the desktop the laptop showed", async ({
   );
 
   await step(page).hover();
-  await page.locator("canvas:not(.laptop-lock)").waitFor({ state: "attached" });
+  await isReady(page);
   await step(page).click();
   await page.waitForURL("/mac", { timeout: 60_000 });
   await expect(home(page)).toBeVisible();

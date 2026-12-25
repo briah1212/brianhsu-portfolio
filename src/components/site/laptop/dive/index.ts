@@ -1,14 +1,10 @@
 import type { MacLayout, MacTheme } from "@/lib/macArrival";
-import { clamp, LANDS_AT, mix, ramp, roomColorAt, cameraAt } from "./camera";
+import { clamp, LANDS_AT, ramp, roomColorAt, veilAt, cameraAt } from "./camera";
 import type { Rect } from "./camera";
-import {
-  loadMascot,
-  loadPicture,
-  paintLockScreen,
-  viewSize,
-} from "./lockScreen";
-import { paintDesktop, paintMat, toDataUrl } from "./pictures";
-import { createStage } from "./stage";
+import { loadMascot, paintLockScreen, viewSize } from "./lockScreen";
+import { loadBitmap, paintDesktop, paintMat, toDataUrl } from "./pictures";
+import { whenIdle } from "./idle";
+import { createStage, openStage } from "./stage";
 import type { ScreenState, Stage } from "./stage";
 
 /** What the laptop shows on Home: locked at first, later its desktop. */
@@ -39,10 +35,16 @@ const ENDS_AT = LANDS_AT + 0.9;
 const SLOW_FRAME_MS = 21;
 /** After a hitch it goes on from close to where it was. */
 const LONGEST_STEP_MS = 120;
-const LEAST_DETAIL = 0.6;
+const LEAST_DETAIL = 0.55;
 
-/** Sharp enough for the screen, and no larger than a big window needs. */
-const faceScale = () => Math.min(2, Math.max(1.5, devicePixelRatio || 1));
+/** As sharp as the screen, but never more pixels than are worth the wait. */
+const MOST_PIXELS = 6_000_000;
+const faceScale = () =>
+  Math.min(
+    2,
+    Math.max(1.5, devicePixelRatio || 1),
+    Math.sqrt(MOST_PIXELS / (innerWidth * innerHeight)),
+  );
 
 /** Large enough to hand over, small enough to get ready in time. */
 const HANDOVER_SCALE = 1.5;
@@ -65,6 +67,32 @@ const STILL: ScreenState = {
   faceFade: 1,
 };
 
+async function openCanvas() {
+  await whenIdle();
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("aria-hidden", "true");
+  canvas.style.cssText =
+    "position:fixed;inset:0;z-index:50;width:100%;height:100%;visibility:hidden";
+  document.body.append(canvas);
+  const empty = await openStage(canvas);
+  if (empty) return { canvas, empty };
+  canvas.remove();
+  return null;
+}
+
+let spare: ReturnType<typeof openCanvas> | undefined;
+
+/** Does the slow part ahead of time. It needs no pictures. */
+export function warmUp(): void {
+  spare ??= openCanvas();
+}
+
+function takeSpare(): ReturnType<typeof openCanvas> {
+  const taken = spare ?? openCanvas();
+  spare = undefined;
+  return taken;
+}
+
 async function setUp(screen: LaptopScreen): Promise<Ready | null> {
   const scale = faceScale();
   const paintFace = async () => {
@@ -74,33 +102,37 @@ async function setUp(screen: LaptopScreen): Promise<Ready | null> {
       return { face, desktop: Promise.resolve(null) };
     }
     const { theme, layout } = screen;
-    const sheet = await loadPicture(`/site/desktop-parts-${theme}.webp`);
-    const paint = (at: number) =>
-      paintDesktop(layout, viewSize(), at, theme, sheet);
-    return { face: paint(scale), desktop: toDataUrl(paint(HANDOVER_SCALE)) };
+    const sheet = await loadBitmap(`/site/desktop-parts-${theme}.webp`);
+    await whenIdle();
+    const face = paintDesktop(layout, viewSize(), scale, theme, sheet);
+    sheet.close();
+    const share = Math.min(1, HANDOVER_SCALE / scale);
+    return {
+      face,
+      desktop: whenIdle()
+        .then(() => toDataUrl(face, share))
+        .catch(() => null),
+    };
   };
   const [laptop, { face, desktop }] = await Promise.all([
-    loadPicture(pictureOf(screen)),
+    loadBitmap(pictureOf(screen)),
     paintFace(),
   ]);
 
-  const canvas = document.createElement("canvas");
-  canvas.setAttribute("aria-hidden", "true");
-  canvas.style.cssText =
-    "position:fixed;inset:0;z-index:50;width:100%;height:100%;visibility:hidden";
-  document.body.append(canvas);
-  const stage = createStage(canvas, {
+  const opened = await takeSpare();
+  if (!opened) return null;
+  const { canvas, empty } = opened;
+  await whenIdle();
+  const mat = paintMat();
+  const stage = await createStage(empty, {
     laptop,
-    mat: paintMat(),
+    mat,
     face,
     faceScale: scale,
   });
-  if (!stage) {
-    canvas.remove();
-    return null;
-  }
-  // The first drawing is slow, so it happens now and not after the click.
-  stage.draw(1, { x: 0, y: 0, width: 640, height: 514 }, STILL, 1);
+  laptop.close();
+  await stage.tune({ x: 0, y: 0, width: 640, height: 514 }, STILL);
+  canvas.dataset.ready = "";
   return { screen, canvas, stage, desktop };
 }
 
@@ -147,6 +179,11 @@ function takePage() {
     (element) => [element, element.getAttribute("style")] as const,
   );
   page.style.overflow = "hidden";
+  // What is below the window only makes it heavier to move.
+  const unseen = [...document.querySelectorAll<HTMLElement>("main > *, footer")]
+    .filter((part) => part.getBoundingClientRect().top > innerHeight)
+    .map((part) => [part, part.style.visibility] as const);
+  for (const [part] of unseen) part.style.visibility = "hidden";
   let around: readonly [number, number] = [0, 0];
 
   return {
@@ -157,20 +194,22 @@ function takePage() {
       pieces.forEach(({ style }, index) => {
         const { x, y } = places[index];
         style.transformOrigin = `${point[0] - x}px ${point[1] - y}px`;
-        style.willChange = "transform, opacity";
+        style.willChange = "transform";
       });
     },
     move(aim: readonly [number, number], scale: number, seconds: number) {
-      body.style.backgroundColor = roomColorAt(seconds);
+      body.style.backgroundColor = `rgb(${roomColorAt(seconds).map(Math.round)})`;
+      const isCovered = veilAt(seconds) === 1;
       const transform = `translate(${aim[0] - around[0]}px, ${aim[1] - around[1]}px) scale(${scale})`;
-      const opacity = String(1 - ramp(0.25, 0.85, seconds));
       for (const { style } of pieces) {
         style.transform = transform;
-        style.opacity = opacity;
-        if (seconds > 1) style.visibility = "hidden";
+        if (isCovered) style.visibility = "hidden";
       }
     },
     putBack() {
+      for (const [part, visibility] of unseen) {
+        part.style.visibility = visibility;
+      }
       for (const [element, style] of before) {
         if (style === null) element.removeAttribute("style");
         else element.setAttribute("style", style);
@@ -243,8 +282,8 @@ export function startDive(
     // A slow computer gets fewer pixels rather than fewer pictures.
     slowFrames =
       elapsed > SLOW_FRAME_MS ? slowFrames + 1 : Math.max(0, slowFrames - 0.34);
-    if (slowFrames >= 3 && detail > LEAST_DETAIL) {
-      detail = mix(detail, LEAST_DETAIL, 0.5);
+    if (slowFrames >= 2 && detail > LEAST_DETAIL) {
+      detail = Math.max(LEAST_DETAIL, detail - 0.15);
       slowFrames = 0;
     }
     seconds = clamp(

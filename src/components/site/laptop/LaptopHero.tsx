@@ -24,6 +24,8 @@ const MAX_LID_WAIT_MS = 4000;
 /** One clear pixel, so nothing is downloaded that would not be seen. */
 const NO_PICTURE =
   "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+/** The lid is open by then. */
+const SETTLES_AFTER_MS = 1800;
 /** How long the dive stays up while the Mac loads. */
 const GIVE_UP_MS = 20_000;
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
@@ -100,6 +102,19 @@ export function LaptopHero() {
     dive.current = null;
     setEntry("none");
   };
+
+  // Once the page has settled, the dive does what is slow and downloads
+  // nothing. The rest waits until someone goes near the laptop.
+  useEffect(() => {
+    if (lid === "closed" || matches(PHONE_QUERY) || matches(REDUCED_MOTION)) {
+      return;
+    }
+    const timer = setTimeout(
+      () => void import("./dive").then(({ warmUp }) => warmUp()),
+      SETTLES_AFTER_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [lid]);
 
   // Going back from the Mac can bring this page back as it was left.
   useEffect(() => {

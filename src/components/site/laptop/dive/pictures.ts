@@ -1,6 +1,7 @@
 import type { MacLayout, MacPart, MacTheme } from "@/lib/macArrival";
 import { MAT_DOTS, MAT_PATH, MAT_SIZE } from "../mat";
 import type { Size } from "./camera";
+import type { EncodeRequest } from "./encode.worker";
 import { paintContents } from "./contents";
 import { getContext } from "./lockScreen";
 import PARTS from "./parts.json";
@@ -75,7 +76,7 @@ export function paintDesktop(
   view: Size,
   scale: number,
   theme: MacTheme,
-  sheet: HTMLImageElement,
+  sheet: ImageBitmap,
 ): HTMLCanvasElement {
   const canvas = makeCanvas(view.width * scale, view.height * scale);
   const context = getContext(canvas);
@@ -138,19 +139,39 @@ export function paintDesktop(
   return canvas;
 }
 
-/** As text, so that it can go along to the Mac. */
-export function toDataUrl(canvas: HTMLCanvasElement): Promise<string | null> {
-  return new Promise((resolve) => {
-    canvas.toBlob(
-      (blob) => {
-        if (!blob) return resolve(null);
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => resolve(null);
-        reader.readAsDataURL(blob);
-      },
-      "image/webp",
-      0.9,
-    );
+/** Decoded away from the page, which keeps moving meanwhile. */
+export async function loadBitmap(src: string): Promise<ImageBitmap> {
+  const response = await fetch(src);
+  if (!response.ok) throw new Error(`${response.status} from ${src}`);
+  return createImageBitmap(await response.blob(), {
+    premultiplyAlpha: "premultiply",
   });
+}
+
+/** As text, so that it can go along to the Mac, at a share of its size. */
+export async function toDataUrl(
+  canvas: HTMLCanvasElement,
+  share: number,
+): Promise<string | null> {
+  // Without these the Mac wakes up on its wallpaper, as on a first visit.
+  if (!("OffscreenCanvas" in window)) return null;
+  const picture = await createImageBitmap(canvas);
+  const worker = new Worker(new URL("./encode.worker.ts", import.meta.url), {
+    type: "module",
+  });
+  const request: EncodeRequest = {
+    picture,
+    width: Math.round(canvas.width * share),
+    height: Math.round(canvas.height * share),
+  };
+  try {
+    return await new Promise<string | null>((resolve) => {
+      worker.onmessage = ({ data }: MessageEvent<string | null>) =>
+        resolve(data);
+      worker.onerror = () => resolve(null);
+      worker.postMessage(request, [picture]);
+    });
+  } finally {
+    worker.terminate();
+  }
 }

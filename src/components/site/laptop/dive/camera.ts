@@ -93,6 +93,8 @@ export interface Camera {
   remaining: number;
   /** The screen covers the window, and nothing else shows. */
   isInside: boolean;
+  /** The part of the window the laptop and its mat are in, or null for all. */
+  bounds: Rect | null;
 }
 
 /** `laptop` is where the page shows its picture of the laptop. */
@@ -141,6 +143,10 @@ export function cameraAt(progress: number, laptop: Rect, view: Size): Camera {
     return [x + dot(from, right) / depth, y - dot(from, up) / depth];
   };
 
+  /** Behind the camera a point has no place in the window. */
+  const isAhead = (point: Vector) =>
+    dot(subtract(point, eye), ahead) > endDistance / 4;
+  const corners = OUTLINE.every(isAhead) ? OUTLINE.map(project) : null;
   const [left, top] = project(onScreen(-0.147, 0.094));
   const [farRight, bottom] = project(onScreen(0.147, -0.094));
   const looks = length(subtract(SCREEN, eye)) * scale;
@@ -157,12 +163,31 @@ export function cameraAt(progress: number, laptop: Rect, view: Size): Camera {
     remaining: looks * size,
     isInside:
       left < 0 && top < 0 && farRight > view.width && bottom > view.height,
+    bounds: corners && boundsOf(corners),
   };
+}
+
+function boundsOf(points: readonly (readonly [number, number])[]): Rect {
+  const xs = points.map(([x]) => x);
+  const ys = points.map(([, y]) => y);
+  const [x, y] = [Math.min(...xs), Math.min(...ys)];
+  return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
 }
 
 /** A point of the laptop's screen, in world units from its middle. */
 export const onScreen = (x: number, y: number): Vector =>
   add(add(SCREEN, [1, 0, 0], x), SCREEN_UP, y);
+
+/** The corners of the mat on the desk, of the laptop's base, and of its lid. */
+const OUTLINE: readonly Vector[] = [
+  ...[-0.18, 0.18].flatMap((x): Vector[] => [
+    [x, -0.16, 0],
+    [x, 0.146, 0],
+    [x, -0.16, 0.0126],
+  ]),
+  onScreen(-0.16, 0.108),
+  onScreen(0.16, 0.108),
+];
 
 /** The room: Home's own color, until the lights go down. */
 const ROOM: readonly (readonly [number, Vector])[] = [
@@ -173,10 +198,13 @@ const ROOM: readonly (readonly [number, Vector])[] = [
   [1.15, [18, 25, 58]],
   [1.5, [7, 9, 24]],
 ];
-export function roomColorAt(seconds: number): string {
+export function roomColorAt(seconds: number): Vector {
   const next = ROOM.findIndex(([at]) => at > seconds);
-  if (next <= 0) return `rgb(${(next ? ROOM[ROOM.length - 1] : ROOM[0])[1]})`;
+  if (next <= 0) return (next ? ROOM[ROOM.length - 1] : ROOM[0])[1];
   const [[from, a], [to, b]] = [ROOM[next - 1], ROOM[next]];
   const k = (seconds - from) / (to - from);
-  return `rgb(${blend(a, b, k).map(Math.round)})`;
+  return blend(a, b, k);
 }
+
+/** How much of the page the room's color covers, until none of it is left. */
+export const veilAt = (seconds: number): number => ramp(0.25, 0.85, seconds);
