@@ -6,7 +6,7 @@ import { Icon } from "@/components/site/Icon";
 import { announceArrival, MAC_PATH } from "@/lib/macArrival";
 import { PHONE_QUERY } from "@/lib/phone";
 import { PhoneDialog } from "./PhoneDialog";
-import { prepareMac } from "./prepareMac";
+import { prepareMac, prepareZoom } from "./prepareMac";
 import { Zoom } from "./Zoom";
 
 /** The longest the page stays dark waiting for the zoom's picture. */
@@ -16,6 +16,8 @@ const MAX_LID_WAIT_MS = 4000;
 /** One clear pixel, so nothing is downloaded that would not be seen. */
 const NO_PICTURE =
   "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+/** How long the zoom stays up while the Mac loads. */
+const GIVE_UP_MS = 20_000;
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
 /** The mat under the laptop, in the laptop picture's own coordinates. */
@@ -63,7 +65,9 @@ export function LaptopHero() {
   }, []);
 
   const goNear = () => {
-    if (!matches(PHONE_QUERY)) void prepareMac();
+    if (matches(PHONE_QUERY)) return;
+    prepareMac();
+    if (!matches(REDUCED_MOTION)) void prepareZoom();
   };
 
   const stepInside = async (event: MouseEvent) => {
@@ -83,7 +87,8 @@ export function LaptopHero() {
     event.preventDefault();
     if (zoom !== "off") return;
     setZoom("loading");
-    await Promise.race([prepareMac(), wait(MAX_WAIT_MS)]);
+    prepareMac();
+    await Promise.race([prepareZoom(), wait(MAX_WAIT_MS)]);
     setZoom("running");
   };
 
@@ -165,6 +170,8 @@ export function LaptopHero() {
           onEnd={() => {
             announceArrival();
             window.location.assign(MAC_PATH);
+            // Still here: the Mac could not be reached, so show Home again.
+            setTimeout(() => setZoom("off"), GIVE_UP_MS);
           }}
         />
       )}

@@ -45,6 +45,34 @@ test("less motion goes straight to the desktop", async ({ page }) => {
   await expect(boot(page)).toHaveCount(0);
 });
 
+test("someone who picked the light theme stays in the light", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("portfolio-theme", "light"));
+  await step(page).click();
+  const LIGHT = /rgb\(232, 244, 252\)/;
+  await expect(zoom(page).locator("> div").last()).toHaveCSS(
+    "background-image",
+    LIGHT,
+  );
+  await page.waitForURL("/mac");
+  await expect(page.locator("body")).toHaveCSS("background-image", LIGHT);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(home(page)).toBeVisible();
+});
+
+test("a visit through the laptop that never arrived is forgotten", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() =>
+    sessionStorage.setItem("from-laptop", String(Date.now() - 60_000)),
+  );
+  await page.goto("/mac");
+  await expect(boot(page)).toBeVisible();
+});
+
 test("the zoom still ends when its picture never arrives", async ({ page }) => {
   await page.route("**/laptop-front.webp", () => {});
   await page.goto("/");

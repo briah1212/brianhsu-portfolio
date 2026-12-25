@@ -1,6 +1,6 @@
 "use client";
 
-import { DARK_WALLPAPER } from "@/lib/macArrival";
+import { WALLPAPERS } from "@/lib/macArrival";
 import { useWindowStore } from "@/store/windowStore";
 
 export function Wallpaper() {
@@ -10,10 +10,7 @@ export function Wallpaper() {
     <div
       className="absolute inset-0 transition-colors duration-500"
       style={{
-        background:
-          theme === "dark"
-            ? DARK_WALLPAPER
-            : "linear-gradient(145deg, #e8f4fc 0%, #d4e8f7 30%, #c9dff5 60%, #b8d4f0 100%)",
+        background: WALLPAPERS[theme],
       }}
     >
       {/* Subtle mesh overlay */}

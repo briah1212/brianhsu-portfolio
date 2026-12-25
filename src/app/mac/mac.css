@@ -47,9 +47,13 @@
 
 /* Coming from the laptop on Home: its zoom ended on the wallpaper, and the
    desktop fades in over it. */
-[data-arrival="laptop"] {
+[data-arrival] {
   body {
-    background: var(--arrival);
+    background: var(--arrival-dark);
+  }
+
+  &[data-arrival="light"] body {
+    background: var(--arrival-light);
   }
 
   .loading-screen {
@@ -296,7 +300,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-arrival="laptop"] .desktop,
+  [data-arrival] .desktop,
   .home-mascot,
   .clipboard-picker {
     animation: none;

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { ARRIVAL_SCRIPT, DARK_WALLPAPER } from "@/lib/macArrival";
+import { ARRIVAL_SCRIPT, WALLPAPERS } from "@/lib/macArrival";
 import { BASE_METADATA, pageMetadata } from "@/lib/siteMetadata";
 import "./mac.css";
 
@@ -31,7 +31,12 @@ export default function MacLayout({
     >
       <body
         className="h-full overflow-hidden"
-        style={{ "--arrival": DARK_WALLPAPER } as React.CSSProperties}
+        style={
+          {
+            "--arrival-dark": WALLPAPERS.dark,
+            "--arrival-light": WALLPAPERS.light,
+          } as React.CSSProperties
+        }
       >
         <script dangerouslySetInnerHTML={{ __html: ARRIVAL_SCRIPT }} />
         {children}
