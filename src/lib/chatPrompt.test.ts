@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { EXPERIENCES } from "@/data/profile";
-import { getAllProjects } from "@/data/projects";
+import { EXPERIENCES } from "@/content/profile";
+import { PROJECTS } from "@/content/projects";
 import { buildSystemPrompt, MAX_TURN_CHARS, MAX_TURNS, sanitizeTurns } from "./chatPrompt";
 
 describe("buildSystemPrompt", () => {
@@ -8,14 +8,14 @@ describe("buildSystemPrompt", () => {
 
   it("is built from the site's profile and projects", () => {
     expect(prompt).toContain("Los Alamos National Laboratory");
-    expect(prompt).toContain("HPC Cluster Build");
+    expect(prompt).toContain("3D pose of a reaching rat");
   });
 
   it("covers every experience entry and listed project, and nothing else", () => {
     for (const exp of EXPERIENCES) expect(prompt).toContain(exp.detail);
-    const listed = getAllProjects().map((p) => p.title);
+    const listed = PROJECTS.map((p) => p.title);
     const inPrompt = [...prompt.matchAll(/^### (.+)$/gm)]
-      .map((m) => m[1])
+      .map((m) => m[1].replace(/ \([^)]*\)$/, ""))
       .filter((h) => !EXPERIENCES.some((exp) => h.startsWith(exp.role)));
     expect(inPrompt.sort()).toEqual([...listed].sort());
   });

@@ -33,8 +33,9 @@ npm run test:e2e   # Playwright against that build; `npx playwright install chro
 
 ## Where things live
 
-- `src/data/profile.ts` - the single source of truth for name, education, experience, skills, and contact links. Home, About, Contact, the mobile feed, the terminal, the code viewer, and the chatbot prompt all read from it.
-- `src/data/projects/*.json` and `index.ts` - case studies. `comingSoon: true` hides an entry everywhere, including slug lookups.
+- `src/content/profile.ts` - the single source of truth for Brian's name, links, experience, education and skills on the website and in the chatbot.
+- `src/content/projects/` - one file per project, listed in order in `index.ts`. The list, the pages, next and previous, and the chatbot read from it. `src/content/content.test.ts` fails on a repeated slug, a missing image, empty alt text or a leftover draft note.
+- `src/data/` - the older copy that only the Mac still reads, until its apps move to `src/content/`.
 - `src/lib/chatPrompt.ts` - builds the chatbot's system prompt from the data above and sanitizes incoming chat history.
 - `src/app/(site)/` and `src/components/site/` - the website, with its own fonts, theme values and styles in `site.css`.
 - `src/app/mac/` and `src/components/mac/` - the desktop at `/mac`: `shell/` (desktop, dock, menu bar, boot screen), `window/` (window chrome, drag, resize), `apps/` (one component per app), `config/` (apps, desktop icons, folders, default layout), `projects/`, `mobile/`, `chat/`. Styles are in `mac.css`.
@@ -44,7 +45,7 @@ npm run test:e2e   # Playwright against that build; `npx playwright install chro
 ## Content rules
 
 - Every claim on the site must match Brian's current resume. Never invent metrics, projects, or results; ask Brian when unsure.
-- Change a fact once, in `src/data/profile.ts` or the project JSON; never hard-code it in a component.
+- Change a fact once, in `src/content/`; never hard-code it in a component.
 
 ## Chatbot
 

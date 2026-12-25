@@ -1,6 +1,5 @@
-// Single source of truth for Brian's profile. Home, About, the terminal,
-// the code viewer, and the chatbot prompt all read from here, so a fact
-// changed here changes everywhere. Keep every claim verifiable.
+// The Mac's older copy of Brian's profile. The website and the chatbot read
+// src/content/profile.ts instead.
 
 export const PROFILE = {
   name: "Brian Hsu",

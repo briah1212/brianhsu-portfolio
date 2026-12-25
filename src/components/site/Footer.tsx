@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { CONTACT } from "@/data/profile";
+import { CONTACT } from "@/content/profile";
+import { Container } from "./Container";
 
 const LINK = "py-3 text-[15px] underline";
 
 export function Footer() {
   return (
     <footer className="bg-navy text-white">
-      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-6 px-8 pb-11 pt-[52px]">
+      <Container className="flex flex-wrap items-center justify-between gap-6 pb-11 pt-[52px]">
         <div className="flex flex-col gap-1.5">
           <div className="font-display text-[30px] font-bold">Say hi.</div>
           <a
@@ -18,13 +19,10 @@ export function Footer() {
         </div>
         <div className="flex flex-col gap-1.5">
           <div className="flex flex-wrap gap-5">
-            <a href={`https://github.com/${CONTACT.github}`} className={LINK}>
+            <a href={CONTACT.github.url} className={LINK}>
               GitHub
             </a>
-            <a
-              href={`https://www.linkedin.com/in/${CONTACT.linkedin}`}
-              className={LINK}
-            >
+            <a href={CONTACT.linkedin.url} className={LINK}>
               LinkedIn
             </a>
             <Link href="/contact" className={LINK}>
@@ -35,7 +33,7 @@ export function Footer() {
             Laptop model by Jonas Silva, CC BY 4.0
           </div>
         </div>
-      </div>
+      </Container>
     </footer>
   );
 }

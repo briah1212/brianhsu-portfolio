@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { PROFILE } from "@/content/profile";
+import { PROJECTS_INTRO } from "@/content/projects";
 
-const DESCRIPTION =
-  "Data engineer in New York. Apps I built, research from two labs at Michigan, and class projects.";
+const DESCRIPTION = `${PROFILE.role} in ${PROFILE.location}. ${PROJECTS_INTRO}`;
 
 /**
  * Page info both root layouts start from. The website and the Mac each have
@@ -9,12 +10,12 @@ const DESCRIPTION =
  */
 export const BASE_METADATA = {
   metadataBase: new URL("https://brianhsu.info"),
-  title: { default: "Brian Hsu", template: "%s - Brian Hsu" },
+  title: { default: PROFILE.name, template: `%s - ${PROFILE.name}` },
   description: DESCRIPTION,
   openGraph: {
     type: "website",
-    siteName: "Brian Hsu",
-    title: "Brian Hsu",
+    siteName: PROFILE.name,
+    title: PROFILE.name,
     description: DESCRIPTION,
   },
 } satisfies Metadata;
