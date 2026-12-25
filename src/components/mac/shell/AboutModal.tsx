@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { Monitor } from "lucide-react";
+import { PROFILE } from "@/content/profile";
 
 const TECH_STACK = [
   "Next.js",
@@ -45,10 +47,11 @@ export function AboutModal({ open, onClose }: AboutModalProps) {
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             onPointerDown={(e) => e.stopPropagation()}
             role="dialog"
+            aria-modal="true"
             aria-labelledby="about-title"
           >
             <div className="menu-modal-about-icon" aria-hidden>
-              🖥️
+              <Monitor size={48} strokeWidth={1.5} />
             </div>
             <h2 id="about-title" className="menu-modal-title">
               About This Site
@@ -64,8 +67,15 @@ export function AboutModal({ open, onClose }: AboutModalProps) {
                 </span>
               ))}
             </div>
-            <p className="menu-modal-footer">Brian Hsu — Software Engineer</p>
-            <button type="button" className="menu-modal-close" onClick={onClose}>
+            <p className="menu-modal-footer">
+              {PROFILE.name} - {PROFILE.role}
+            </p>
+            <button
+              type="button"
+              className="menu-modal-close"
+              onClick={onClose}
+              autoFocus
+            >
               OK
             </button>
           </motion.div>

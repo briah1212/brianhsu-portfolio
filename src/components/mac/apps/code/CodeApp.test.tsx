@@ -103,7 +103,7 @@ describe("CodeApp", () => {
 
     fireEvent.change(input, { target: { value: "ls" } });
     fireEvent.submit(input.closest("form")!);
-    expect(screen.getByText(/about\/\s+notes\/\s+src\/\s+web\//)).toBeInTheDocument();
+    expect(screen.getByText(/about\/\s+academics\/\s+notes\/\s+src\/\s+web\//)).toBeInTheDocument();
 
     fireEvent.change(input, { target: { value: "open web/index.html" } });
     fireEvent.submit(input.closest("form")!);

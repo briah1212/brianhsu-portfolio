@@ -1,3 +1,4 @@
+import { operatingSystemsNote } from "@/content/notes/operating-systems";
 import type { Project } from "./types";
 
 export const operatingSystems: Project = {
@@ -49,5 +50,10 @@ export const operatingSystems: Project = {
   cover: {
     src: "/projects/operating-systems/cover.webp",
     alt: "Three stacked layers: threads, memory and files",
+  },
+  mac: {
+    folder: "academics",
+    name: "EECS 482 Operating Systems",
+    note: operatingSystemsNote,
   },
 };

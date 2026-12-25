@@ -1,11 +1,15 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useWindowStore } from "@/store/windowStore";
+import type { WindowState } from "@/types";
 
 type Operator = "+" | "-" | "*" | "/" | null;
 
-export function CalculatorApp() {
+export function CalculatorApp({ window: win }: { window: WindowState }) {
+  const paneRef = useRef<HTMLDivElement>(null);
+  const isActive = useWindowStore((s) => s.activeWindowId === win.id);
   const [display, setDisplay] = useState("0");
   const [previousValue, setPreviousValue] = useState<number | null>(null);
   const [operator, setOperator] = useState<Operator>(null);
@@ -119,9 +123,24 @@ export function CalculatorApp() {
     setDisplay(String(value * -1));
   }, [display]);
 
-  // Keyboard support
+  // It takes the keyboard when it comes to the front, and lets go when the
+  // keys are meant for something else, like the chat or a button in the dock.
   useEffect(() => {
+    if (!isActive) return;
+    const frame = requestAnimationFrame(() =>
+      paneRef.current?.focus({ preventScroll: true }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [isActive]);
+
+  useEffect(() => {
+    if (!isActive) return;
     const handleKeyDown = (e: KeyboardEvent) => {
+      const isElsewhere =
+        e.target instanceof Element &&
+        e.target !== document.body &&
+        !paneRef.current?.contains(e.target);
+      if (isElsewhere || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key >= "0" && e.key <= "9") {
         handleNumber(e.key);
       } else if (e.key === ".") {
@@ -143,6 +162,7 @@ export function CalculatorApp() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [
+    isActive,
     handleNumber,
     handleOperator,
     handleEquals,
@@ -153,7 +173,11 @@ export function CalculatorApp() {
   ]);
 
   return (
-    <div className="app-content flex h-full w-full flex-col p-6">
+    <div
+      ref={paneRef}
+      tabIndex={-1}
+      className="app-content flex h-full w-full flex-col p-6 outline-none"
+    >
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}

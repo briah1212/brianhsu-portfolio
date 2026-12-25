@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 const SHORTCUTS = [
   { keys: "⌘ W", description: "Close active window" },
   { keys: "⌘ M", description: "Minimize active window" },
-  { keys: "⌘ 1–5", description: "Focus window by position" },
+  { keys: "⌘ 1-5", description: "Focus window by position" },
   { keys: "Click dock icon", description: "Open or focus an app" },
   { keys: "Drag title bar", description: "Move window" },
   { keys: "Drag edges / corners", description: "Resize window" },
@@ -48,6 +48,7 @@ export function ShortcutsModal({ open, onClose }: ShortcutsModalProps) {
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             onPointerDown={(e) => e.stopPropagation()}
             role="dialog"
+            aria-modal="true"
             aria-labelledby="shortcuts-title"
           >
             <h2 id="shortcuts-title" className="menu-modal-title">
@@ -61,7 +62,12 @@ export function ShortcutsModal({ open, onClose }: ShortcutsModalProps) {
                 </li>
               ))}
             </ul>
-            <button type="button" className="menu-modal-close" onClick={onClose}>
+            <button
+              type="button"
+              className="menu-modal-close"
+              onClick={onClose}
+              autoFocus
+            >
               Done
             </button>
           </motion.div>

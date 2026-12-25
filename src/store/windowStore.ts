@@ -1,14 +1,18 @@
 import { create } from "zustand";
-import { APPS, getAppConfig, LAYOUT_REFERENCE_VIEWPORT } from "@/components/mac/config/apps";
-import { getProjectsWindowTitle } from "@/components/mac/config/categories";
+import { APPS, getAppConfig } from "@/components/mac/config/apps";
 import {
   getMaximizedWindowBounds,
   getEffectiveDockArea,
-  getCenterOnGrowPosition,
   MENU_BAR_HEIGHT,
   DOCK_AREA,
 } from "@/components/mac/window/resizeUtils";
-import type { AppId, DesktopIconId, DockIconPosition, ProjectCategory, WindowState } from "@/types";
+import type {
+  AppId,
+  DesktopIconId,
+  Point,
+  ProjectCategory,
+  WindowState,
+} from "@/types";
 import {
   getDefaultFolderPositions,
   getDefaultDesktopIconPositions,
@@ -34,17 +38,19 @@ interface WindowStore {
   activeWindowId: string | null;
   topZIndex: number;
   theme: "light" | "dark";
-  dockPositions: Record<AppId, DockIconPosition | null>;
-  genieOrigin: { x: number; y: number } | null;
-  genieAppId: AppId | null;
   dockVisible: boolean;
   folderPositions: Record<ProjectCategory, { x: number; y: number }>;
   desktopIconPositions: Record<DesktopIconId, { x: number; y: number }>;
 
-  setDockPosition: (appId: AppId, x: number, y: number) => void;
-  openApp: (appId: AppId, route?: string) => void;
+  /**
+   * Opens an app, or brings its window forward if it has one. Projects gets a
+   * window for each folder it is opened on. From the dock, `origin` is the icon
+   * the window grows out of, and a minimized folder comes back first.
+   */
+  openApp: (appId: AppId, options?: { route?: string; origin?: Point }) => void;
   closeWindow: (id: string) => void;
-  minimizeWindow: (id: string) => void;
+  /** `origin` is the dock icon the window shrinks into. */
+  minimizeWindow: (id: string, origin?: Point) => void;
   toggleMaximizeWindow: (id: string) => void;
   commitRestoreBounds: (id: string) => void;
   restoreWindow: (id: string) => void;
@@ -69,11 +75,11 @@ interface WindowStore {
   closeAllWindows: () => void;
   openAllApps: () => void;
   bringAllToFront: () => void;
-  setGenieOrigin: (appId: AppId, x: number, y: number) => void;
-  clearGenieOrigin: () => void;
 }
 
-function getDefaultPosition(index: number) {
+let windowCount = 0;
+
+function getDefaultPosition(index: number): Point {
   return {
     x: 120 + index * 32,
     y: 80 + index * 28,
@@ -85,89 +91,44 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
   activeWindowId: null,
   topZIndex: 100,
   theme: "dark",
-  dockPositions: {
-    home: null,
-    about: null,
-    projects: null,
-    contact: null,
-    terminal: null,
-    calculator: null,
-    photos: null,
-    trash: null,
-    code: null,
-  },
-  genieOrigin: null,
-  genieAppId: null,
   dockVisible: true,
   folderPositions: getDefaultFolderPositions(),
   desktopIconPositions: getDefaultDesktopIconPositions(),
 
-  setDockPosition: (appId, x, y) =>
-    set((state) => ({
-      dockPositions: {
-        ...state.dockPositions,
-        [appId]: { appId, x, y },
-      },
-    })),
-
-  setGenieOrigin: (appId, x, y) =>
-    set({ genieOrigin: { x, y }, genieAppId: appId }),
-
-  clearGenieOrigin: () => set({ genieOrigin: null, genieAppId: null }),
-
-  openApp: (appId, route) => {
+  openApp: (appId, { route, origin } = {}) => {
     const config = getAppConfig(appId);
     if (!config) return;
 
-    const existing = get().windows.find(
-      (w) => w.appId === appId && !w.isMinimized && w.route === route
-    );
+    const nextZ = get().topZIndex + 1;
+    const ofApp = get().windows.filter((w) => w.appId === appId);
+    const existing =
+      ofApp.find((w) => w.root === route) ??
+      (origin && ofApp.findLast((w) => w.isMinimized));
 
     if (existing) {
-      get().focusWindow(existing.id);
-      return;
-    }
-
-    const minimized = get().windows.find(
-      (w) => w.appId === appId && w.isMinimized
-    );
-
-    if (minimized && !route) {
-      const nextZ = get().topZIndex + 1;
       set((state) => ({
         windows: state.windows.map((w) =>
-          w.id === minimized.id
-            ? { ...w, isMinimized: false, zIndex: nextZ }
-            : w
+          w.id === existing.id
+            ? {
+                ...w,
+                route: route ?? w.route,
+                isMinimized: false,
+                zIndex: nextZ,
+                origin: w.isMinimized ? origin : undefined,
+              }
+            : w,
         ),
-        activeWindowId: minimized.id,
+        activeWindowId: existing.id,
         topZIndex: nextZ,
       }));
       return;
     }
 
-    const dockPos = get().dockPositions[appId];
-    if (dockPos) {
-      get().setGenieOrigin(appId, dockPos.x, dockPos.y);
-    }
-
-    const index = get().windows.length;
-    const nextZ = get().topZIndex + 1;
-    const id = `${appId}-${Date.now()}`;
-
     const vw = globalThis.innerWidth || 1440;
     const vh = globalThis.innerHeight || 900;
-
-    // Above the reference viewport, drift centerOnGrow windows toward the
-    // screen center as it grows, instead of holding a fixed corner distance.
-    const basePos = config.defaultPosition ?? getDefaultPosition(index);
-    const pos = config.centerOnGrow
-      ? getCenterOnGrowPosition(
-          basePos,
-          { width: vw, height: vh },
-          LAYOUT_REFERENCE_VIEWPORT
-        )
-      : basePos;
+    const pos =
+      config.position?.({ width: vw, height: vh }) ??
+      getDefaultPosition(get().windows.length);
 
     // Fit the default bounds to the current viewport so the (generous) sizes
     // never spawn a window partly off-screen on smaller displays.
@@ -176,30 +137,33 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
     const width = Math.min(config.defaultSize.width, vw - 32);
     const height = Math.min(
       config.defaultSize.height,
-      vh - MENU_BAR_HEIGHT - DOCK_AREA - 12
+      vh - MENU_BAR_HEIGHT - DOCK_AREA - 12,
     );
     const x = Math.max(0, Math.min(pos.x, vw - width));
-    const y = Math.max(MENU_BAR_HEIGHT, Math.min(pos.y, vh - DOCK_AREA - height));
+    const y = Math.max(
+      MENU_BAR_HEIGHT,
+      Math.min(pos.y, vh - DOCK_AREA - height),
+    );
 
-    const newWindow: WindowState = {
-      id,
-      appId,
-      title:
-        appId === "projects"
-          ? getProjectsWindowTitle(route)
-          : config.title,
-      x,
-      y,
-      width,
-      height,
-      zIndex: nextZ,
-      isMinimized: false,
-      isMaximized: false,
-      route,
-    };
-
+    const id = `${appId}-${++windowCount}`;
     set((state) => ({
-      windows: [...state.windows, newWindow],
+      windows: [
+        ...state.windows,
+        {
+          id,
+          appId,
+          x,
+          y,
+          width,
+          height,
+          zIndex: nextZ,
+          isMinimized: false,
+          isMaximized: false,
+          route,
+          root: route,
+          origin,
+        },
+      ],
       activeWindowId: id,
       topZIndex: nextZ,
     }));
@@ -210,7 +174,10 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
       const remaining = state.windows.filter((w) => w.id !== id);
       const activeWindowId =
         state.activeWindowId === id
-          ? remaining[remaining.length - 1]?.id ?? null
+          ? remaining
+              .filter((w) => !w.isMinimized)
+              .sort((a, b) => a.zIndex - b.zIndex)
+              .at(-1)?.id ?? null
           : state.activeWindowId;
       return {
         windows: remaining,
@@ -221,10 +188,10 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
       };
     }),
 
-  minimizeWindow: (id) =>
+  minimizeWindow: (id, origin) =>
     set((state) => ({
       windows: state.windows.map((w) =>
-        w.id === id ? { ...w, isMinimized: true } : w
+        w.id === id ? { ...w, isMinimized: true, origin } : w
       ),
       activeWindowId:
         state.activeWindowId === id ? null : state.activeWindowId,
@@ -322,21 +289,7 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
       ),
     })),
 
-  navigateInWindow: (id, route) =>
-    set((state) => ({
-      windows: state.windows.map((w) =>
-        w.id === id
-          ? {
-              ...w,
-              route,
-              title:
-                w.appId === "projects"
-                  ? getProjectsWindowTitle(route)
-                  : w.title,
-            }
-          : w
-      ),
-    })),
+  navigateInWindow: (id, route) => get().updateWindow(id, { route }),
 
   toggleTheme: () =>
     set((state) => {
@@ -373,7 +326,7 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
     // screen and keep any saved positions on it.
     const vw = globalThis.innerWidth;
     const vh = globalThis.innerHeight;
-    const defaults = getDefaultFolderPositions(vh);
+    const defaults = getDefaultFolderPositions({ width: vw, height: vh });
     let stored: Partial<Record<ProjectCategory, { x: number; y: number }>> = {};
     try {
       const raw = localStorage.getItem(FOLDER_POSITIONS_KEY);
@@ -405,7 +358,10 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
     // screen and keep any saved positions on it.
     const vw = globalThis.innerWidth;
     const vh = globalThis.innerHeight;
-    const defaults = getDefaultDesktopIconPositions(vh);
+    const defaults = getDefaultDesktopIconPositions({
+      width: vw,
+      height: vh,
+    });
     let stored: Partial<Record<DesktopIconId, { x: number; y: number }>> = {};
     try {
       const raw = localStorage.getItem(DESKTOP_ICON_POSITIONS_KEY);
@@ -439,9 +395,7 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
     set({ windows: [], activeWindowId: null, dockVisible: true }),
 
   openAllApps: () => {
-    for (const app of APPS) {
-      get().openApp(app.id);
-    }
+    for (const app of APPS) get().openApp(app.id);
   },
 
   bringAllToFront: () => {

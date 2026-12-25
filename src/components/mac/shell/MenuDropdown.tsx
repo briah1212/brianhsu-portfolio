@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { Check } from "lucide-react";
 
 interface MenuDropdownProps {
   open: boolean;
@@ -112,7 +113,7 @@ export function MenuItem({
     >
       <span className="menu-dropdown-item-label">
         <span className="menu-dropdown-check-slot" aria-hidden>
-          {selected ? "✓" : ""}
+          {selected && <Check size={10} strokeWidth={3.5} />}
         </span>
         {label}
       </span>

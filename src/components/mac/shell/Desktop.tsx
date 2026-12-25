@@ -3,8 +3,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { Wallpaper } from "./Wallpaper";
 import { DesktopFolders } from "./DesktopFolders";
+import { getDockIconCenter } from "./dockIcon";
 import { MenuBar } from "./MenuBar";
 import { Dock } from "./Dock";
+import { NotificationBanner } from "./NotificationBanner";
+import { useWelcome } from "./useWelcome";
+import { Widgets } from "@/components/mac/widgets/Widgets";
 import { WindowManager } from "@/components/mac/window/Window";
 import { LoadingScreen } from "@/components/mac/shell/LoadingScreen";
 import { ClickSpark } from "@/components/mac/shell/ClickSpark";
@@ -22,7 +26,6 @@ export function Desktop() {
   const activeWindowId = useWindowStore((s) => s.activeWindowId);
   const closeWindow = useWindowStore((s) => s.closeWindow);
   const windows = useWindowStore((s) => s.windows);
-  const openApp = useWindowStore((s) => s.openApp);
 
   const handleRevealDesktop = useCallback(() => {
     setDesktopReady(true);
@@ -59,16 +62,7 @@ export function Desktop() {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
 
-  useEffect(() => {
-    if (!desktopReady) return;
-    const timer = setTimeout(() => {
-      // Open About first so Home (opened last) gets the higher z-index and
-      // lands on top, matching the intended default stacking.
-      openApp("about");
-      openApp("home");
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [desktopReady, openApp]);
+  useWelcome(desktopReady);
 
   useEffect(() => {
     if (!desktopReady) return;
@@ -80,8 +74,11 @@ export function Desktop() {
       }
       if ((e.metaKey || e.ctrlKey) && e.key === "m") {
         e.preventDefault();
-        if (activeWindowId) {
-          useWindowStore.getState().minimizeWindow(activeWindowId);
+        const active = windows.find((w) => w.id === activeWindowId);
+        if (active) {
+          useWindowStore
+            .getState()
+            .minimizeWindow(active.id, getDockIconCenter(active.appId));
         }
       }
       if ((e.metaKey || e.ctrlKey) && e.key >= "1" && e.key <= "5") {
@@ -110,10 +107,12 @@ export function Desktop() {
             duration={420}
           >
             <Wallpaper />
+            <Widgets />
             <DesktopFolders />
             <MenuBar />
             <WindowManager />
             <Dock />
+            <NotificationBanner />
           </ClickSpark>
         </div>
       )}

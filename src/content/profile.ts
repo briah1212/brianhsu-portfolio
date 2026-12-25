@@ -65,6 +65,14 @@ export const EXPERIENCES = [
   },
 ] as const;
 
+/** The About window on the Mac. */
+export const PROFILE_CARD = [
+  { label: "Work", value: `${EXPERIENCES[0].role}, ${EXPERIENCES[0].org}` },
+  { label: "School", value: "University of Michigan" },
+  { label: "Studied", value: "Computer Science and Cognitive Science" },
+  { label: "Based in", value: PROFILE.location },
+] as const;
+
 export const SKILLS = [
   "Python",
   "C/C++",

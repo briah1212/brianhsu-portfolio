@@ -1,4 +1,9 @@
 import {
+  getNotePath,
+  MAC_PROJECTS,
+  PROJECT_CATEGORIES,
+} from "@/components/mac/config/categories";
+import {
   CONTACT,
   EXPERIENCES,
   FOCUS_AREAS,
@@ -7,12 +12,7 @@ import {
 } from "@/data/profile";
 
 export type CodeLanguage =
-  | "json"
-  | "python"
-  | "html"
-  | "css"
-  | "markdown"
-  | "plain";
+  "json" | "python" | "html" | "css" | "markdown" | "plain";
 
 export interface CodeFile {
   type: "file";
@@ -32,6 +32,28 @@ export interface CodeFolder {
 export type CodeNode = CodeFile | CodeFolder;
 
 export const PROJECT_NAME = "brian-hsu";
+
+/** The class notes from src/content/notes, in folders like the desktop's. */
+const NOTE_FOLDERS: CodeFolder[] = PROJECT_CATEGORIES.flatMap(
+  ({ id }): CodeFolder[] => {
+    const projects = MAC_PROJECTS.filter(({ folder }) => folder === id);
+    if (projects.length === 0) return [];
+    return [
+      {
+        type: "folder",
+        name: id,
+        path: id,
+        children: projects.map((project) => ({
+          type: "file",
+          name: project.note.file,
+          path: getNotePath(project),
+          language: "markdown",
+          content: project.note.text,
+        })),
+      },
+    ];
+  },
+);
 
 const README_MD = `# brian-hsu
 
@@ -235,6 +257,7 @@ export const CODE_PROJECT: CodeFolder = {
         },
       ],
     },
+    ...NOTE_FOLDERS,
     {
       type: "folder",
       name: "notes",

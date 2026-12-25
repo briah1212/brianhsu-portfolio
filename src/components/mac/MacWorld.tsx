@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { MotionConfig } from "framer-motion";
 import { ChatButton } from "@/components/mac/chat/ChatButton";
 import { MobileView } from "@/components/mac/mobile/MobileView";
 import { Desktop } from "@/components/mac/shell/Desktop";
@@ -18,7 +19,7 @@ export function MacWorld() {
   }, []);
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <div className="hidden h-screen w-screen overflow-hidden md:block">
         <Desktop />
       </div>
@@ -26,6 +27,6 @@ export function MacWorld() {
         <MobileView />
       </div>
       {SHOW_CHATBOT && desktopLoaded && <ChatButton />}
-    </>
+    </MotionConfig>
   );
 }

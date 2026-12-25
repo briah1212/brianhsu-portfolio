@@ -19,7 +19,7 @@ export function DesktopFolders() {
 
   const handleOpenFolder = useCallback(
     (categoryId: ProjectCategory) => {
-      openApp("projects", categoryId);
+      openApp("projects", { route: categoryId });
     },
     [openApp]
   );
