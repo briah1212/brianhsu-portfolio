@@ -44,9 +44,8 @@ interface WindowStore {
 
   /**
    * Opens an app, or brings its window forward if it has one. Projects gets a
-   * window for each folder it is opened on. Without a route, a minimized
-   * window of any folder comes back first. From the dock, `origin` is the icon
-   * the window grows out of.
+   * window for each folder it is opened on. From the dock, `origin` is the icon
+   * the window grows out of, and a minimized folder comes back first.
    */
   openApp: (appId: AppId, options?: { route?: string; origin?: Point }) => void;
   closeWindow: (id: string) => void;
@@ -104,7 +103,7 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
     const ofApp = get().windows.filter((w) => w.appId === appId);
     const existing =
       ofApp.find((w) => w.root === route) ??
-      (route ? undefined : ofApp.findLast((w) => w.isMinimized));
+      (origin && ofApp.findLast((w) => w.isMinimized));
 
     if (existing) {
       set((state) => ({
@@ -175,7 +174,10 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
       const remaining = state.windows.filter((w) => w.id !== id);
       const activeWindowId =
         state.activeWindowId === id
-          ? remaining[remaining.length - 1]?.id ?? null
+          ? remaining
+              .filter((w) => !w.isMinimized)
+              .sort((a, b) => a.zIndex - b.zIndex)
+              .at(-1)?.id ?? null
           : state.activeWindowId;
       return {
         windows: remaining,
