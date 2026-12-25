@@ -5,7 +5,7 @@ import { fitWidgets } from "@/components/mac/config/widgetLayout";
 import type { WidgetData } from "@/lib/widgets";
 import { CalendarWidget } from "./CalendarWidget";
 import { PhotosWidget } from "./PhotosWidget";
-import { StocksWidget } from "./StocksWidget";
+import { MarketsWidget } from "./MarketsWidget";
 import { WeatherWidget } from "./WeatherWidget";
 import { WordWidget } from "./WordWidget";
 
@@ -61,7 +61,7 @@ export function Widgets() {
       {weather && <WeatherWidget weather={weather} />}
       <CalendarWidget />
       {rows > 1 && <PhotosWidget />}
-      {rows > 2 && markets && <StocksWidget markets={markets} />}
+      {rows > 2 && markets && <MarketsWidget markets={markets} />}
       {rows > 3 && <WordWidget />}
     </aside>
   );

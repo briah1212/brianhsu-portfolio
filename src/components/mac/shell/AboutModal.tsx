@@ -34,6 +34,18 @@ export function AboutModal(props: { open: boolean; onClose: () => void }) {
           </span>
         ))}
       </div>
+      <p className="menu-modal-body">
+        This product uses the FRED® API but is not endorsed or certified by the
+        Federal Reserve Bank of St. Louis.{" "}
+        <a
+          href="https://fred.stlouisfed.org/docs/api/terms_of_use.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline"
+        >
+          Terms of use
+        </a>
+      </p>
       <p className="menu-modal-footer">
         {PROFILE.name} - {PROFILE.role}
       </p>
