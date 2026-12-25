@@ -144,6 +144,14 @@ export const TRASH: readonly TrashItem[] = [
     alt: "A terminal where the same command fails once and then works, with nothing changed.",
   },
   {
+    type: "image",
+    name: "cursed_selfie_2024.png",
+    size: "3.1 MB",
+    date: "April 1, 2024",
+    src: "/trash/cursed_selfie_2024.webp",
+    alt: "A mirror selfie of someone in a black hoodie and a lobster mask that covers the whole head.",
+  },
+  {
     type: "archive",
     name: "old_portfolio_v1.zip",
     size: "47.2 MB",
