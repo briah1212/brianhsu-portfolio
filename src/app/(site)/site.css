@@ -132,6 +132,62 @@
   box-shadow: 0 1px 0 var(--color-navy);
 }
 
+/* The laptop's lid: 14 pictures side by side, shown one at a time. The picture
+   of the open laptop takes over as they end. */
+.laptop-lid {
+  opacity: 0;
+  background-size: 1400% 100%;
+  animation:
+    laptop-lid 1.25s steps(14, jump-none) 0.35s both,
+    laptop-lid-shown 1.65s linear both;
+}
+
+.laptop-open {
+  animation: laptop-open-shown 1.6s linear both;
+}
+
+@keyframes laptop-lid {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
+}
+
+@keyframes laptop-lid-shown {
+  0%,
+  99% {
+    opacity: 1;
+  }
+}
+
+@keyframes laptop-open-shown {
+  0%,
+  97% {
+    opacity: 0;
+  }
+}
+
+@keyframes laptop-zoom {
+  from {
+    transform: scale(0.72);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.5);
+  }
+}
+
+@keyframes site-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Panels grow into place as they scroll into view. */
 @supports (animation-timeline: view()) {
   .rise {

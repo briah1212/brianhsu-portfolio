@@ -54,7 +54,7 @@ const getWindow = (name: string) =>
   screen.findByRole("region", { name: `${name} window` });
 
 async function renderReadyDesktop() {
-  render(<Desktop />);
+  render(<Desktop onLoaded={() => {}} />);
   await getWindow("About");
   return getWindow("Home");
 }

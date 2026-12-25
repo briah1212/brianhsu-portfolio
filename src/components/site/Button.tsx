@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Icon, type IconName } from "./Icon";
 
 interface ButtonProps {
-  href: string;
+  /** Without one, it is a button that submits its form. */
+  href?: string;
   children: React.ReactNode;
   tone?: "primary" | "plain";
   icon?: IconName | null;
@@ -25,6 +26,14 @@ export function Button({
       {icon && icon !== "back" && <Icon name={icon} />}
     </>
   );
+
+  if (!href) {
+    return (
+      <button type="submit" className={className}>
+        {content}
+      </button>
+    );
+  }
 
   // Files are served from public/, outside the router.
   return href.endsWith(".pdf") ? (

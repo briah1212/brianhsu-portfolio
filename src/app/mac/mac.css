@@ -45,6 +45,28 @@
   --down: #ff6961;
 }
 
+/* Coming from the laptop on Home: its zoom ended on the wallpaper, and the
+   desktop fades in over it. */
+[data-arrival="laptop"] {
+  body {
+    background: var(--arrival);
+  }
+
+  .loading-screen {
+    display: none;
+  }
+
+  .desktop {
+    animation: mac-arrive 0.45s ease-out both;
+  }
+}
+
+@keyframes mac-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Too small for a desktop: narrow, or a phone on its side. */
 @custom-variant phone {
   @media (width < 48rem) or ((pointer: coarse) and (height < 31rem)) {

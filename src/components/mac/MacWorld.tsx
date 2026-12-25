@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import { MotionConfig } from "framer-motion";
 import { ChatButton } from "@/components/mac/chat/ChatButton";
 import { Desktop } from "@/components/mac/shell/Desktop";
@@ -27,19 +27,14 @@ export function MacWorld() {
     isDesktopNeeded,
     () => true,
   );
-  const [desktopLoaded, setDesktopLoaded] = useState(false);
-
-  useEffect(() => {
-    const onLoaded = () => setDesktopLoaded(true);
-    window.addEventListener("desktopLoaded", onLoaded);
-    return () => window.removeEventListener("desktopLoaded", onLoaded);
-  }, []);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const onLoaded = useCallback(() => setIsLoaded(true), []);
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="h-screen w-screen overflow-hidden phone:hidden">
-        {hasDesktop && <Desktop />}
-        {SHOW_CHATBOT && desktopLoaded && <ChatButton />}
+        {hasDesktop && <Desktop onLoaded={onLoaded} />}
+        {SHOW_CHATBOT && isLoaded && <ChatButton />}
       </div>
       <PhoneMessage />
     </MotionConfig>

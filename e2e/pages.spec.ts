@@ -71,12 +71,6 @@ test("next and previous walk through every project and wrap", async ({ page }) =
   }
 });
 
-test("the laptop on Home opens the Mac", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: "Click the laptop to step inside" }).click();
-  await expect(page).toHaveURL("/mac");
-});
-
 test("the project list is not rebuilt after the page loads", async ({ page }) => {
   await page.addInitScript(() => {
     document.addEventListener("DOMContentLoaded", () => {

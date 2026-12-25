@@ -1,6 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { Wallpaper } from "./Wallpaper";
 import { ClipboardPicker } from "@/components/mac/clipboard/ClipboardPicker";
 import { DesktopFolders } from "./DesktopFolders";
@@ -13,11 +18,18 @@ import { Widgets } from "@/components/mac/widgets/Widgets";
 import { WindowManager } from "@/components/mac/window/Window";
 import { LoadingScreen } from "@/components/mac/shell/LoadingScreen";
 import { ClickSpark } from "@/components/mac/shell/ClickSpark";
+import { hasArrived } from "@/lib/macArrival";
 import { useWindowStore } from "@/store/windowStore";
 
-export function Desktop() {
-  const [showLoading, setShowLoading] = useState(true);
-  const [desktopReady, setDesktopReady] = useState(false);
+const neverChanges = () => () => {};
+
+export function Desktop({ onLoaded }: { onLoaded: () => void }) {
+  // Whoever comes through the laptop on Home gets the desktop right away.
+  const skipsBoot = useSyncExternalStore(neverChanges, hasArrived, () => false);
+  const [isBooting, setIsBooting] = useState(true);
+  const [isRevealed, setIsRevealed] = useState(false);
+  const showLoading = isBooting && !skipsBoot;
+  const desktopReady = isRevealed || skipsBoot;
   const theme = useWindowStore((s) => s.theme);
   const hydrateTheme = useWindowStore((s) => s.hydrateTheme);
   const hydrateFolderPositions = useWindowStore((s) => s.hydrateFolderPositions);
@@ -29,14 +41,16 @@ export function Desktop() {
   const windows = useWindowStore((s) => s.windows);
 
   const handleRevealDesktop = useCallback(() => {
-    setDesktopReady(true);
+    setIsRevealed(true);
   }, []);
 
   const handleLoadingExit = useCallback(() => {
-    setShowLoading(false);
-    // Dispatch event that loading is complete for chatbot
-    window.dispatchEvent(new CustomEvent('desktopLoaded'));
+    setIsBooting(false);
   }, []);
+
+  useEffect(() => {
+    if (!showLoading) onLoaded();
+  }, [showLoading, onLoaded]);
 
   useEffect(() => {
     hydrateTheme();
