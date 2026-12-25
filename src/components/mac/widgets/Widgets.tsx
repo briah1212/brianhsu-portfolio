@@ -5,12 +5,12 @@ import { fitWidgets } from "@/components/mac/config/widgetLayout";
 import type { WidgetData } from "@/lib/widgets";
 import { CalendarWidget } from "./CalendarWidget";
 import { PhotosWidget } from "./PhotosWidget";
-import { MarketsWidget } from "./MarketsWidget";
+import { StockWidget } from "./StockWidget";
 import { WeatherWidget } from "./WeatherWidget";
 import { WordWidget } from "./WordWidget";
 
 const REFRESH_MS = 15 * 60 * 1000;
-const NOTHING: WidgetData = { weather: null, markets: null };
+const NOTHING: WidgetData = { weather: null };
 const SAVED_KEY = "mac-widgets";
 
 /** The last answer, for who comes back while it is still fresh. */
@@ -63,7 +63,7 @@ function useWidgetData(isShown: boolean): WidgetData {
 /** The column on the right of the desktop, behind the windows. */
 export function Widgets() {
   const [{ rows, scale }, setFit] = useState(readFit);
-  const { weather, markets } = useWidgetData(rows > 0);
+  const { weather } = useWidgetData(rows > 0);
 
   useEffect(() => {
     const onResize = () => setFit(readFit());
@@ -82,7 +82,7 @@ export function Widgets() {
       {weather && <WeatherWidget weather={weather} />}
       <CalendarWidget />
       {rows > 1 && <PhotosWidget />}
-      {rows > 2 && markets && <MarketsWidget markets={markets} />}
+      {rows > 2 && <StockWidget />}
       {rows > 3 && <WordWidget />}
     </aside>
   );

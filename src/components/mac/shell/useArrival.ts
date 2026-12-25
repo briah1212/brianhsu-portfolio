@@ -18,7 +18,7 @@ const LAYERS = [
   "weather",
   "calendar",
   "photos",
-  "markets",
+  "stock",
   "word",
   "window-",
   "dock",

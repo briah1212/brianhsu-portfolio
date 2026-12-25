@@ -37,20 +37,6 @@ export function AboutModal(props: { open: boolean; onClose: () => void }) {
       <p className="menu-modal-footer">
         {PROFILE.name} - {PROFILE.role}
       </p>
-      {/* FRED's terms ask for these words and the link. */}
-      <p className="-mt-3 mb-4 text-[10px]/[14px] text-(--menu-bar-fg-muted)">
-        This product uses the{" "}
-        <a
-          href="https://fred.stlouisfed.org/docs/api/terms_of_use.html"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hover:underline"
-        >
-          FRED® API
-        </a>{" "}
-        but is not endorsed or certified by the Federal Reserve Bank of St.
-        Louis.
-      </p>
     </MenuModal>
   );
 }
