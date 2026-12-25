@@ -58,7 +58,11 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       </header>
 
       {board ? (
-        <Board name={project.title} spec={board} />
+        <Board
+          name={project.title}
+          description={project.cover.alt}
+          spec={board}
+        />
       ) : (
         <Image
           src={project.cover.src}

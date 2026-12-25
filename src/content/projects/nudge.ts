@@ -25,7 +25,7 @@ export const nudge: Project = {
     },
     {
       title: "How it turned out",
-      body: "In 60 simulated rides, none of the \"next stop\" alerts were late using motion alone, and 1 was late with noisy sensors and held trains. On a logged subway ride it read 65 of 67 two-second windows correctly as moving or stopped. I haven't tried it on a real iPhone yet.",
+      body: 'In 60 simulated rides, none of the "next stop" alerts were late using motion alone, and 1 was late with noisy sensors and held trains. On a logged subway ride it read 65 of 67 two-second windows correctly as moving or stopped. I haven\'t tried it on a real iPhone yet.',
     },
   ],
   cover: {

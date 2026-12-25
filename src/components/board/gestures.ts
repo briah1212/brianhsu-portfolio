@@ -79,6 +79,11 @@ export function listenForGestures(
     }
     const before = pointers.get(event.pointerId);
     if (!before) return;
+    if (event.buttons === 0) {
+      // Let go somewhere we could not see, like in a right-click menu.
+      onPointerEnd(event);
+      return;
+    }
     const now = { x: event.clientX, y: event.clientY };
     const dx = now.x - before.x;
     const dy = now.y - before.y;

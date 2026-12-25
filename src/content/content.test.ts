@@ -58,6 +58,7 @@ describe("copy", () => {
   // Draft notes and long dashes must never reach the site.
   it("has no placeholders or em dashes", () => {
     const all = JSON.stringify([PROJECTS, profile, BOARDS]);
-    expect(all).not.toMatch(/\[[A-Z]{3,}|—|TODO/);
+    // Docket really is about a file called TODO.md.
+    expect(all).not.toMatch(/\[[A-Z]{3,}|—|TODO(?!\.md)/);
   });
 });

@@ -20,6 +20,8 @@ export interface BoardSection extends Rect {
 interface BoardViewerProps {
   /** The project's name, shown next to Close. */
   name: string;
+  /** What the picture on the page shows, for screen readers. */
+  description: string;
   bounds: Rect;
   sections: readonly BoardSection[];
   /** The board itself, already drawn by the server. */
@@ -51,6 +53,7 @@ const grow = (
 
 export function BoardViewer({
   name,
+  description,
   bounds,
   sections,
   children,
@@ -176,6 +179,7 @@ export function BoardViewer({
       ref={slotRef}
       className="relative aspect-[16/10] min-h-[300px] w-full rounded-panel border-2 border-navy bg-mist shadow-panel"
     >
+      <p className="sr-only">{description}</p>
       <div
         ref={viewportRef}
         data-board={phase}
@@ -186,7 +190,7 @@ export function BoardViewer({
           "aria-modal": true,
           "aria-label": `${name} board`,
         })}
-        className="board absolute left-0 top-0 size-full overflow-hidden rounded-[22px] bg-mist"
+        className="board absolute left-0 top-0 size-full overflow-clip rounded-[22px] bg-mist"
       >
         <div
           ref={worldRef}
@@ -267,7 +271,8 @@ function keepFocusInside(event: KeyboardEvent<HTMLElement>) {
     ),
   ].filter((button) => button.offsetParent);
   const at = buttons.indexOf(document.activeElement as HTMLElement);
-  const next = at + (event.shiftKey ? -1 : 1);
+  // From anywhere else on the board, Tab goes to the first and back to the last.
+  const next = event.shiftKey ? Math.max(at, 0) - 1 : at + 1;
   buttons[(next + buttons.length) % buttons.length]?.focus({
     preventScroll: true,
   });

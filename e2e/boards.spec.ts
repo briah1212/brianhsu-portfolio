@@ -253,6 +253,25 @@ test("Escape in the middle of a drag still closes the board", async ({
   await expect(page.locator("html")).not.toHaveCSS("overflow", "hidden");
 });
 
+test("a press that never ends does not leave the board following the mouse", async ({
+  page,
+}) => {
+  await openBoard(page);
+  await page.mouse.move(850, 440);
+  // What a right-click menu does: the press arrives, letting go does not.
+  await page.locator("[data-board]").dispatchEvent("pointerdown", {
+    pointerId: 1,
+    pointerType: "mouse",
+    button: 0,
+    buttons: 1,
+    clientX: 850,
+    clientY: 440,
+  });
+  const before = await settled(page);
+  await page.mouse.move(700, 300, { steps: 5 });
+  expect(await settled(page)).toEqual(before);
+});
+
 test("the controls, the list, the map and the keyboard all work", async ({
   page,
 }) => {

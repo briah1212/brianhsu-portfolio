@@ -84,11 +84,13 @@ describe.each(Object.entries(BOARDS))("%s board", (_slug, spec) => {
       const boxes = frame.items.filter(isBox);
       boxes.forEach((a, index) => {
         for (const b of boxes.slice(index + 1)) {
-          const isChart = a.kind === "bar" && b.kind === "bar";
+          // Bars in a chart and shapes in a diagram sit close on purpose.
+          const isDrawing =
+            a.kind === b.kind && (a.kind === "bar" || a.kind === "shape");
           const isGroup =
             (a.kind === "band" && contains(a, b)) ||
             (b.kind === "band" && contains(b, a));
-          if (!isChart && !isGroup && areTooClose(a, b)) {
+          if (!isDrawing && !isGroup && areTooClose(a, b)) {
             problems.push(`${frame.title}: ${nameOf(a)} / ${nameOf(b)}`);
           }
         }
