@@ -18,7 +18,10 @@ _Avoid_: The website's blue and yellow, "how it went" text, rebuilt look-alikes 
 
 **The laptop**:
 The way from the website into the Mac.
-It opens as Home loads, and a click zooms into its screen.
+It opens as Home loads, on its lock screen.
+A click dims the room and leans in until the screen is all you see, and a ripple wakes the Mac up.
+Someone who has been inside finds their desktop on it, and lands right on that.
+It is a real thing in a room: nothing of the page flies into it.
 On a phone it only says "Open this on a computer".
 
 ## On the website

@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "share-images": "node scripts/share-images.mjs",
+    "laptop-preview": "node scripts/laptop-preview.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {

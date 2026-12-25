@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Wallpaper } from "./Wallpaper";
 import { ClipboardPicker } from "@/components/mac/clipboard/ClipboardPicker";
 import { DesktopFolders } from "./DesktopFolders";
@@ -13,19 +8,17 @@ import { getDockIconCenter } from "./dockIcon";
 import { MenuBar } from "./MenuBar";
 import { Dock } from "./Dock";
 import { NotificationBanner } from "./NotificationBanner";
+import { useArrival, useRememberMac } from "./useArrival";
 import { useWelcome } from "./useWelcome";
 import { Widgets } from "@/components/mac/widgets/Widgets";
 import { WindowManager } from "@/components/mac/window/Window";
 import { LoadingScreen } from "@/components/mac/shell/LoadingScreen";
 import { ClickSpark } from "@/components/mac/shell/ClickSpark";
-import { hasArrived } from "@/lib/macArrival";
 import { useWindowStore } from "@/store/windowStore";
-
-const neverChanges = () => () => {};
 
 export function Desktop({ onLoaded }: { onLoaded: () => void }) {
   // Whoever comes through the laptop on Home gets the desktop right away.
-  const skipsBoot = useSyncExternalStore(neverChanges, hasArrived, () => false);
+  const { hasArrived: skipsBoot, isWaking } = useArrival();
   const [isBooting, setIsBooting] = useState(true);
   const [isRevealed, setIsRevealed] = useState(false);
   const showLoading = isBooting && !skipsBoot;
@@ -68,6 +61,7 @@ export function Desktop({ onLoaded }: { onLoaded: () => void }) {
   }, [theme]);
 
   useWelcome(desktopReady);
+  useRememberMac(desktopReady);
 
   useEffect(() => {
     if (!desktopReady) return;
@@ -100,7 +94,10 @@ export function Desktop({ onLoaded }: { onLoaded: () => void }) {
   return (
     <>
       {desktopReady && (
-        <div className="desktop relative h-screen w-screen overflow-hidden">
+        <div
+          className="desktop relative h-screen w-screen overflow-hidden"
+          data-waking={isWaking || undefined}
+        >
           <ClickSpark
             sparkColor={theme === "dark" ? "#7dd3fc" : "#0284c7"}
             sparkSize={10}

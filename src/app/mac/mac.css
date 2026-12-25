@@ -43,29 +43,93 @@
   --down: #ff6961;
 }
 
-/* Coming from the laptop on Home: its zoom ended on the wallpaper, and the
-   desktop fades in over it. */
+/* Coming from the laptop on Home. The way in ends on the wallpaper, or on a
+   picture of the desktop, and this page starts on the same. */
 [data-arrival] {
   body {
-    background: var(--arrival-dark);
+    background:
+      var(--arrival-desktop, none) 0 0 / 100% 100% no-repeat,
+      var(--arrival-dark);
   }
 
   &[data-arrival="light"] body {
-    background: var(--arrival-light);
+    background:
+      var(--arrival-desktop, none) 0 0 / 100% 100% no-repeat,
+      var(--arrival-light);
   }
 
   .loading-screen {
     display: none;
   }
+}
 
-  .desktop {
-    animation: mac-arrive 0.45s ease-out both;
+/* The real one takes the picture's place. */
+[data-desktop] .desktop {
+  animation: mac-appear 0.3s ease-out both;
+}
+
+/* Waking up: the bars slide in, the icons and widgets follow. */
+.desktop[data-waking] {
+  .menu-bar {
+    animation: mac-wake-bar 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .dock,
+  .exit-button {
+    animation: mac-wake-dock 0.7s cubic-bezier(0.3, 1.35, 0.5, 1) backwards;
+  }
+
+  .desktop-folder {
+    animation: mac-wake-icon 0.45s ease-out backwards;
+    animation-delay: 0.1s;
+  }
+
+  .widget {
+    animation: mac-wake-widget 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .widget:nth-child(n + 2) {
+    animation-delay: 0.06s;
+  }
+
+  .widget:nth-child(n + 3) {
+    animation-delay: 0.12s;
+  }
+
+  .widget:nth-child(n + 4) {
+    animation-delay: 0.18s;
   }
 }
 
-@keyframes mac-arrive {
+@keyframes mac-appear {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes mac-wake-bar {
+  from {
+    translate: 0 -100%;
+  }
+}
+
+@keyframes mac-wake-dock {
+  from {
+    translate: 0 120px;
+  }
+}
+
+@keyframes mac-wake-icon {
+  from {
+    opacity: 0;
+    scale: 0.75;
+  }
+}
+
+@keyframes mac-wake-widget {
+  from {
+    opacity: 0;
+    translate: 48px 0;
   }
 }
 
@@ -96,7 +160,11 @@ body {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI",
+  font-family:
+    var(--font-sans),
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
     sans-serif;
 }
 
@@ -119,7 +187,9 @@ body {
   cursor: default;
   font: inherit;
   color: var(--menu-bar-fg-muted);
-  transition: color 0.15s ease, background 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
 }
 
 .menu-bar-item-active,
@@ -143,7 +213,9 @@ body {
   font-size: inherit;
   border-radius: 4px;
   padding: 2px 6px;
-  transition: color 0.15s ease, background 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
 }
 
 .menu-bar-status-btn:hover,
@@ -336,7 +408,9 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-arrival] .desktop,
+  [data-desktop] .desktop,
+  .desktop[data-waking]
+    :is(.menu-bar, .dock, .exit-button, .desktop-folder, .widget),
   .home-mascot,
   .clipboard-picker {
     animation: none;
@@ -475,7 +549,8 @@ body {
   color: #fff;
 }
 
-.menu-dropdown-item:hover:not(.menu-dropdown-item-disabled) .menu-dropdown-shortcut {
+.menu-dropdown-item:hover:not(.menu-dropdown-item-disabled)
+  .menu-dropdown-shortcut {
   color: rgba(255, 255, 255, 0.75);
 }
 
@@ -848,7 +923,9 @@ body {
   box-shadow:
     0 12px 40px rgba(0, 0, 0, 0.18),
     0 2px 8px rgba(0, 0, 0, 0.08);
-  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  transition:
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 }
 
 [data-theme="dark"] .window {
@@ -1152,7 +1229,9 @@ body {
   background: transparent;
   color: var(--code-fg-subtle);
   cursor: default;
-  transition: color 0.15s ease, background 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
 }
 
 .code-activity-btn:hover {
@@ -1626,19 +1705,48 @@ body {
 }
 
 /* Token colors */
-.tok-keyword { color: var(--tok-keyword); }
-.tok-string { color: var(--tok-string); }
-.tok-comment { color: var(--tok-comment); font-style: italic; }
-.tok-number { color: var(--tok-number); }
-.tok-function { color: var(--tok-function); }
-.tok-property { color: var(--tok-property); }
-.tok-tag { color: var(--tok-tag); }
-.tok-attr { color: var(--tok-attr); }
-.tok-boolean { color: var(--tok-boolean); }
-.tok-punct { color: var(--tok-punct); }
-.tok-decorator { color: var(--tok-decorator); }
-.tok-heading { color: var(--tok-heading); font-weight: 700; }
-.tok-link { color: var(--tok-link); text-decoration: underline; }
+.tok-keyword {
+  color: var(--tok-keyword);
+}
+.tok-string {
+  color: var(--tok-string);
+}
+.tok-comment {
+  color: var(--tok-comment);
+  font-style: italic;
+}
+.tok-number {
+  color: var(--tok-number);
+}
+.tok-function {
+  color: var(--tok-function);
+}
+.tok-property {
+  color: var(--tok-property);
+}
+.tok-tag {
+  color: var(--tok-tag);
+}
+.tok-attr {
+  color: var(--tok-attr);
+}
+.tok-boolean {
+  color: var(--tok-boolean);
+}
+.tok-punct {
+  color: var(--tok-punct);
+}
+.tok-decorator {
+  color: var(--tok-decorator);
+}
+.tok-heading {
+  color: var(--tok-heading);
+  font-weight: 700;
+}
+.tok-link {
+  color: var(--tok-link);
+  text-decoration: underline;
+}
 
 /* Empty state */
 .code-empty {

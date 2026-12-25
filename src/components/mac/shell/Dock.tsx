@@ -384,6 +384,7 @@ export function Dock() {
       >
       <motion.nav
         aria-label="Dock"
+        data-part="dock"
         ref={dockRef}
         layout
         transition={SPRING}

@@ -24,6 +24,7 @@ export function WeatherWidget({ weather }: { weather: Weather }) {
       type="button"
       onClick={() => setIsCelsius((current) => !current)}
       aria-label={`Weather in New York: ${degrees(weather.now)} degrees, ${sky}. Switch units`}
+      data-part="weather"
       className="widget bg-[linear-gradient(170deg,#22304c_0%,#4a5c7c_100%)] px-3.5 py-[13px] text-left text-white"
     >
       <span className="block text-[13px]/[17px] font-semibold">New York</span>

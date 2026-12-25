@@ -43,6 +43,7 @@ export function ExitButton({
       // Another page load, so what this fetches would go unused.
       prefetch={false}
       inert={!isShown}
+      data-part="exit"
       className={`exit-button ${isBeside ? "" : "exit-button-raised"} ${isShown ? "" : "opacity-0"}`}
     >
       Log Out

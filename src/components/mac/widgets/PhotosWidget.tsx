@@ -25,6 +25,7 @@ export function PhotosWidget() {
       type="button"
       onClick={() => openApp("photos")}
       aria-label={`Open Photos. ${DESKTOP_PHOTOS[current].title}`}
+      data-part="photos"
       className="widget col-span-2 bg-[#1b1b1f]"
     >
       {DESKTOP_PHOTOS.map(({ src, fit, position, background }, index) => (

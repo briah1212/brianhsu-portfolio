@@ -2,9 +2,25 @@ import { expect, test, type Page, type Route } from "@playwright/test";
 
 const step = (page: Page) =>
   page.getByRole("link", { name: "Click the laptop to step inside" });
-const zoom = (page: Page) => page.getByTestId("laptop-zoom");
+const dive = (page: Page) => page.getByTestId("laptop-dive");
 const boot = (page: Page) => page.getByLabel("Skip boot sequence");
 const home = (page: Page) => page.getByLabel("Home window");
+
+/** There is no graphics card here, so Home would only fade into the Mac. */
+const drawAnyway = (page: Page) =>
+  page.addInitScript(() => {
+    // Few pixels, or it takes the whole computer.
+    Object.defineProperty(window, "devicePixelRatio", { value: 0.2 });
+    const { getExtension } = WebGL2RenderingContext.prototype;
+    WebGL2RenderingContext.prototype.getExtension = function (
+      this: WebGL2RenderingContext,
+      name: string,
+    ) {
+      return name === "WEBGL_debug_renderer_info"
+        ? null
+        : Reflect.apply(getExtension, this, [name]);
+    } as typeof getExtension;
+  });
 
 /** Keeps requests waiting until they are sent on. */
 function holdRequests() {
@@ -20,12 +36,12 @@ function holdRequests() {
   return { hold, send };
 }
 
-test("the zoom ends on the Mac's desktop, with no boot screen", async ({
+test("the way in ends on the Mac's desktop, with no boot screen", async ({
   page,
 }) => {
   await page.goto("/");
   await step(page).click();
-  await expect(zoom(page)).toBeVisible();
+  await expect(dive(page)).toBeVisible();
   await page.waitForURL("/mac");
   await expect(home(page)).toBeVisible();
   await expect(boot(page)).toHaveCount(0);
@@ -37,7 +53,7 @@ test("the zoom ends on the Mac's desktop, with no boot screen", async ({
 
   await page.goBack();
   await expect(step(page)).toBeVisible();
-  await expect(zoom(page)).toHaveCount(0);
+  await expect(dive(page)).toHaveCount(0);
 });
 
 test("the laptop itself opens the Mac too, from the keyboard", async ({
@@ -61,7 +77,7 @@ test("less motion goes straight to the desktop", async ({ page }) => {
   await expect(boot(page)).toHaveCount(0);
   // Pictures it would never show.
   expect(
-    requests.filter((url) => /laptop-(front|lid|closed)/.test(url)),
+    requests.filter((url) => /laptop-(lid|closed)|desktop-parts/.test(url)),
   ).toEqual([]);
 });
 
@@ -72,10 +88,6 @@ test("someone who picked the light theme stays in the light", async ({
   await page.evaluate(() => localStorage.setItem("portfolio-theme", "light"));
   await step(page).click();
   const LIGHT = /rgb\(232, 244, 252\)/;
-  await expect(zoom(page).locator("> div").last()).toHaveCSS(
-    "background-image",
-    LIGHT,
-  );
   await page.waitForURL("/mac");
   await expect(page.locator("body")).toHaveCSS("background-image", LIGHT);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -91,12 +103,16 @@ test("Home comes back when the Mac can't be reached", async ({ page }) => {
   );
   await page.goto("/");
   await step(page).click();
-  await expect(zoom(page)).toBeVisible();
+  await expect(dive(page)).toBeVisible();
   const note = () => page.evaluate(() => sessionStorage.getItem("from-laptop"));
   await expect.poll(note).not.toBeNull();
   await page.clock.fastForward(21_000);
-  await expect(zoom(page)).toHaveCount(0);
+  await expect(dive(page)).toHaveCount(0);
   await expect(page).toHaveURL("/");
+  // The page is back where it was, and works.
+  await expect(page.locator("main")).toHaveCSS("transform", "none");
+  await expect(page.locator("main")).toHaveCSS("opacity", "1");
+  await expect(step(page)).toBeInViewport();
 });
 
 test("a visit through the laptop that never arrived is forgotten", async ({
@@ -110,12 +126,85 @@ test("a visit through the laptop that never arrived is forgotten", async ({
   await expect(boot(page)).toBeVisible();
 });
 
-test("the zoom still ends when its picture never arrives", async ({ page }) => {
-  await page.route("**/laptop-front.webp", () => {});
+test("the Mac still opens when the way in can't be drawn", async ({ page }) => {
+  // Its picture never comes.
+  await page.route("**/laptop-locked.webp", () => {});
   await page.goto("/");
   await step(page).click();
   await page.waitForURL("/mac");
   await expect(home(page)).toBeVisible();
+});
+
+test("the way in is drawn from the laptop on the page, and can be undone", async ({
+  page,
+}) => {
+  test.slow();
+  await drawAnyway(page);
+  await page.route("**/mac", (route) =>
+    route.request().isNavigationRequest()
+      ? route.fulfill({ status: 204 })
+      : route.continue(),
+  );
+  await page.setViewportSize({ width: 800, height: 600 });
+  await page.goto("/");
+  await step(page).hover();
+  await page.locator("canvas:not(.laptop-lock)").waitFor({ state: "attached" });
+  await step(page).click();
+  const canvas = page.locator("canvas[data-testid='laptop-dive']");
+  await expect(canvas).toBeVisible();
+  // The page slides past, and is out of the way once the screen is close.
+  await expect(page.locator("main")).toBeHidden({ timeout: 30_000 });
+  const note = () => page.evaluate(() => sessionStorage.getItem("from-laptop"));
+  await expect.poll(note, { timeout: 60_000 }).not.toBeNull();
+
+  // As when the browser brings the page back from its cache.
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new PageTransitionEvent("pageshow", { persisted: true }),
+    ),
+  );
+  await expect(canvas).toHaveCount(0);
+  await expect(page.locator("main")).toHaveCSS("opacity", "1");
+  await expect(step(page)).toBeInViewport();
+});
+
+test("the laptop is locked at first, and later shows the desktop it opens on", async ({
+  page,
+}) => {
+  const locked = page.locator(".laptop-lock");
+  const desktop = (theme: string) => page.locator(`.laptop-again-${theme}`);
+  await page.goto("/");
+  await expect(locked).toBeVisible();
+  await expect(desktop("dark")).toBeHidden();
+
+  await step(page).click();
+  await page.waitForURL("/mac");
+  await expect(home(page)).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => sessionStorage.getItem("mac-layout")))
+    .toContain("window-home");
+  await page.locator(".exit-button").click();
+  await page.waitForURL("/");
+  await expect(desktop("dark")).toBeVisible();
+  await expect(locked).toBeHidden();
+
+  // The windows are there from the first moment, where the picture had them.
+  const { parts } = await page.evaluate(() =>
+    JSON.parse(sessionStorage.getItem("mac-layout") ?? "{}"),
+  );
+  const window = parts.find((p: { name: string }) => p.name === "window-home");
+  await step(page).click();
+  await page.waitForURL("/mac");
+  await expect(home(page)).toBeVisible();
+  const box = (await home(page).boundingBox())!;
+  expect(box.x).toBeCloseTo(window.x, 0);
+  expect(box.y).toBeCloseTo(window.y, 0);
+
+  // In the light theme it shows the light desktop.
+  await page.evaluate(() => localStorage.setItem("portfolio-theme", "light"));
+  await page.goto("/");
+  await expect(desktop("light")).toBeVisible();
+  await expect(desktop("dark")).toBeHidden();
 });
 
 test("the lid waits for its pictures, and opens without them", async ({
@@ -143,14 +232,14 @@ test("the lid waits for its pictures, and opens without them", async ({
   await page.route("**/laptop-lid.webp", (route) => route.abort());
   await page.goto("/");
   await expect(lid).toHaveCount(0);
-  await expect.poll(() => isShown("img[src*='laptop.webp']")).toBe("1");
+  await expect.poll(() => isShown("img[src*='laptop-locked.webp']")).toBe("1");
 });
 
 test("the laptop stays closed until the open one is there", async ({
   page,
 }) => {
   const { hold, send } = holdRequests();
-  await page.route(/laptop\.webp/, hold);
+  await page.route(/laptop-locked\.webp/, hold);
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(5000);
   const closed = page.locator(".laptop-closed");
@@ -177,7 +266,7 @@ test("Home loads nothing of the Mac until someone goes near the laptop", async (
   const forTheMac = () =>
     requests.filter(
       (url) =>
-        /\/mac(\/|$|\?)|laptop-front/.test(url) ||
+        /\/mac(\/|$|\?)|desktop-parts/.test(url) ||
         macOnly.some((file) => url.endsWith(file)),
     );
   expect(forTheMac()).toEqual([]);
@@ -195,7 +284,7 @@ test("on a phone the laptop only shows a message", async ({ page }) => {
   const dialog = page.getByRole("dialog", { name: "Open this on a computer" });
   await expect(dialog).toBeVisible();
   await expect(page).toHaveURL("/");
-  await expect(zoom(page)).toHaveCount(0);
+  await expect(dive(page)).toHaveCount(0);
   await dialog.getByRole("button", { name: "Got it" }).click();
   await expect(dialog).toBeHidden();
 

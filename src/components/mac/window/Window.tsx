@@ -1,5 +1,6 @@
 "use client";
 
+import { isDesktopShown } from "@/lib/macArrival";
 import { memo, useEffect, useState } from "react";
 import {
   motion,
@@ -216,6 +217,7 @@ const Window = memo(function Window({ window: win }: { window: WindowState }) {
   return (
     <motion.section
       aria-label={`${title} window`}
+      data-part={`window-${win.appId}`}
       className={`window absolute flex flex-col ${
         config?.isBare ? "window-bare" : "overflow-hidden"
       } ${isActive ? "window-active" : "window-inactive"} ${
@@ -233,9 +235,12 @@ const Window = memo(function Window({ window: win }: { window: WindowState }) {
           : "center",
       }}
       initial={
-        win.origin
-          ? { opacity: 0.4, ...IN_DOCK }
-          : { opacity: 0, scaleX: 0.92, scaleY: 0.92 }
+        // The way in already showed this window open.
+        isDesktopShown()
+          ? false
+          : win.origin
+            ? { opacity: 0.4, ...IN_DOCK }
+            : { opacity: 0, scaleX: 0.92, scaleY: 0.92 }
       }
       animate={
         win.isMinimized
