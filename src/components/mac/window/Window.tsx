@@ -229,7 +229,7 @@ const Window = memo(function Window({ window: win }: { window: WindowState }) {
         borderRadius: boundsRadius,
         zIndex: win.zIndex,
         transformOrigin: win.origin
-          ? `${win.origin.x - win.x}px ${win.origin.y - win.y}px`
+          ? `${win.origin.x - boundsLeft.get()}px ${win.origin.y - boundsTop.get()}px`
           : "center",
       }}
       initial={

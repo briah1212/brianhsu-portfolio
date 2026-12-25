@@ -11,7 +11,7 @@ import { Zoom } from "./Zoom";
 
 /** The longest the page stays dark waiting for the zoom's picture. */
 const MAX_WAIT_MS = 1200;
-/** After this long without the lid's pictures, the laptop is just open. */
+/** After this long without the lid's pictures, it goes from closed to open. */
 const MAX_LID_WAIT_MS = 4000;
 /** One clear pixel, so nothing is downloaded that would not be seen. */
 const NO_PICTURE =

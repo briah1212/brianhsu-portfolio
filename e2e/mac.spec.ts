@@ -136,6 +136,28 @@ test("a window goes where it is dragged, and takes the size it is pulled to", as
   await expect.poll(bounds).toEqual(top);
 });
 
+test("a window minimized while it is dragged still goes to its icon", async ({
+  page,
+}) => {
+  await openMac(page);
+  const home = appWindow(page, "Home");
+  const icon = (await button(
+    page.getByLabel("Dock"),
+    "Open Home",
+  ).boundingBox())!;
+  const { x, y, width } = (await home.boundingBox())!;
+  await page.mouse.move(x + width / 2, y + 14);
+  await page.mouse.down();
+  await page.mouse.move(x + width / 2 + 200, y + 60, { steps: 5 });
+  await page.keyboard.press("ControlOrMeta+m");
+  await expect(home).toBeHidden();
+  const end = (await home.boundingBox())!;
+  await page.mouse.up();
+  const middle = icon.x + icon.width / 2;
+  expect(end.x).toBeLessThan(middle);
+  expect(end.x + end.width).toBeGreaterThan(middle);
+});
+
 test("a minimized folder window comes back from the dock", async ({ page }) => {
   await openMac(page);
   await button(page, "Academics").dblclick();
