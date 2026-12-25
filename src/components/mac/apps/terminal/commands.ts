@@ -13,6 +13,7 @@ import {
   type Node,
   PROJECT_IDS,
   readFile,
+  readProject,
   resolvePath,
 } from "./files";
 
@@ -182,6 +183,7 @@ const COMMANDS: Record<string, Command> = {
     if (!target) return "Usage: cat <file>";
     return (
       readFile(resolvePath(cwd, target)) ??
+      readProject(target) ??
       `cat: ${target}: No such file or directory`
     );
   },

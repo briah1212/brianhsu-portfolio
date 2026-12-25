@@ -25,6 +25,7 @@ describe("terminal", () => {
     expect(type("cat nudge/README.md", "/portfolio/personal").output).toContain(
       "# Nudge",
     );
+    expect(type("cat nudge", "/home/brian").output).toContain("# Nudge");
     expect(type("cat ~/resume.txt", "/").output).toContain("## Experience");
     expect(type("cd nowhere").output).toMatch(/no such file/);
     expect(type("cd resume.txt").output).toMatch(/not a directory/);

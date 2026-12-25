@@ -125,6 +125,15 @@ export function listFolder(path: string): string[] | undefined {
   return typeof node === "object" ? Object.keys(node).sort() : undefined;
 }
 
+/** A project's summary, from anywhere, by the name `open` takes. */
+export function readProject(id: string): string | undefined {
+  const place = PLACES.find((place) => place.id === id.toLowerCase());
+  return (
+    place &&
+    readFile(`/portfolio/${place.folder}/${id.toLowerCase()}/README.md`)
+  );
+}
+
 export function readFile(path: string): string | undefined {
   const node = getNode(path);
   return typeof node === "string" ? node : undefined;
