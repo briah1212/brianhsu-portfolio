@@ -27,7 +27,8 @@ interface BoardMotionOptions {
   bounds: Rect;
   /** The frame shown on the page. */
   pageFrame: Rect;
-  mapScale: number;
+  /** The small map: the point in its top left corner, and its scale. */
+  map: { x: number; y: number; scale: number };
   /** Called shortly after the scale stops changing. */
   onScale: (scale: number) => void;
 }
@@ -73,7 +74,7 @@ export class BoardMotion {
     return this.isOpen && !this.busy;
   }
 
-  open(onDone: () => void) {
+  open() {
     if (this.busy || this.isOpen) return;
     this.busy = true;
     this.isOpen = true;
@@ -91,8 +92,8 @@ export class BoardMotion {
         this.busy = false;
         viewport.style.width = "100%";
         viewport.style.height = "100%";
-        this.set(this.camera);
-        onDone();
+        // Again, in case the window changed size on the way.
+        this.set(fitCamera(windowSize(), bounds));
       },
     });
   }
@@ -242,7 +243,7 @@ export class BoardMotion {
   }
 
   private set(next: Camera) {
-    const { viewport, world, bounds, mapScale } = this.options;
+    const { viewport, world, bounds, map } = this.options;
     const size = this.size();
     this.camera = clampCamera(next, bounds);
     const { scale } = this.camera;
@@ -256,10 +257,10 @@ export class BoardMotion {
     viewport.style.backgroundPosition = `${left}px ${top}px`;
 
     if (this.lens) {
-      const x = (-left / scale - bounds.x) * mapScale;
-      const y = (-top / scale - bounds.y) * mapScale;
-      this.lens.style.width = `${Math.max(8, (size.width / scale) * mapScale)}px`;
-      this.lens.style.height = `${Math.max(8, (size.height / scale) * mapScale)}px`;
+      const x = (-left / scale - map.x) * map.scale;
+      const y = (-top / scale - map.y) * map.scale;
+      this.lens.style.width = `${Math.max(8, (size.width / scale) * map.scale)}px`;
+      this.lens.style.height = `${Math.max(8, (size.height / scale) * map.scale)}px`;
       this.lens.style.transform = `translate(${x}px, ${y}px)`;
     }
 

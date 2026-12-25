@@ -74,7 +74,15 @@ for (const slug of Object.keys(BOARDS)) {
           right: element.offsetLeft + element.offsetWidth,
           bottom: element.offsetTop + element.offsetHeight,
         }));
+        const title = frame.querySelector<HTMLElement>("[data-go-to-frame]")!;
+        if (title.offsetWidth > frame.offsetWidth) {
+          found.push(`title too long: ${title.textContent}`);
+        }
         items.forEach((a, index) => {
+          const phone = a.kind === "art" && a.element.firstElementChild;
+          if (phone && phone.scrollHeight > phone.clientHeight + 1) {
+            found.push(`cut off: ${a.element.getAttribute("aria-label")}`);
+          }
           // Text with no box grows with its words, so only its width can break.
           if (
             (a.kind !== "text" &&
@@ -102,9 +110,52 @@ for (const slug of Object.keys(BOARDS)) {
           }
         });
       }
+      const frames = [...document.querySelectorAll("[data-board-frame]")];
+      for (const link of document.querySelectorAll("[data-board-link]")) {
+        const a = link.getBoundingClientRect();
+        for (const frame of frames) {
+          for (const part of [frame, frame.firstElementChild!]) {
+            const b = part.getBoundingClientRect();
+            if (
+              a.left < b.right &&
+              b.left < a.right &&
+              a.top < b.bottom &&
+              b.top < a.bottom
+            ) {
+              found.push(`link on a frame: ${link.textContent}`);
+            }
+          }
+        }
+      }
       return found;
     });
     expect(problems).toEqual([]);
+  });
+}
+
+for (const width of [1440, 800, 390]) {
+  test(`the board is in place before any script runs, at ${width} wide`, async ({
+    browser,
+  }) => {
+    const [plain, scripted] = await Promise.all(
+      [false, true].map(async (javaScriptEnabled) => {
+        const context = await browser.newContext({
+          javaScriptEnabled,
+          viewport: { width, height: 900 },
+        });
+        const page = await context.newPage();
+        await page.goto(`/projects/${BOARD.slug}`);
+        const frame = page.locator('[data-board-frame="1"]');
+        if (javaScriptEnabled) await settled(page);
+        const box = (await frame.boundingBox())!;
+        await context.close();
+        return box;
+      }),
+    );
+    for (const side of ["x", "y", "width", "height"] as const) {
+      expect(Math.abs(plain[side] - scripted[side])).toBeLessThan(1);
+    }
+    expect(plain.width).toBeGreaterThan(width * 0.6);
   });
 }
 
@@ -121,6 +172,7 @@ test("a board opens full screen and closes back into the page", async ({
   await openButton(page).click();
   const dialog = page.getByRole("dialog");
   await expect(page.getByRole("button", { name: "Close" })).toBeFocused();
+  await settled(page);
   expect(await dialog.boundingBox()).toEqual({
     x: 0,
     y: 0,
@@ -199,6 +251,8 @@ test("the controls, the list, the map and the keyboard all work", async ({
   const atLast = await settled(page);
   await page.keyboard.press("ArrowRight");
   expect((await settled(page)).x).toBeLessThan(atLast.x - 50);
+  await page.keyboard.press("Alt+ArrowUp");
+  expect((await settled(page)).y).toBeCloseTo(atLast.y, 0);
   await page.keyboard.press("0");
   await expect(toolbar).toContainText("Overview");
   const whole = await settled(page);
@@ -284,4 +338,10 @@ test("reduced motion opens the board at once", async ({ page }) => {
   await openButton(page).click();
   const box = await page.getByRole("dialog").boundingBox();
   expect(box?.width).toBe(page.viewportSize()?.width);
+  await expect(page.getByRole("button", { name: "Close" })).toBeFocused();
+  // The box on the small map has found its size.
+  const lens = page.locator("[data-board-lens]");
+  expect((await lens.boundingBox())!.width).toBeGreaterThan(100);
+  await page.keyboard.press("Escape");
+  await expect(openButton(page)).toBeFocused();
 });

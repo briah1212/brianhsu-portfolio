@@ -35,12 +35,9 @@ export function listenForGestures(
   const pointers = new Map<number, Point>();
   let onMap = false;
   let moved = 0;
+  /** What the last press landed on. A captured pointer changes the target. */
+  let pressed: EventTarget | null = null;
   let safariScale = 1;
-
-  // The empty space between the controls lets the pointer through to the board.
-  const isControl = (event: Event) =>
-    event.target instanceof Element &&
-    event.target.closest("[data-board-controls]") !== null;
 
   function moveToMapPoint(event: PointerEvent) {
     const rect = map()?.getBoundingClientRect();
@@ -55,6 +52,7 @@ export function listenForGestures(
 
   function onPointerDown(event: PointerEvent) {
     onDrag(false);
+    pressed = event.target;
     if (!motion.ready || (event.pointerType === "mouse" && event.button > 1)) {
       return;
     }
@@ -64,7 +62,12 @@ export function listenForGestures(
       moveToMapPoint(event);
       return;
     }
-    if (isControl(event)) return;
+    if (
+      event.target instanceof Element &&
+      event.target.closest("[data-board-controls]")
+    ) {
+      return;
+    }
     moved = 0;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
   }
@@ -128,7 +131,10 @@ export function listenForGestures(
   }
 
   function onDoubleClick(event: MouseEvent) {
-    if (motion.ready && !isControl(event)) {
+    const isTaken =
+      pressed instanceof Element &&
+      pressed.closest("[data-board-controls], [data-go-to-frame]");
+    if (motion.ready && !isTaken) {
       motion.zoomTo({ x: event.clientX, y: event.clientY }, 1.8);
     }
   }

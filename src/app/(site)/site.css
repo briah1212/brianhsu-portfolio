@@ -164,6 +164,47 @@
   cursor: grabbing !important;
 }
 
+/*
+ * Where the page's section rests, before any script runs. This is pageCamera()
+ * in camera.ts, and e2e/boards.spec.ts checks that the two agree.
+ * --unit is one unit of the board on screen, as a length.
+ */
+.board {
+  container-type: size;
+}
+
+.board-world {
+  --foot: 28px;
+  --unit: min(
+    (100cqw - 44px) / var(--frame-width),
+    (100cqh - 28px - 78px) / var(--frame-height),
+    (100cqh - 28px) / (var(--frame-height) + 118)
+  );
+  --top: max(78px, 118 * var(--unit));
+  transform: translate(
+      calc(50cqw - (var(--frame-x) + var(--frame-width) / 2) * var(--unit)),
+      calc(
+        (
+            100cqh - var(--foot) + var(--top) - var(--frame-height) *
+              var(--unit)
+          ) /
+          2 - var(--frame-y) * var(--unit)
+      )
+    )
+    scale(tan(atan2(var(--unit), 1px)));
+}
+
+@container (width < 700px) {
+  .board-world {
+    --foot: 18px;
+    --unit: min(
+      (100cqw - 24px) / var(--frame-width),
+      (100cqh - 18px - 66px) / (var(--frame-height) + 116)
+    );
+    --top: calc(66px + 116 * var(--unit));
+  }
+}
+
 /* The arrows between sections only make sense on the whole board. */
 .board-links {
   transition: opacity 0.3s;

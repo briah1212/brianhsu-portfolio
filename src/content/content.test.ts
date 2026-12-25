@@ -2,7 +2,13 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import * as profile from "./profile";
-import { FEATURED_PROJECTS, getNeighbors, getProject, PROJECTS } from "./projects";
+import { BOARDS } from "./boards";
+import {
+  FEATURED_PROJECTS,
+  getNeighbors,
+  getProject,
+  PROJECTS,
+} from "./projects";
 
 describe("project content", () => {
   it("has no repeated slug", () => {
@@ -38,7 +44,10 @@ describe("project content", () => {
   it("links each project to the ones around it, and wraps at the ends", () => {
     const first = PROJECTS[0];
     const last = PROJECTS[PROJECTS.length - 1];
-    expect(getNeighbors(first.slug)).toEqual({ previous: last, next: PROJECTS[1] });
+    expect(getNeighbors(first.slug)).toEqual({
+      previous: last,
+      next: PROJECTS[1],
+    });
     expect(getNeighbors(last.slug).next).toBe(first);
     expect(getProject("nope")).toBeUndefined();
     expect(FEATURED_PROJECTS).toHaveLength(3);
@@ -48,7 +57,8 @@ describe("project content", () => {
 describe("copy", () => {
   // Draft notes and long dashes must never reach the site.
   it("has no placeholders or em dashes", () => {
-    const all = JSON.stringify([PROJECTS, profile]);
-    expect(all).not.toMatch(/\[[A-Z]{3,}|—|TODO/);
+    const all = JSON.stringify([PROJECTS, profile, BOARDS]);
+    // Docket really is about a file called TODO.md.
+    expect(all).not.toMatch(/\[[A-Z]{3,}|—|TODO(?!\.md)/);
   });
 });

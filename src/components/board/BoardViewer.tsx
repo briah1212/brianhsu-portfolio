@@ -3,7 +3,6 @@
 import {
   type KeyboardEvent,
   type MouseEvent,
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -52,7 +51,7 @@ const grow = (
 
 export function BoardViewer({
   name,
-  bounds: tightBounds,
+  bounds,
   sections,
   children,
 }: BoardViewerProps) {
@@ -73,8 +72,7 @@ export function BoardViewer({
   const draggedRef = useRef(false);
 
   const isOpen = phase === "open";
-  const bounds = grow(tightBounds, [30, 20, 30, 30]);
-  const mapScale = MAP_WIDTH / tightBounds.width;
+  const mapScale = MAP_WIDTH / bounds.width;
   const pageSection = sections[PAGE_SECTION];
 
   useLayoutEffect(() => {
@@ -88,9 +86,9 @@ export function BoardViewer({
       slot,
       viewport,
       world,
-      bounds: grow(tightBounds, [30, 20, 30, 30]),
-      pageFrame: sections[PAGE_SECTION],
-      mapScale: MAP_WIDTH / tightBounds.width,
+      bounds: grow(bounds, [30, 20, 30, 30]),
+      pageFrame: pageSection,
+      map: { x: bounds.x, y: bounds.y, scale: mapScale },
       onScale: setScale,
     });
     motionRef.current = motion;
@@ -110,10 +108,14 @@ export function BoardViewer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Close takes the focus once it is there, and gives it back at the end.
+  // Runs once the controls are on the page, so that the focus has somewhere to
+  // go and the small map is there to update. Closing gives the focus back.
   const wasOpen = useRef(false);
-  useEffect(() => {
-    if (phase === "closed" && wasOpen.current) {
+  useLayoutEffect(() => {
+    if (phase === "open") {
+      motionRef.current?.open();
+      closeRef.current?.focus({ preventScroll: true });
+    } else if (phase === "closed" && wasOpen.current) {
       openRef.current?.focus({ preventScroll: true });
     }
     wasOpen.current = phase !== "closed";
@@ -122,9 +124,6 @@ export function BoardViewer({
   function open() {
     setSection(null);
     setPhase("open");
-    motionRef.current?.open(() =>
-      closeRef.current?.focus({ preventScroll: true }),
-    );
   }
 
   function close() {
@@ -157,12 +156,14 @@ export function BoardViewer({
 
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
     const motion = motionRef.current;
-    if (!isOpen || !motion?.ready) return;
+    if (!isOpen || !motion) return;
+    // The browser's own shortcuts, like Cmd and left arrow to go back.
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
     const direction = KEY_DIRECTIONS[event.key];
-    if (direction) motion.nudge(...direction);
+    if (event.key === "Tab") keepFocusInside(event);
+    else if (!motion.ready) return;
+    else if (direction) motion.nudge(...direction);
     else if (event.key === "Escape") close();
-    else if (event.key === "Tab") keepFocusInside(event);
-    else if (event.metaKey || event.ctrlKey || event.altKey) return;
     else if (event.key === "+" || event.key === "=") motion.zoomBy(ZOOM_STEP);
     else if (event.key === "-") motion.zoomBy(1 / ZOOM_STEP);
     else if (event.key === "0") goTo(null);
@@ -191,8 +192,13 @@ export function BoardViewer({
           ref={worldRef}
           inert={!isOpen}
           onClick={onBoardClick}
-          className="absolute left-0 top-0 size-0 origin-top-left"
+          className="board-world absolute left-0 top-0 size-0 origin-top-left"
           style={{
+            // site.css works out the resting place from these.
+            ["--frame-x" as string]: pageSection.x,
+            ["--frame-y" as string]: pageSection.y,
+            ["--frame-width" as string]: pageSection.width,
+            ["--frame-height" as string]: pageSection.height,
             // On the page only one section shows, even when a neighbor would fit.
             clipPath:
               phase === "closed"
@@ -224,7 +230,7 @@ export function BoardViewer({
             sections={sections}
             section={section}
             scale={scale}
-            map={{ bounds: tightBounds, scale: mapScale, width: MAP_WIDTH }}
+            map={{ bounds, scale: mapScale, width: MAP_WIDTH }}
             mapRef={mapRef}
             closeRef={closeRef}
             lensRef={(lens) => {

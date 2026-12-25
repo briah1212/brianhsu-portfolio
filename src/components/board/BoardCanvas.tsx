@@ -56,14 +56,14 @@ export function BoardCanvas({ layout }: { layout: BoardLayout }) {
         aria-hidden="true"
       >
         {layout.links.map((link) => (
-          <Arrow key={link.text} points={link.points} strokeWidth={6} />
+          <Arrow key={link.label} points={link.points} strokeWidth={6} />
         ))}
       </svg>
       {layout.frames.map((placed, index) => (
         <Frame key={placed.frame.title} placed={placed} index={index} />
       ))}
       {layout.links.map((link) => (
-        <LinkTag key={link.text} link={link} />
+        <LinkTag key={link.label} link={link} />
       ))}
     </>
   );
@@ -295,13 +295,13 @@ function Picture({ image }: { image: BoardImage }) {
 }
 
 function LinkTag({ link }: { link: PlacedLink }) {
-  const width = link.text.length * 12 + 44;
   return (
     <div
       role="img"
+      data-board-link
       aria-label={link.label}
-      className="board-links absolute flex h-12 items-center justify-center whitespace-nowrap rounded-full border-2 border-navy bg-sun text-[20px] font-semibold"
-      style={{ left: link.tag[0] - width / 2, top: link.tag[1] - 24, width }}
+      className="board-links absolute flex h-12 -translate-1/2 items-center whitespace-nowrap rounded-full border-2 border-navy bg-sun px-5.5 text-[20px] font-semibold"
+      style={{ left: link.tag[0], top: link.tag[1] }}
     >
       {link.text}
     </div>

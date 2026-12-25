@@ -48,7 +48,17 @@ describe.each(Object.entries(BOARDS))("%s board", (_slug, spec) => {
     expect(frames.length).toBeLessThanOrEqual(4);
     expect(spec.links).toHaveLength(frames.length - 1);
     expect(new Set(frames.map(({ title }) => title)).size).toBe(frames.length);
-    expect(layoutBoard(spec).links).toHaveLength(frames.length - 1);
+  });
+
+  it("joins the frames edge to edge", () => {
+    const { frames: placed, links } = layoutBoard(spec);
+    links.forEach(({ points }, index) => {
+      const to = placed[index + 1];
+      const [x, y] = points[points.length - 1];
+      expect(x).toBeGreaterThanOrEqual(to.x);
+      expect(x).toBeLessThanOrEqual(to.x + to.width);
+      expect([to.y, to.y + to.height / 2]).toContain(y);
+    });
   });
 
   it("keeps everything inside its frame, with room around it", () => {
@@ -75,7 +85,9 @@ describe.each(Object.entries(BOARDS))("%s board", (_slug, spec) => {
       boxes.forEach((a, index) => {
         for (const b of boxes.slice(index + 1)) {
           const isChart = a.kind === "bar" && b.kind === "bar";
-          const isGroup = contains(a, b) || contains(b, a);
+          const isGroup =
+            (a.kind === "band" && contains(a, b)) ||
+            (b.kind === "band" && contains(b, a));
           if (!isChart && !isGroup && areTooClose(a, b)) {
             problems.push(`${frame.title}: ${nameOf(a)} / ${nameOf(b)}`);
           }
@@ -110,7 +122,7 @@ describe.each(Object.entries(BOARDS))("%s board", (_slug, spec) => {
     expect(problems).toEqual([]);
   });
 
-  it("has every picture, with alt text, and no draft notes", () => {
+  it("has every picture, with alt text", () => {
     for (const { items } of frames) {
       for (const item of items) {
         if (item.kind !== "image") continue;
@@ -118,6 +130,5 @@ describe.each(Object.entries(BOARDS))("%s board", (_slug, spec) => {
         expect(item.alt.trim()).not.toBe("");
       }
     }
-    expect(JSON.stringify(spec)).not.toMatch(/\[[A-Z]{3,}|—|TODO:/);
   });
 });

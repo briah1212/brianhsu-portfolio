@@ -112,6 +112,7 @@ export function BoardControls({
           ))}
           <div
             ref={lensRef}
+            data-board-lens
             className="absolute left-0 top-0 size-5 rounded border-2 border-navy bg-sun/35"
           />
         </div>

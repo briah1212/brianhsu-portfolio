@@ -81,8 +81,8 @@ function linkFrames(from: PlacedFrame, to: PlacedFrame, text: string) {
   }
   // Down to the next row: out of the bottom, along the gap, into the top.
   const startX = from.x + 120;
-  const endX =
-    from.x - to.x - to.width > 100 ? to.x + to.width - 70 : to.x + 720;
+  const isFarLeft = from.x - to.x - to.width > 100;
+  const endX = to.x + (isFarLeft ? to.width - 70 : Math.min(720, to.width / 2));
   const startY = from.y + from.height + 8;
   const middle = startY + 70;
   return {
