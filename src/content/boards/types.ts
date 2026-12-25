@@ -26,7 +26,8 @@ export type BoardIcon =
   | "wifi";
 
 /** Pictures drawn in code instead of loaded: see components/board/art. */
-export type BoardArt = "nudge-routes" | "nudge-ride" | "nudge-alert";
+export type BoardArt =
+  "docket-file" | "nudge-routes" | "nudge-ride" | "nudge-alert";
 
 interface Placed {
   /** Only needed when an arrow points at it. Unique in its frame. */

@@ -27,11 +27,11 @@ const contains = (outer: Box, inner: Box) =>
   inner.x + inner.width <= outer.x + outer.width &&
   inner.y + inner.height <= outer.y + outer.height;
 
-const areTooClose = (a: Box, b: Box) =>
-  a.x < b.x + b.width + GAP &&
-  b.x < a.x + a.width + GAP &&
-  a.y < b.y + b.height + GAP &&
-  b.y < a.y + a.height + GAP;
+const areTooClose = (a: Box, b: Box, gap = GAP) =>
+  a.x < b.x + b.width + gap &&
+  b.x < a.x + a.width + gap &&
+  a.y < b.y + b.height + gap &&
+  b.y < a.y + a.height + gap;
 
 it("has a project for every board", () => {
   const slugs = PROJECTS.map(({ slug }) => slug);
@@ -84,11 +84,13 @@ describe.each(Object.entries(BOARDS))("%s board", (_slug, spec) => {
       const boxes = frame.items.filter(isBox);
       boxes.forEach((a, index) => {
         for (const b of boxes.slice(index + 1)) {
-          const isChart = a.kind === "bar" && b.kind === "bar";
+          // Bars in a chart and shapes in a diagram sit close on purpose.
+          const isDrawing =
+            a.kind === b.kind && (a.kind === "bar" || a.kind === "shape");
           const isGroup =
             (a.kind === "band" && contains(a, b)) ||
             (b.kind === "band" && contains(b, a));
-          if (!isChart && !isGroup && areTooClose(a, b)) {
+          if (!isGroup && areTooClose(a, b, isDrawing ? 0 : GAP)) {
             problems.push(`${frame.title}: ${nameOf(a)} / ${nameOf(b)}`);
           }
         }

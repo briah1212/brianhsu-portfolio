@@ -73,6 +73,11 @@ export function listenForGestures(
   }
 
   function onPointerMove(event: PointerEvent) {
+    if (event.buttons === 0) {
+      // Let go somewhere we could not see, like in a right-click menu.
+      onPointerEnd(event);
+      return;
+    }
     if (onMap) {
       moveToMapPoint(event);
       return;

@@ -34,7 +34,10 @@ export function getProject(slug: string): Project | undefined {
 }
 
 /** The projects before and after this one. The list wraps around at both ends. */
-export function getNeighbors(slug: string): { previous: Project; next: Project } {
+export function getNeighbors(slug: string): {
+  previous: Project;
+  next: Project;
+} {
   const index = PROJECTS.findIndex((project) => project.slug === slug);
   const at = (i: number) => PROJECTS[(i + PROJECTS.length) % PROJECTS.length];
   return { previous: at(index - 1), next: at(index + 1) };

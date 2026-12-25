@@ -3,8 +3,14 @@ import { BoardCanvas } from "./BoardCanvas";
 import { BoardViewer } from "./BoardViewer";
 import { layoutBoard } from "./layout";
 
+interface BoardProps {
+  /** The project's name. */
+  name: string;
+  spec: BoardSpec;
+}
+
 /** A project's board: a picture of one section that opens to the full board. */
-export function Board({ name, spec }: { name: string; spec: BoardSpec }) {
+export function Board({ name, spec }: BoardProps) {
   const layout = layoutBoard(spec);
   return (
     <BoardViewer
