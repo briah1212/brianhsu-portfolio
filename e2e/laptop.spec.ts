@@ -46,7 +46,7 @@ test("less motion goes straight to the desktop", async ({ page }) => {
   await expect(home(page)).toBeVisible();
   await expect(boot(page)).toHaveCount(0);
   // Pictures it would never show.
-  expect(requests.filter((url) => /laptop-(front|lid)/.test(url))).toEqual([]);
+  expect(requests.filter((url) => /laptop-(front|lid|closed)/.test(url))).toEqual([]);
 });
 
 test("someone who picked the light theme stays in the light", async ({

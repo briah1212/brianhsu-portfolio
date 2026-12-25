@@ -98,6 +98,44 @@ test("a window maximizes, comes back to its size and closes", async ({
   await expect(appWindow(page, "Home")).toHaveCount(0);
 });
 
+test("a window goes where it is dragged, and takes the size it is pulled to", async ({
+  page,
+}) => {
+  await openMac(page);
+  const home = appWindow(page, "Home");
+  const bounds = async () => (await home.boundingBox())!;
+  const drag = async (x: number, y: number, dx: number, dy: number) => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y + dy, { steps: 6 });
+    const during = await bounds();
+    await page.mouse.up();
+    expect(await bounds()).toEqual(during);
+    return during;
+  };
+
+  const before = await bounds();
+  const { x, y, width, height } = before;
+  const moved = await drag(x + width / 2, y + 14, -40, 30);
+  expect(moved).toEqual({ x: x - 40, y: y + 30, width, height });
+
+  const corner = [moved.x + width - 5, moved.y + height - 5] as const;
+  const resized = await drag(...corner, 24, 16);
+  expect(resized).toEqual({
+    ...moved,
+    width: width + 24,
+    height: height + 16,
+  });
+
+  // It stops at the menu bar, and remembers where it was.
+  const top = await drag(moved.x + width / 2, moved.y + 14, 0, -600);
+  expect(top.y).toBe(28);
+  await button(page, "Maximize Home").click();
+  await expect.poll(async () => (await bounds()).width).toBe(1280);
+  await button(page, "Restore Home").click();
+  await expect.poll(bounds).toEqual(top);
+});
+
 test("a minimized folder window comes back from the dock", async ({ page }) => {
   await openMac(page);
   await button(page, "Academics").dblclick();
@@ -233,12 +271,16 @@ test("a clip with nowhere to go lands in TextEdit", async ({ page }) => {
 
   // TextEdit is in front, but the last field is gone with the chat.
   await button(page, "Open chat").click();
-  await page.getByRole("textbox", { name: "Ask about Brian's work" }).fill("Hi");
+  await page
+    .getByRole("textbox", { name: "Ask about Brian's work" })
+    .fill("Hi");
   await page
     .getByRole("button", { name: /^Close( chat)?$/ })
     .last()
     .click();
-  await expect(page.getByRole("textbox", { name: "Ask about Brian's work" })).toHaveCount(0);
+  await expect(
+    page.getByRole("textbox", { name: "Ask about Brian's work" }),
+  ).toHaveCount(0);
   await button(page, "Clipboard History").click();
   await page.keyboard.press("4");
   await expect(paper).toHaveValue("#F2D96B#F2D96B#F2D96B");

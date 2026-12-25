@@ -61,7 +61,7 @@ export const RESIZE_CURSORS: Record<ResizeDirection, string> = {
   sw: "nesw-resize",
 };
 
-interface ResizeRect {
+export interface ResizeRect {
   x: number;
   y: number;
   width: number;

@@ -141,6 +141,18 @@ export function LaptopHero() {
           <path d={MAT} fill="url(#mat-dots)" />
         </svg>
         <div className="absolute left-0 top-0 aspect-[1500/1204] w-full animate-bob">
+          {/* Small, so the laptop is there at once. The lid takes over from it. */}
+          {lid === "closed" && (
+            <picture>
+              <source media={REDUCED_MOTION} srcSet={NO_PICTURE} />
+              <img
+                src="/site/laptop-closed.webp"
+                alt=""
+                fetchPriority="high"
+                className="laptop-closed absolute inset-0 size-full"
+              />
+            </picture>
+          )}
           {/* 14 pictures side by side. CSS shows one at a time. */}
           {lid !== "open" && (
             <picture>
@@ -153,7 +165,6 @@ export function LaptopHero() {
                 ref={lidPictures}
                 src="/site/laptop-lid.webp"
                 alt=""
-                fetchPriority="high"
                 className={`laptop-lid ${waits} absolute inset-0 size-full object-cover`}
               />
             </picture>

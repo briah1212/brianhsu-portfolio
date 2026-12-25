@@ -154,6 +154,10 @@
   .laptop-waits {
     animation-play-state: running;
   }
+
+  .laptop-closed {
+    display: none;
+  }
 }
 
 @keyframes laptop-lid {
