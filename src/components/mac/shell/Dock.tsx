@@ -12,9 +12,9 @@ import {
   type MotionValue,
 } from "framer-motion";
 import { APPS } from "@/components/mac/config/apps";
-import { isSvgAsset } from "@/components/mac/config/assets";
 import { useWindowStore } from "@/store/windowStore";
 import type { AppConfig, AppId } from "@/types";
+import { DOCK_ICON_ATTRIBUTE, getDockIconCenter } from "./dockIcon";
 
 const ICON_SIZE = 52;
 const ICON_GAP = 12;
@@ -52,13 +52,8 @@ function restCenterX(index: number): number {
   );
 }
 
-function lightenColor(hex: string, amount: number): string {
-  const n = parseInt(hex.slice(1), 16);
-  const r = Math.min(255, ((n >> 16) & 0xff) + amount);
-  const g = Math.min(255, ((n >> 8) & 0xff) + amount);
-  const b = Math.min(255, (n & 0xff) + amount);
-  return `rgb(${r},${g},${b})`;
-}
+/** Only the icon under the pointer grows this much, and shows its name. */
+const LABEL_SCALE = 1.45;
 
 interface DockTooltipProps {
   title: string;
@@ -100,7 +95,7 @@ interface DockIconProps {
   mouseX: MotionValue<number>;
   isOpen: boolean;
   theme: "light" | "dark";
-  onOpen: (appId: AppId, el: HTMLButtonElement) => void;
+  onOpen: (appId: AppId) => void;
 }
 
 const DockIcon = memo(function DockIcon({
@@ -111,7 +106,6 @@ const DockIcon = memo(function DockIcon({
   theme,
   onOpen,
 }: DockIconProps) {
-  const buttonRef = useRef<HTMLButtonElement>(null);
   const center = restCenterX(index);
   const [showTooltip, setShowTooltip] = useState(false);
 
@@ -129,19 +123,16 @@ const DockIcon = memo(function DockIcon({
   );
 
   const tooltipOpacity = useTransform(smoothScale, (s) =>
-    s > 1.06 ? Math.min(1, (s - 1.06) / 0.2) : 0
+    Math.max(0, Math.min(1, (s - LABEL_SCALE) / 0.08))
   );
 
   const tooltipY = useTransform(smoothScale, (s) =>
-    s > 1.06 ? -4 - (s - 1) * 8 : 6
+    s > LABEL_SCALE ? -4 - (s - 1) * 8 : 6
   );
 
   useMotionValueEvent(smoothScale, "change", (s) => {
-    setShowTooltip(s > 1.08);
+    setShowTooltip(s > LABEL_SCALE);
   });
-
-  const topColor = lightenColor(app.color, 28);
-  const svgIcon = isSvgAsset(app.icon);
 
   return (
     <motion.div
@@ -157,46 +148,25 @@ const DockIcon = memo(function DockIcon({
       />
 
       <motion.button
-        ref={buttonRef}
-        onClick={() => buttonRef.current && onOpen(app.id, buttonRef.current)}
-        className={`dock-icon relative flex shrink-0 items-center justify-center rounded-[14px] ${
-          svgIcon ? "dock-icon-svg" : ""
-        }`}
-        style={
-          svgIcon
-            ? {
-                width: ICON_SIZE,
-                height: ICON_SIZE,
-                scale: smoothScale,
-                originY: 1,
-                originX: 0.5,
-              }
-            : {
-                width: ICON_SIZE,
-                height: ICON_SIZE,
-                scale: smoothScale,
-                originY: 1,
-                originX: 0.5,
-                background: `linear-gradient(180deg, ${topColor} 0%, ${app.color} 100%)`,
-                boxShadow:
-                  "0 2px 6px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.35)",
-                border: "1px solid rgba(255,255,255,0.18)",
-              }
-        }
+        type="button"
+        onClick={() => onOpen(app.id)}
+        className="dock-icon relative flex shrink-0 items-center justify-center rounded-[14px]"
+        style={{
+          width: ICON_SIZE,
+          height: ICON_SIZE,
+          scale: smoothScale,
+          originY: 1,
+          originX: 0.5,
+        }}
         aria-label={`Open ${app.title}`}
+        {...{ [DOCK_ICON_ATTRIBUTE]: app.id }}
       >
-        {svgIcon ? (
-          <img
-            src={app.icon}
-            alt=""
-            className="dock-icon-image"
-            draggable={false}
-          />
-        ) : (
-          <span className="select-none text-[22px] leading-none drop-shadow-sm">
-            {app.icon}
-          </span>
-        )}
+        <img
+          src={app.icon}
+          alt=""
+          className="dock-icon-image"
+          draggable={false}
+        />
       </motion.button>
 
       <AnimatePresence>
@@ -225,7 +195,6 @@ export function Dock() {
   const reduceMotion = useReducedMotion() ?? false;
 
   const openApp = useWindowStore((s) => s.openApp);
-  const setDockPosition = useWindowStore((s) => s.setDockPosition);
   const windows = useWindowStore((s) => s.windows);
   const theme = useWindowStore((s) => s.theme);
   const dockVisible = useWindowStore((s) => s.dockVisible);
@@ -319,16 +288,8 @@ export function Dock() {
   }, []);
 
   const handleOpen = useCallback(
-    (appId: AppId, el: HTMLButtonElement) => {
-      const rect = el.getBoundingClientRect();
-      setDockPosition(
-        appId,
-        rect.left + rect.width / 2,
-        rect.top + rect.height / 2
-      );
-      openApp(appId);
-    },
-    [openApp, setDockPosition]
+    (appId: AppId) => openApp(appId, { origin: getDockIconCenter(appId) }),
+    [openApp]
   );
 
   const isAppOpen = useCallback(
@@ -406,7 +367,8 @@ export function Dock() {
         onPointerUp={handleDockPointerUp}
         onPointerCancel={handleDockPointerUp}
       >
-      <motion.div
+      <motion.nav
+        aria-label="Dock"
         ref={dockRef}
         layout
         transition={SPRING}
@@ -449,7 +411,7 @@ export function Dock() {
             />
           </Fragment>
         ))}
-      </motion.div>
+      </motion.nav>
       </motion.div>
     </>
   );

@@ -1,3 +1,4 @@
+import { quantumComputingNote } from "@/content/notes/quantum-computing";
 import type { Project } from "./types";
 
 export const quantumComputing: Project = {
@@ -49,5 +50,10 @@ export const quantumComputing: Project = {
   cover: {
     src: "/projects/quantum-computing/cover.webp",
     alt: "Four stacked projects: math, a simulator, a search and fixing errors",
+  },
+  mac: {
+    folder: "academics",
+    name: "EECS 479 Quantum Computing",
+    note: quantumComputingNote,
   },
 };

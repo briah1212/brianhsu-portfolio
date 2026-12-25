@@ -6,9 +6,11 @@ import {
   AnimatePresence,
   animate,
   useMotionValue,
+  useReducedMotion,
 } from "framer-motion";
 import { useWindowStore } from "@/store/windowStore";
 import { getAppConfig } from "@/components/mac/config/apps";
+import { getWindowTitle } from "@/components/mac/config/windowTitle";
 import { AppContainer } from "@/components/mac/apps/AppContainer";
 import { WindowResizeHandles } from "./WindowResizeHandles";
 import {
@@ -27,6 +29,9 @@ const MAXIMIZE_SPRING: Transition = {
   mass: 0.9,
 };
 
+/** How small a window is when it goes into its dock icon. */
+const IN_DOCK = { scaleX: 0.06, scaleY: 0.03 };
+
 interface WindowProps {
   window: WindowState;
 }
@@ -39,23 +44,20 @@ export function Window({ window: win }: WindowProps) {
     toggleMaximizeWindow,
     updateWindow,
     activeWindowId,
-    genieOrigin,
-    genieAppId,
-    clearGenieOrigin,
     theme,
   } = useWindowStore();
+  const reduceMotion = useReducedMotion();
 
   const effectiveDockArea = getEffectiveDockArea();
 
   const isActive = activeWindowId === win.id;
   const config = getAppConfig(win.appId);
-  const windowRef = useRef<HTMLDivElement>(null);
+  const title = getWindowTitle(win);
   const winRectRef = useRef({ x: win.x, y: win.y, width: win.width, height: win.height });
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
   const [isViewportSync, setIsViewportSync] = useState(false);
   const [isAnimatingBounds, setIsAnimatingBounds] = useState(false);
-  const [hasEntered, setHasEntered] = useState(false);
   const dragStart = useRef({ x: 0, y: 0, winX: 0, winY: 0 });
   const dragSizeRef = useRef({ width: win.width, height: win.height });
   const dragRafRef = useRef<number | null>(null);
@@ -84,22 +86,6 @@ export function Window({ window: win }: WindowProps) {
       : { x: win.x, y: win.y, width: win.width, height: win.height };
   });
 
-  const shouldGenie = genieAppId === win.appId && genieOrigin !== null;
-
-  useEffect(() => {
-    // One extra render after mount is the point: it flips the window from
-    // its entry animation to its steady state.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setHasEntered(true);
-  }, []);
-
-  useEffect(() => {
-    if (shouldGenie) {
-      const timer = setTimeout(clearGenieOrigin, 600);
-      return () => clearTimeout(timer);
-    }
-  }, [shouldGenie, clearGenieOrigin]);
-
   useEffect(() => {
     if (!win.isMaximized) return;
 
@@ -122,7 +108,8 @@ export function Window({ window: win }: WindowProps) {
   useEffect(() => {
     const targets = getWindowBoundsTarget(win, effectiveDockArea);
     const isMaximizeTransition = win.isMaximized || isRestoring;
-    const instant = isDragging || isResizing || isViewportSync;
+    const instant =
+      isDragging || isResizing || isViewportSync || Boolean(reduceMotion);
 
     if (instant) {
       boundsLeft.jump(targets.x);
@@ -130,6 +117,8 @@ export function Window({ window: win }: WindowProps) {
       boundsWidth.jump(targets.width);
       boundsHeight.jump(targets.height);
       boundsRadius.jump(targets.radius);
+      // Without an animation to wait for, the restored size counts right away.
+      if (isRestoring) useWindowStore.getState().commitRestoreBounds(win.id);
       return;
     }
 
@@ -182,6 +171,7 @@ export function Window({ window: win }: WindowProps) {
     isDragging,
     isResizing,
     isViewportSync,
+    reduceMotion,
     effectiveDockArea,
     boundsLeft,
     boundsTop,
@@ -189,48 +179,6 @@ export function Window({ window: win }: WindowProps) {
     boundsHeight,
     boundsRadius,
   ]);
-
-  const getGenieVariants = () => {
-    if (!shouldGenie || !genieOrigin) {
-      return {
-        initial: { opacity: 0, scale: 0.92 },
-        animate: { opacity: 1, scale: 1 },
-        exit: { opacity: 0, scale: 0.88, transition: { duration: 0.2 } },
-      };
-    }
-
-    return {
-      initial: {
-        opacity: 0.5,
-        scaleX: 0.06,
-        scaleY: 0.03,
-        borderRadius: 24,
-      },
-      animate: {
-        opacity: 1,
-        scaleX: 1,
-        scaleY: 1,
-        borderRadius: 12,
-        transition: {
-          type: "spring" as const,
-          stiffness: 340,
-          damping: 26,
-          mass: 0.75,
-        },
-      },
-      exit: {
-        opacity: 0,
-        scaleX: 0.08,
-        scaleY: 0.04,
-        transition: { duration: 0.22, ease: "easeIn" as const },
-      },
-    };
-  };
-
-  const transformOrigin =
-    shouldGenie && genieOrigin
-      ? `${genieOrigin.x - win.x}px ${genieOrigin.y - win.y}px`
-      : "center center";
 
   const flushDrag = useCallback(() => {
     dragRafRef.current = null;
@@ -343,13 +291,11 @@ export function Window({ window: win }: WindowProps) {
     [updateWindow, win.id, config?.resizable]
   );
 
-  if (win.isMinimized) return null;
-
-  const variants = getGenieVariants();
-
+  // A minimized window stays in the page, out of sight, so nothing typed or
+  // drawn in it is lost.
   return (
-    <motion.div
-      ref={windowRef}
+    <motion.section
+      aria-label={`${title} window`}
       className={`window absolute flex flex-col overflow-hidden ${
         theme === "dark" ? "window-dark" : "window-light"
       } ${isActive ? "window-active" : "window-inactive"} ${
@@ -364,31 +310,45 @@ export function Window({ window: win }: WindowProps) {
         height: boundsHeight,
         borderRadius: boundsRadius,
         zIndex: win.zIndex,
-        transformOrigin,
+        transformOrigin: win.origin
+          ? `${win.origin.x - win.x}px ${win.origin.y - win.y}px`
+          : "center",
       }}
       initial={
-        hasEntered
-          ? false
-          : shouldGenie && genieOrigin
-            ? variants.initial
-            : { opacity: 0, scale: 0.92 }
+        win.origin
+          ? { opacity: 0.4, ...IN_DOCK }
+          : { opacity: 0, scaleX: 0.92, scaleY: 0.92 }
       }
       animate={
-        shouldGenie && genieOrigin
-          ? variants.animate
-          : { opacity: 1, scale: 1 }
-      }
-      exit={variants.exit}
-      transition={
-        shouldGenie
+        win.isMinimized
           ? {
-              type: "spring",
-              stiffness: 340,
-              damping: 26,
-              mass: 0.75,
+              opacity: 0,
+              ...IN_DOCK,
+              transition: { duration: 0.22, ease: "easeIn" },
+              transitionEnd: { visibility: "hidden" },
             }
-          : { duration: 0.25 }
+          : {
+              opacity: 1,
+              scaleX: 1,
+              scaleY: 1,
+              visibility: "visible",
+              transition: win.origin
+                ? { duration: 0.38, ease: [0.2, 1.1, 0.4, 1] }
+                : { duration: 0.25 },
+            }
       }
+      exit={{
+        opacity: 0,
+        scaleX: 0.88,
+        scaleY: 0.88,
+        transition: { duration: 0.2 },
+      }}
+      onAnimationComplete={() => {
+        // Grown to full size: from here on it closes around its own middle.
+        if (win.origin && !win.isMinimized) {
+          updateWindow(win.id, { origin: undefined });
+        }
+      }}
       onPointerDown={() => focusWindow(win.id)}
       layout={false}
     >
@@ -407,7 +367,7 @@ export function Window({ window: win }: WindowProps) {
               closeWindow(win.id);
             }}
             className="traffic-light traffic-close"
-            aria-label="Close"
+            aria-label={`Close ${title}`}
           />
           <button
             onClick={(e) => {
@@ -415,27 +375,27 @@ export function Window({ window: win }: WindowProps) {
               minimizeWindow(win.id);
             }}
             className="traffic-light traffic-minimize"
-            aria-label="Minimize"
+            aria-label={`Minimize ${title}`}
           />
           <button
             onClick={handleToggleMaximize}
             className={`traffic-light traffic-maximize ${
               win.isMaximized ? "traffic-maximize-active" : ""
             } ${config?.resizable === false ? "opacity-30 cursor-not-allowed" : ""}`}
-            aria-label={win.isMaximized ? "Restore" : "Maximize"}
+            aria-label={`${win.isMaximized ? "Restore" : "Maximize"} ${title}`}
             aria-pressed={win.isMaximized}
             disabled={config?.resizable === false}
           />
         </div>
         <div className="w-[52px] shrink-0" />
         <span className="flex-1 truncate text-center text-xs font-medium text-foreground/70">
-          {win.route ? win.title : config?.title ?? win.title}
+          {title}
         </span>
         <div className="w-[52px] shrink-0" />
       </div>
 
       <div className="flex-1 overflow-hidden">
-        <AppContainer appId={win.appId} windowId={win.id} route={win.route} />
+        <AppContainer window={win} />
       </div>
 
       <WindowResizeHandles
@@ -448,7 +408,7 @@ export function Window({ window: win }: WindowProps) {
         onResize={handleResize}
         getWindowRect={getWindowRect}
       />
-    </motion.div>
+    </motion.section>
   );
 }
 

@@ -30,10 +30,15 @@ const DESKTOP_ICON_POSITIONS: Record<DesktopIconId, { x: number; y: number }> = 
   calculator: { x: 23, y: 643 },
 };
 
+/** Closer together than this, a label touches the icon below it. */
+const TIGHTEST_SCALE = 0.81;
+const SCREEN_MARGIN = 12;
+
 /**
  * Factor that squeezes the default left column vertically so its last item
- * clears the dock on short viewports. 1 when everything already fits or the
- * viewport height is unknown (server render).
+ * clears the dock on short viewports. When that would push the icons into each
+ * other, the column runs down beside the dock instead. 1 when everything
+ * already fits or the viewport height is unknown (server render).
  */
 function getColumnScale(viewportHeight?: number): number {
   if (!viewportHeight) return 1;
@@ -42,11 +47,12 @@ function getColumnScale(viewportHeight?: number): number {
     ...Object.values(DESKTOP_ICON_POSITIONS),
   ].map((p) => p.y);
   const top = Math.min(...ys);
-  const bottom = Math.max(...ys);
-  const maxBottom =
-    viewportHeight - DESKTOP_FOLDER_LAYOUT.itemHeight - DOCK_AREA;
-  if (bottom <= maxBottom) return 1;
-  return Math.max(0, (maxBottom - top) / (bottom - top));
+  const height = Math.max(...ys) - top;
+  const space = viewportHeight - DESKTOP_FOLDER_LAYOUT.itemHeight - top;
+  const aboveDock = (space - DOCK_AREA) / height;
+  const besideDock = (space - SCREEN_MARGIN) / height;
+  const scale = Math.max(aboveDock, Math.min(TIGHTEST_SCALE, besideDock));
+  return Math.min(1, Math.max(0, scale));
 }
 
 function fitColumn<K extends string>(

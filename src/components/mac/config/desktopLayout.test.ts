@@ -23,6 +23,19 @@ describe("default desktop column", () => {
     expect(Math.max(...allYs(vh))).toBeLessThanOrEqual(maxY);
   });
 
+  it("runs down beside the dock before labels touch the next icon", () => {
+    const ys = [
+      ...Object.values(getDefaultFolderPositions(650)),
+      getDefaultDesktopIconPositions(650).trash,
+      getDefaultDesktopIconPositions(650).calculator,
+    ].map((p) => p.y);
+    const gaps = ys.slice(1).map((y, index) => y - ys[index]);
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(74);
+    expect(ys[ys.length - 1]).toBeLessThanOrEqual(
+      650 - DESKTOP_FOLDER_LAYOUT.itemHeight,
+    );
+  });
+
   it("keeps the column order when compressing", () => {
     const folders = getDefaultFolderPositions(700);
     expect(folders.academics.y).toBeLessThan(folders.work.y);

@@ -1,11 +1,19 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Desktop } from "./Desktop";
-import { useWindowStore } from "@/store/windowStore";
 import {
-  getDefaultDesktopIconPositions,
-  getDefaultFolderPositions,
-} from "@/components/mac/config/desktopLayout";
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useNotificationStore } from "@/store/notificationStore";
+import { useWindowStore } from "@/store/windowStore";
+import { Desktop } from "./Desktop";
+
+const push = vi.fn();
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 vi.mock("animejs", () => ({
   createTimeline: () => ({
@@ -20,143 +28,147 @@ vi.mock("animejs", () => ({
   scrambleText: ({ text }: { text?: string }) => text ?? "",
 }));
 
-function resetWindowStore() {
-  useWindowStore.setState({
-    windows: [],
-    activeWindowId: null,
-    topZIndex: 10,
-    theme: "dark",
-    dockPositions: {
-      home: null,
-      about: null,
-      projects: null,
-      contact: null,
-      terminal: null,
-      calculator: null,
-      photos: null,
-      trash: null,
-      code: null,
-    },
-    genieOrigin: null,
-    genieAppId: null,
-    dockVisible: true,
-    folderPositions: getDefaultFolderPositions(),
-    desktopIconPositions: getDefaultDesktopIconPositions(),
-  });
-}
+const WIDGET_DATA = {
+  weather: { sky: "rain", isDay: false, now: 50, high: 59, low: 41 },
+  markets: {
+    date: "2026-12-24",
+    quotes: [
+      {
+        name: "Dow Jones",
+        label: "Industrial Average",
+        close: 101,
+        previousClose: 100,
+        history: [99, 100, 101],
+      },
+    ],
+  },
+};
+
+const answerWith = (data: unknown) =>
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() => Promise.resolve(Response.json(data))),
+  );
+
+const getWindow = (name: string) =>
+  screen.findByRole("region", { name: `${name} window` });
 
 async function renderReadyDesktop() {
   render(<Desktop />);
-
-  await waitFor(() => {
-    expect(screen.queryByLabelText("System boot sequence")).not.toBeInTheDocument();
-  });
-
-  await waitFor(() => {
-    expect(screen.getByText("Welcome to my desktop")).toBeInTheDocument();
-    expect(screen.getByText("About Me")).toBeInTheDocument();
-  });
+  await getWindow("About");
+  return getWindow("Home");
 }
 
-describe("Desktop website", () => {
+/** Desktop folders open on a double click, or Enter. */
+const openFolder = (name: string) =>
+  fireEvent.keyDown(screen.getByRole("button", { name }), { key: "Enter" });
+
+describe("Desktop", () => {
   beforeEach(() => {
     localStorage.clear();
-    resetWindowStore();
-    vi.spyOn(Date, "now").mockReturnValue(1_700_000_000_000);
+    useWindowStore.setState(useWindowStore.getInitialState(), true);
+    useNotificationStore.setState({ current: null });
+    window.innerWidth = 1470;
+    window.innerHeight = 746;
+    answerWith(WIDGET_DATA);
   });
 
   afterEach(() => {
-    vi.restoreAllMocks();
     cleanup();
+    vi.unstubAllGlobals();
+    push.mockClear();
   });
 
-  it("boots into a proof-of-work desktop with primary orientation windows", async () => {
-    await renderReadyDesktop();
+  it("starts with Home and About open and says where to look", async () => {
+    const home = await renderReadyDesktop();
 
-    expect(screen.getAllByText("Brian Hsu").length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/high-performance systems/i).length).toBeGreaterThan(0);
-    expect(screen.getByRole("button", { name: "Systems" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Open Projects" })).toBeInTheDocument();
-  });
-
-  it("opens the contact path from the home window and exposes real links", async () => {
-    await renderReadyDesktop();
-
-    fireEvent.click(screen.getByText("Get in touch").closest("button")!);
-
-    expect(await screen.findByText("Get in Touch")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /email/i })).toHaveAttribute(
-      "href",
-      "mailto:hsubrian1212@gmail.com"
+    expect(within(home).getByRole("heading")).toHaveTextContent(
+      "Hi, I'm Brian Hsu",
     );
-    expect(screen.getByRole("link", { name: /github/i })).toHaveAttribute(
-      "href",
-      "https://github.com/briah1212"
-    );
-    expect(screen.getByRole("link", { name: /download resume/i })).toHaveAttribute(
-      "href",
-      "/Resume.pdf"
-    );
-  });
-
-  it("opens a project folder, drills into a case study, and returns to the folder", async () => {
-    await renderReadyDesktop();
-
-    fireEvent.keyDown(screen.getByRole("button", { name: "Systems" }), {
-      key: "Enter",
-    });
-
-    expect(await screen.findByText("Projects in this category — more coming soon.")).toBeInTheDocument();
-    const systemsCards = await screen.findAllByRole("button", { name: /HPC Cluster Build/i });
-    fireEvent.click(systemsCards[systemsCards.length - 1]);
-
     expect(
-      (await screen.findAllByRole("heading", { name: "HPC Cluster Build" })).length
-    ).toBeGreaterThan(0);
-    expect(screen.getByText("Problem")).toBeInTheDocument();
-    expect(screen.getByText("Approach")).toBeInTheDocument();
-    expect(screen.getByText("What I Learned")).toBeInTheDocument();
+      await screen.findByText("Take a look around", {}, { timeout: 2000 }),
+    ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "All Projects" }));
-
-    expect(await screen.findByText("Projects in this category — more coming soon.")).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /HPC Cluster Build/i }).length).toBeGreaterThan(0);
+    fireEvent.click(
+      within(home).getByRole("button", { name: "Open Projects" }),
+    );
+    await getWindow("Projects");
+    expect(screen.queryByText("Take a look around")).not.toBeInTheDocument();
   });
 
-  it("surfaces the flagship HPC cluster case study in the Systems folder", async () => {
+  it("opens a class from its folder, its note in Code, and goes back", async () => {
     await renderReadyDesktop();
+    openFolder("Academics");
 
-    fireEvent.keyDown(screen.getByRole("button", { name: "Systems" }), {
-      key: "Enter",
-    });
+    const folder = await getWindow("Academics");
+    fireEvent.click(
+      await within(folder).findByRole("button", {
+        name: "EECS 482 Operating Systems",
+      }),
+    );
+    const classFolder = await getWindow("EECS 482 Operating Systems");
+    expect(within(classFolder).getByText("1 item")).toBeInTheDocument();
 
-    // Flagship project card visible in the category list — pick the first match
-    const flagshipCards = await screen.findAllByRole("button", { name: /HPC Cluster/i });
-    expect(flagshipCards.length).toBeGreaterThan(0);
-
-    // Click the one inside the Systems window (last opened window's card list)
-    fireEvent.click(flagshipCards[0]);
-
-    // Deep case study content — architecture and tradeoffs are only in the case study view
-    expect((await screen.findAllByRole("heading", { name: /HPC Cluster/i })).length).toBeGreaterThan(0);
-    expect(screen.getByText("Architecture")).toBeInTheDocument();
-    expect(screen.getByText("Tradeoffs")).toBeInTheDocument();
-    expect(screen.getAllByText("Problem").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("What I Learned").length).toBeGreaterThan(0);
-  });
-
-  it("case study cards surface the proof claim tagline so a reviewer can decide which to open", async () => {
-    await renderReadyDesktop();
-
-    fireEvent.keyDown(screen.getByRole("button", { name: "Systems" }), {
-      key: "Enter",
-    });
-
-    await screen.findAllByRole("button", { name: /HPC Cluster/i });
-
-    // The HPC tagline (proof claim preview) is visible as text
+    fireEvent.click(
+      within(classFolder).getByRole("button", { name: "operating-systems.md" }),
+    );
+    const code = await getWindow("Code");
     expect(
-      screen.getAllByText(/bare.metal|InfiniBand|provisioning|from.scratch/i).length
-    ).toBeGreaterThan(0);
+      await within(code).findByDisplayValue(/Building the parts of an operating system/),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      within(classFolder).getByRole("button", { name: "Academics" }),
+    );
+    expect(await getWindow("Academics")).toBeInTheDocument();
+  });
+
+  it("says so when a folder is empty", async () => {
+    await renderReadyDesktop();
+    openFolder("Work");
+    const folder = await getWindow("Work");
+    expect(
+      await within(folder).findByText("This folder is empty."),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps what is in a window while it is minimized", async () => {
+    const home = await renderReadyDesktop();
+    fireEvent.click(within(home).getByRole("button", { name: "Minimize Home" }));
+
+    await waitFor(() => expect(home).not.toBeVisible());
+    expect(home).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Open Home" }));
+    await waitFor(() => expect(home).toBeVisible());
+  });
+
+  it("logs out to the website", async () => {
+    await renderReadyDesktop();
+    fireEvent.click(screen.getByRole("button", { name: "Brian Hsu" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Log Out" }));
+    expect(push).toHaveBeenCalledWith("/");
+  });
+
+  describe("widgets", () => {
+    it("shows the weather and the markets, and switches units", async () => {
+      await renderReadyDesktop();
+      const weather = await screen.findByRole("button", { name: /^Weather/ });
+      expect(weather).toHaveTextContent("50°");
+      fireEvent.click(weather);
+      expect(weather).toHaveTextContent("10°");
+
+      const stocks = screen.getByRole("button", { name: /Dow Jones/ });
+      expect(stocks).toHaveTextContent("+1.00%");
+      expect(stocks).toHaveTextContent("At close, Dec 24");
+    });
+
+    it("hides a widget whose source failed", async () => {
+      answerWith({ weather: null, markets: null });
+      await renderReadyDesktop();
+      expect(screen.getByRole("region", { name: "Word of the day" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /^Weather/ })).toBeNull();
+      expect(screen.queryByText(/At close/)).toBeNull();
+    });
   });
 });

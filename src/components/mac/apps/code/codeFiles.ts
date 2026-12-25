@@ -1,3 +1,4 @@
+import { MAC_PROJECTS } from "@/components/mac/config/categories";
 import {
   CONTACT,
   EXPERIENCES,
@@ -32,6 +33,9 @@ export interface CodeFolder {
 export type CodeNode = CodeFile | CodeFolder;
 
 export const PROJECT_NAME = "brian-hsu";
+
+/** Where the class notes from src/content/notes sit in the file tree. */
+export const NOTES_FOLDER = "academics";
 
 const README_MD = `# brian-hsu
 
@@ -234,6 +238,18 @@ export const CODE_PROJECT: CodeFolder = {
           content: BRIAN_JSON,
         },
       ],
+    },
+    {
+      type: "folder",
+      name: NOTES_FOLDER,
+      path: NOTES_FOLDER,
+      children: MAC_PROJECTS.map(({ note: { file, text } }) => ({
+        type: "file",
+        name: file,
+        path: `${NOTES_FOLDER}/${file}`,
+        language: "markdown",
+        content: text,
+      })),
     },
     {
       type: "folder",

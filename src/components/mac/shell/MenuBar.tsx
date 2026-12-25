@@ -1,8 +1,9 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Moon, Sun, Wifi } from "lucide-react";
-import { getAppConfig } from "@/components/mac/config/apps";
+import { getWindowTitle } from "@/components/mac/config/windowTitle";
 import { useWindowStore } from "@/store/windowStore";
 import { MenuDropdown, MenuDivider, MenuItem } from "./MenuDropdown";
 import { ShortcutsModal } from "./ShortcutsModal";
@@ -17,7 +18,7 @@ import {
   getLocalTimeZoneLabel,
 } from "./clockUtils";
 
-type MenuId = "file" | "edit" | "view" | "window" | "help";
+type MenuId = "brian" | "file" | "edit" | "view" | "window" | "help";
 type StatusPanel = "wifi" | "clock" | null;
 
 const MENUS: { id: MenuId; label: string }[] = [
@@ -36,6 +37,7 @@ const WIFI_NETWORKS = [
 ] as const;
 
 export function MenuBar() {
+  const router = useRouter();
   const [now, setNow] = useState(() => new Date());
   const [activeMenu, setActiveMenu] = useState<MenuId | null>(null);
   const [statusPanel, setStatusPanel] = useState<StatusPanel>(null);
@@ -106,6 +108,18 @@ export function MenuBar() {
 
   const renderMenuContent = (id: MenuId): ReactNode => {
     switch (id) {
+      case "brian":
+        return (
+          <>
+            <MenuItem label="About This Site" onClick={openAbout} />
+            <MenuDivider />
+            <MenuItem
+              label="Log Out"
+              onClick={() => router.push("/")}
+            />
+          </>
+        );
+
       case "file":
         return (
           <>
@@ -155,7 +169,7 @@ export function MenuBar() {
           <>
             {sorted.length > 0 ? (
               sorted.map((win) => {
-                const title = getAppConfig(win.appId)?.title ?? win.title;
+                const title = getWindowTitle(win);
                 return (
                   <MenuItem
                     key={win.id}
@@ -208,14 +222,15 @@ export function MenuBar() {
     <>
       <header className="menu-bar fixed top-0 left-0 right-0 z-[9999] flex h-7 items-center justify-between px-4 text-xs font-medium select-none">
         <div className="flex items-center gap-4">
-          <button
-            type="button"
-            className="menu-bar-label font-semibold tracking-tight menu-bar-app-name"
-            onClick={openAbout}
-            aria-label="About Brian Hsu"
+          <MenuBarEntry
+            label="Brian Hsu"
+            className="menu-bar-app-name"
+            open={activeMenu === "brian"}
+            onToggle={() => handleMenuToggle("brian")}
+            onClose={closeMenu}
           >
-            Brian Hsu
-          </button>
+            {renderMenuContent("brian")}
+          </MenuBarEntry>
           <nav className="menu-bar-nav hidden items-center sm:flex">
             {MENUS.map(({ id, label }) => (
               <MenuBarEntry
@@ -315,6 +330,7 @@ export function MenuBar() {
 
 interface MenuBarEntryProps {
   label: string;
+  className?: string;
   open: boolean;
   onToggle: () => void;
   onClose: () => void;
@@ -323,6 +339,7 @@ interface MenuBarEntryProps {
 
 function MenuBarEntry({
   label,
+  className = "",
   open,
   onToggle,
   onClose,
@@ -335,7 +352,9 @@ function MenuBarEntry({
       <button
         ref={anchorRef}
         type="button"
-        className={`menu-bar-item ${open ? "menu-bar-item-active" : ""}`}
+        className={`menu-bar-item ${className} ${
+          open ? "menu-bar-item-active" : ""
+        }`}
         onClick={onToggle}
         aria-expanded={open}
         aria-haspopup="menu"

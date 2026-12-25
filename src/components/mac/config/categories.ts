@@ -1,29 +1,40 @@
-import { getProjectBySlug } from "@/data/projects";
+import { PROJECTS } from "@/content/projects";
+import type { ClassNote } from "@/content/projects/types";
 import type { ProjectCategory } from "@/types";
 
-export const PROJECT_CATEGORIES = [
-  { id: "academics", title: "Academics", icon: "🎓", color: "#5AC8FA" },
-  { id: "work", title: "Work", icon: "💼", color: "#34C759" },
-  { id: "research", title: "Research", icon: "🔬", color: "#AF52DE" },
-  { id: "systems", title: "Systems", icon: "🖥️", color: "#FF9500" },
-  { id: "personal", title: "Personal", icon: "✨", color: "#FF2D55" },
-] as const;
+export const PROJECT_CATEGORIES: readonly {
+  id: ProjectCategory;
+  title: string;
+}[] = [
+  { id: "academics", title: "Academics" },
+  { id: "work", title: "Work" },
+  { id: "research", title: "Research" },
+  { id: "systems", title: "Systems" },
+  { id: "personal", title: "Personal" },
+];
 
-export const PROJECT_CATEGORY_IDS = PROJECT_CATEGORIES.map((c) => c.id);
-
-export function isProjectCategory(value: string): value is ProjectCategory {
-  return (PROJECT_CATEGORY_IDS as readonly string[]).includes(value);
+export interface MacProject {
+  slug: string;
+  name: string;
+  folder: ProjectCategory;
+  note: ClassNote;
 }
 
-export function getCategoryConfig(id: ProjectCategory) {
-  return PROJECT_CATEGORIES.find((c) => c.id === id);
-}
+/** Everything in the Projects folder. It fills itself from src/content. */
+export const MAC_PROJECTS: readonly MacProject[] = PROJECTS.flatMap(
+  ({ slug, mac }) => (mac ? [{ slug, ...mac }] : []),
+);
 
-export function getProjectsWindowTitle(route?: string): string {
+export const getMacProject = (slug: string): MacProject | undefined =>
+  MAC_PROJECTS.find((project) => project.slug === slug);
+
+export const getCategory = (id: string) =>
+  PROJECT_CATEGORIES.find((category) => category.id === id);
+
+/** The name of a folder window: a category, a class, or all of Projects. */
+export function getFolderTitle(route?: string): string {
   if (!route) return "Projects";
-  const category = getCategoryConfig(route as ProjectCategory);
-  if (category) return category.title;
-  const project = getProjectBySlug(route);
-  if (project) return project.title;
-  return "Projects";
+  return (
+    getCategory(route)?.title ?? getMacProject(route)?.name ?? "Projects"
+  );
 }

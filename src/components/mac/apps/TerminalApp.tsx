@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getAllProjects, getProjectBySlug, getProjectsByCategory } from "@/data/projects";
-import { PROJECT_CATEGORIES, getCategoryConfig } from "@/components/mac/config/categories";
+import { PROJECT_CATEGORIES, getCategory } from "@/components/mac/config/categories";
 import { PROFILE, EXPERIENCES, SKILLS, FOCUS_AREAS } from "@/data/profile";
 import { useWindowStore } from "@/store/windowStore";
 import type { ProjectCategory } from "@/types";
@@ -65,7 +65,7 @@ function buildFilesystem(): DirNode {
     const project = getProjectBySlug(slug);
     if (!project) return { type: "dir", children: {} };
     
-    const category = getCategoryConfig(project.category);
+    const category = getCategory(project.category);
     
     return {
       type: "dir",
@@ -77,7 +77,7 @@ function buildFilesystem(): DirNode {
 ${project.tagline}
 
 ## Category
-${category?.icon} ${category?.title}
+${category?.title}
 
 ## Tech Stack
 ${project.techStack.map(t => `- ${t}`).join("\n")}
@@ -411,7 +411,7 @@ export function TerminalApp() {
       // Legacy behavior for "ls folders" and "ls projects"
       if (args[0] === "folders") {
         return PROJECT_CATEGORIES
-          .map(c => `  ${c.icon} ${c.id.padEnd(12)} — ${c.title}`)
+          .map(c => `  ${c.id.padEnd(12)} — ${c.title}`)
           .join("\n");
       }
       
@@ -420,7 +420,7 @@ export function TerminalApp() {
         const byCategory = PROJECT_CATEGORIES.map(cat => {
           const catProjects = projects.filter(p => p.category === cat.id);
           if (catProjects.length === 0) return null;
-          return `\n${cat.icon} ${cat.title}:\n${catProjects.map(p => `  • ${p.slug} — ${p.title}`).join("\n")}`;
+          return `\n${cat.title}:\n${catProjects.map(p => `  • ${p.slug} — ${p.title}`).join("\n")}`;
         }).filter(Boolean).join("\n");
         return byCategory || "No projects found.";
       }
@@ -451,7 +451,7 @@ export function TerminalApp() {
       // Legacy behavior: if target matches a project category, open the folder
       const category = PROJECT_CATEGORIES.find(c => c.id === target.toLowerCase());
       if (category && !target.includes("/")) {
-        openApp("projects", target as ProjectCategory);
+        openApp("projects", { route: target });
         const projectCount = getProjectsByCategory(target as ProjectCategory).length;
         return `Opening ${category.title} folder (${projectCount} project${projectCount !== 1 ? 's' : ''})...\nFilesystem path: /portfolio/${target}`;
       }
@@ -481,8 +481,8 @@ export function TerminalApp() {
       // Legacy behavior: try to match project slug first
       const project = getProjectBySlug(target);
       if (project && !target.includes("/")) {
-        const category = getCategoryConfig(project.category);
-        return `${category?.icon} ${project.title}
+        const category = getCategory(project.category);
+        return `${project.title}
 ${"─".repeat(50)}
 Category: ${category?.title}
 Tech: ${project.techStack.slice(0, 5).join(", ")}${project.techStack.length > 5 ? "..." : ""}
@@ -579,7 +579,7 @@ Use 'open ${target}' to view full case study.`;
       
       const projects = getAllProjects();
       if (projects.some(p => p.slug === slug)) {
-        openApp("projects", slug);
+        openApp("projects");
         return `Opening project: ${slug}`;
       }
       return `Project not found: ${slug}`;
