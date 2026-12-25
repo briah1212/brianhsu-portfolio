@@ -452,6 +452,26 @@ test.describe("with reduced motion", () => {
   });
 });
 
+test("two more ways lead back to the website, in the corner and in Home", async ({
+  page,
+}) => {
+  const inCorner = page.locator(".exit-button");
+  await openMac(page);
+  // Out of the way while a window fills the screen, like the dock.
+  await button(page, "Maximize Home").click();
+  await expect(inCorner).toHaveCSS("opacity", "0");
+  await button(page, "Restore Home").click();
+  await expect(inCorner).toHaveCSS("opacity", "1");
+  await inCorner.click();
+  await expect(page).toHaveURL("/");
+
+  await openMac(page);
+  await appWindow(page, "Home")
+    .getByRole("link", { name: "Back to website" })
+    .click();
+  await expect(page).toHaveURL("/");
+});
+
 test("Log Out leads back to the website", async ({ page }) => {
   await openMac(page);
   await button(page, "Brian Hsu").click();
