@@ -7,8 +7,8 @@ const eslintConfig = defineConfig([
   ...nextTs,
   {
     rules: {
-      // next.config.ts sets images.unoptimized, so next/image would add no
-      // optimization here; the <img> tags are small static icons and photos.
+      // Photos and covers use next/image. Icons, SVGs and the pre-rendered laptop
+      // frames are already the size they show at, so they stay plain <img>.
       "@next/next/no-img-element": "off",
     },
   },

@@ -1,5 +1,6 @@
-import { EXPERIENCES, FOCUS_AREAS, PROFILE, SKILLS } from "@/data/profile";
-import { getAllProjects } from "@/data/projects";
+import { EXPERIENCES, PROFILE, SKILLS } from "@/content/profile";
+import { PROJECTS } from "@/content/projects";
+import { projectLabel } from "@/content/projects/labels";
 
 export interface ChatTurn {
   role: "user" | "assistant";
@@ -18,21 +19,25 @@ export function buildSystemPrompt(): string {
     (exp) => `### ${exp.role}, ${exp.org} (${exp.period})\n${exp.detail}`,
   ).join("\n\n");
 
-  const projects = getAllProjects()
-    .map(
-      (p) =>
-        `### ${p.title}\n${p.description}\nTech: ${p.techStack.join(", ")}`,
-    )
-    .join("\n\n");
+  const projects = PROJECTS.map((project) =>
+    [
+      `### ${project.title} (${projectLabel(project)})`,
+      project.summary,
+      `Role: ${project.facts.role}`,
+      `When: ${project.facts.when}`,
+      `With: ${project.facts.with}`,
+      `Built with: ${project.facts.builtWith}`,
+      ...(project.parts ?? []).map(({ title, body }) => `- ${title}: ${body}`),
+      ...project.sections.map(({ title, body }) => `${title}: ${body}`),
+    ].join("\n"),
+  ).join("\n\n");
 
   return `You are Brian Hsu's portfolio assistant. You help visitors learn about Brian's work, experience, and projects.
 
 ## About Brian
-${PROFILE.tagline} ${PROFILE.intro}
-Education: ${PROFILE.education.degree}, ${PROFILE.education.school} (${PROFILE.education.detail}).
-
-## Focus areas
-${FOCUS_AREAS.map((f) => `- ${f.label}`).join("\n")}
+${PROFILE.about.lead} ${PROFILE.about.story}
+${PROFILE.intro}
+Education: ${PROFILE.education.degree} ${PROFILE.education.school}.
 
 ## Experience
 

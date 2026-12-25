@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CONTACT } from "@/data/profile";
+import { CONTACT } from "@/content/profile";
 
 const LINK = "py-3 text-[15px] underline";
 
@@ -18,13 +18,10 @@ export function Footer() {
         </div>
         <div className="flex flex-col gap-1.5">
           <div className="flex flex-wrap gap-5">
-            <a href={`https://github.com/${CONTACT.github}`} className={LINK}>
+            <a href={CONTACT.github.url} className={LINK}>
               GitHub
             </a>
-            <a
-              href={`https://www.linkedin.com/in/${CONTACT.linkedin}`}
-              className={LINK}
-            >
+            <a href={CONTACT.linkedin.url} className={LINK}>
               LinkedIn
             </a>
             <Link href="/contact" className={LINK}>
