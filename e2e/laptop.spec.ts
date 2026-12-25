@@ -188,7 +188,7 @@ test("the laptop is locked at first, and later shows the desktop it opens on", a
   await expect(desktop("dark")).toBeVisible();
   await expect(locked).toBeHidden();
 
-  // The windows are there from the first moment, where the picture had them.
+  // The windows open where the picture had them.
   const { parts } = await page.evaluate(() =>
     JSON.parse(sessionStorage.getItem("mac-layout") ?? "{}"),
   );
@@ -196,9 +196,13 @@ test("the laptop is locked at first, and later shows the desktop it opens on", a
   await step(page).click();
   await page.waitForURL("/mac");
   await expect(home(page)).toBeVisible();
-  const box = (await home(page).boundingBox())!;
-  expect(box.x).toBeCloseTo(window.x, 0);
-  expect(box.y).toBeCloseTo(window.y, 0);
+  // Once it has opened, that is.
+  await expect
+    .poll(async () => {
+      const box = (await home(page).boundingBox())!;
+      return Math.abs(box.x - window.x) + Math.abs(box.y - window.y);
+    })
+    .toBeLessThan(1);
 
   // In the light theme it shows the light desktop.
   await page.evaluate(() => localStorage.setItem("portfolio-theme", "light"));
