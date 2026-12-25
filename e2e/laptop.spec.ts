@@ -6,6 +6,20 @@ const zoom = (page: Page) => page.getByTestId("laptop-zoom");
 const boot = (page: Page) => page.getByLabel("Skip boot sequence");
 const home = (page: Page) => page.getByLabel("Home window");
 
+/** Keeps requests waiting until they are sent on. */
+function holdRequests() {
+  let held: (() => void)[] = [];
+  const hold = async (route: Route) => {
+    await new Promise<void>((resolve) => held.push(resolve));
+    await route.continue();
+  };
+  const send = () => {
+    held.forEach((release) => release());
+    held = [];
+  };
+  return { hold, send };
+}
+
 test("the zoom ends on the Mac's desktop, with no boot screen", async ({
   page,
 }) => {
@@ -110,15 +124,7 @@ test("the lid waits for its pictures, and opens without them", async ({
   const lid = page.locator(".laptop-lid");
   const isShown = (selector: string) =>
     page.locator(selector).evaluate((el) => getComputedStyle(el).opacity);
-  let held: (() => void)[] = [];
-  const hold = async (route: Route) => {
-    await new Promise<void>((resolve) => held.push(resolve));
-    await route.continue();
-  };
-  const send = () => {
-    held.forEach((release) => release());
-    held = [];
-  };
+  const { hold, send } = holdRequests();
   await page.route("**/laptop-lid.webp", hold);
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(2000);
@@ -133,20 +139,24 @@ test("the lid waits for its pictures, and opens without them", async ({
   await expect(lid).toHaveCSS("object-position", /^100% 0(px|%)$/);
   await expect.poll(() => isShown(".laptop-open")).toBe("1");
 
-  // Late as well, the open laptop leaves the closed one in its place.
-  await page.route(/laptop\.webp/, hold);
-  await page.reload({ waitUntil: "domcontentloaded" });
-  await page.waitForTimeout(5000);
-  await expect(closed).toBeVisible();
-  send();
-  await expect(closed).toHaveCount(0);
-  await page.unroute(/laptop\.webp/);
-
   await page.unroute("**/laptop-lid.webp");
   await page.route("**/laptop-lid.webp", (route) => route.abort());
   await page.goto("/");
   await expect(lid).toHaveCount(0);
   await expect.poll(() => isShown("img[src*='laptop.webp']")).toBe("1");
+});
+
+test("the laptop stays closed until the open one is there", async ({
+  page,
+}) => {
+  const { hold, send } = holdRequests();
+  await page.route(/laptop\.webp/, hold);
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(5000);
+  const closed = page.locator(".laptop-closed");
+  await expect(closed).toBeVisible();
+  send();
+  await expect(closed).toHaveCount(0);
 });
 
 test("Home loads nothing of the Mac until someone goes near the laptop", async ({

@@ -128,7 +128,7 @@ test("a window goes where it is dragged, and takes the size it is pulled to", as
   });
 
   // It stops at the menu bar, and remembers where it was.
-  const top = await drag(moved.x + width / 2, moved.y + 14, 0, -600);
+  const top = await drag(moved.x + width / 2, moved.y + 14, 0, -moved.y);
   expect(top.y).toBe(28);
   await button(page, "Maximize Home").click();
   await expect.poll(async () => (await bounds()).width).toBe(1280);
