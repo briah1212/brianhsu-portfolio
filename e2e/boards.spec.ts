@@ -255,7 +255,7 @@ test("Escape in the middle of a drag still closes the board", async ({
 
 for (const [where, x, y] of [
   ["board", 850, 440],
-  ["small map", 100, 800],
+  ["small map", 100, 660],
 ] as const) {
   test(`a press on the ${where} that never ends does not leave the board following the mouse`, async ({
     page,
@@ -265,7 +265,7 @@ for (const [where, x, y] of [
     // What a right-click menu does: the press arrives, letting go does not.
     await page.evaluate(
       ([clientX, clientY]) =>
-        document.elementFromPoint(clientX, clientY)?.dispatchEvent(
+        document.elementFromPoint(clientX, clientY)!.dispatchEvent(
           new PointerEvent("pointerdown", {
             bubbles: true,
             pointerId: 1,
