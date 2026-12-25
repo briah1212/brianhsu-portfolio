@@ -528,3 +528,43 @@ test("Log Out leads back to the website", async ({ page }) => {
   await expect(page.locator(".menu-bar")).toHaveCount(0);
   await expect(page.locator("main .press").first()).toBeVisible();
 });
+
+test("icons start in their places, and stay where they are dragged", async ({
+  page,
+}) => {
+  const place = async (id: string) => {
+    const item = page.locator(`[data-desktop-item="${id}"]`);
+    const { x, y } = (await item.boundingBox())!;
+    return [Math.round(x), Math.round(y)];
+  };
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  // Left behind by the site from before the redesign.
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "portfolio:folder-positions",
+      JSON.stringify({ academics: { x: 240, y: 420 } }),
+    );
+    localStorage.setItem(
+      "portfolio:desktop-icon-positions",
+      JSON.stringify({ trash: { x: 1200, y: 40 } }),
+    );
+  });
+  await openMac(page);
+  await expect.poll(() => place("academics")).toEqual([28, 55]);
+  expect(await place("trash")).toEqual([22, 542]);
+
+  await page.mouse.move(60, 80);
+  await page.mouse.down();
+  await page.mouse.move(460, 680, { steps: 6 });
+  await page.mouse.up();
+  // Under the pointer an icon is a little larger.
+  await page.mouse.move(900, 300);
+  await expect.poll(() => place("academics")).toEqual([428, 655]);
+
+  // On a shorter screen it stays, and the others close up as they always do.
+  await page.setViewportSize({ width: 1440, height: 740 });
+  await openMac(page);
+  await expect.poll(() => place("academics")).toEqual([428, 655]);
+  expect((await place("calculator"))[1]).toBeLessThan(643);
+});

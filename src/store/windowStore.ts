@@ -20,8 +20,13 @@ import {
   clampStoredPositions,
 } from "@/components/mac/config/desktopLayout";
 
-const FOLDER_POSITIONS_KEY = "portfolio:folder-positions";
-const DESKTOP_ICON_POSITIONS_KEY = "portfolio:desktop-icon-positions";
+const FOLDER_POSITIONS_KEY = "mac:folder-positions";
+const DESKTOP_ICON_POSITIONS_KEY = "mac:icon-positions";
+/** From before the redesign, for a desktop that was laid out another way. */
+const OLD_KEYS = [
+  "portfolio:folder-positions",
+  "portfolio:desktop-icon-positions",
+];
 
 export function hasMaximizedWindow(windows: WindowState[]): boolean {
   return windows.some((w) => w.isMaximized && !w.isMinimized);
@@ -44,8 +49,22 @@ function loadPositions<K extends string>(
   }
 }
 
-function savePositions(key: string, positions: Positions<string>): void {
-  localStorage.setItem(key, JSON.stringify(positions));
+/** Only what was moved. The rest keeps following the size of the screen. */
+function savePosition(key: string, id: string, position: Point): void {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
+    localStorage.setItem(key, JSON.stringify({ ...saved, [id]: position }));
+  } catch {
+    // Then it is back in its place next time.
+  }
+}
+
+function forgetOldPositions(): void {
+  try {
+    for (const key of OLD_KEYS) localStorage.removeItem(key);
+  } catch {
+    // Without storage there is nothing to forget.
+  }
 }
 
 interface WindowStore {
@@ -322,7 +341,7 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
       ...get().folderPositions,
       [categoryId]: { x, y },
     };
-    savePositions(FOLDER_POSITIONS_KEY, folderPositions);
+    savePosition(FOLDER_POSITIONS_KEY, categoryId, { x, y });
     set({ folderPositions });
   },
 
@@ -331,11 +350,12 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
       ...get().desktopIconPositions,
       [iconId]: { x, y },
     };
-    savePositions(DESKTOP_ICON_POSITIONS_KEY, desktopIconPositions);
+    savePosition(DESKTOP_ICON_POSITIONS_KEY, iconId, { x, y });
     set({ desktopIconPositions });
   },
 
-  hydratePositions: () =>
+  hydratePositions: () => {
+    forgetOldPositions();
     set({
       folderPositions: loadPositions(
         FOLDER_POSITIONS_KEY,
@@ -345,7 +365,8 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
         DESKTOP_ICON_POSITIONS_KEY,
         getDefaultDesktopIconPositions,
       ),
-    }),
+    });
+  },
 
   // The dock asks on every move of the pointer.
   setDockVisible: (dockVisible) => {

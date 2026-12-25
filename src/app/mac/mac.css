@@ -402,7 +402,7 @@ body {
 
 .notification {
   /* Solid, or the widgets under it would show through. */
-  background: rgb(from var(--glass) r g b);
+  background: rgb(from var(--glass) r g b / 1);
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.32);
 }
 
