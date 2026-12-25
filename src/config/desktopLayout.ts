@@ -1,4 +1,4 @@
-import { DOCK_AREA, MENU_BAR_HEIGHT } from "@/components/window/resizeUtils";
+import { DOCK_AREA, MENU_BAR_HEIGHT } from "@/components/mac/window/resizeUtils";
 import type { DesktopIconId, ProjectCategory } from "@/types";
 
 export const DESKTOP_FOLDER_LAYOUT = {

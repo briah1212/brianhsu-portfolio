@@ -5,9 +5,9 @@ import { AnimatePresence } from "framer-motion";
 import { isProjectCategory } from "@/config/categories";
 import { getAllProjects, getProjectBySlug } from "@/data/projects";
 import { useWindowStore } from "@/store/windowStore";
-import { CategoryProjectsView } from "@/components/projects/CategoryProjectsView";
-import { ProjectCard } from "@/components/projects/ProjectCard";
-import { ProjectCaseStudy } from "@/components/projects/ProjectCaseStudy";
+import { CategoryProjectsView } from "@/components/mac/projects/CategoryProjectsView";
+import { ProjectCard } from "@/components/mac/projects/ProjectCard";
+import { ProjectCaseStudy } from "@/components/mac/projects/ProjectCaseStudy";
 
 interface ProjectsAppProps {
   windowId: string;

@@ -2,7 +2,7 @@
 
 import { getCategoryConfig } from "@/config/categories";
 import { getProjectsByCategory } from "@/data/projects";
-import { ProjectCard } from "@/components/projects/ProjectCard";
+import { ProjectCard } from "@/components/mac/projects/ProjectCard";
 import type { ProjectCategory } from "@/types";
 
 interface CategoryProjectsViewProps {

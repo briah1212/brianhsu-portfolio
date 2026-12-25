@@ -1,0 +1,155 @@
+/* The website's styles. Everything is scoped to .site or to a theme value,
+   because a stylesheet stays loaded after a client-side navigation to the Mac. */
+@import "tailwindcss" source(none);
+@source "../../components/site";
+@source "../../components/board";
+@source "./";
+
+@theme {
+  --color-navy: #14213a;
+  --color-ink: #3a4a61;
+  --color-label: #2b5f7e;
+  --color-focus: #2b6a8c;
+  --color-sky: #bfd6e3;
+  --color-lake: #9cc0d4;
+  --color-sun: #f2d96b;
+  --color-mist: #e4edf3;
+  --color-night: #0b1026;
+
+  --radius-panel: 24px;
+
+  --shadow-chip: 0 3px 0 var(--color-navy);
+  --shadow-pill: 0 4px 0 var(--color-navy);
+  --shadow-button: 0 5px 0 var(--color-navy);
+  --shadow-panel: 0 6px 0 var(--color-navy);
+  --shadow-photo: 0 8px 0 var(--color-navy);
+
+  --animate-pop: site-pop 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  --animate-bob: site-bob 4.5s ease-in-out infinite;
+}
+
+/* Inline, because the font variables are set on .site and not on :root. */
+@theme inline {
+  --font-display: var(--font-space-grotesk), sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+}
+
+@layer base {
+  .site {
+    min-height: 100dvh;
+    background: var(--color-mist);
+    color: var(--color-navy);
+    font-family: var(--font-inter), system-ui, sans-serif;
+    line-height: normal;
+  }
+
+  .site :is(h1, h2, h3) {
+    font-family: var(--font-space-grotesk), sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .site h1 {
+    letter-spacing: -0.02em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .site p {
+    color: var(--color-ink);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .site :is(button, summary) {
+    cursor: pointer;
+  }
+
+  .site :is(a, button):focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 4px;
+  }
+
+  .site footer :is(a, button):focus-visible {
+    outline-color: var(--color-sun);
+  }
+
+  .site ::selection {
+    background: var(--color-sun);
+    color: var(--color-navy);
+  }
+}
+
+@keyframes site-pop {
+  from {
+    transform: translateY(18px) scale(0.95);
+    opacity: 0;
+  }
+}
+
+@keyframes site-bob {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes site-rise {
+  from {
+    opacity: 0.2;
+    transform: translateY(56px) scale(0.97);
+  }
+}
+
+@layer components {
+  /* Buttons and pills: sink onto their shadow when hovered, flat when pressed. */
+  .press {
+    transition:
+      transform 0.12s ease-out,
+      box-shadow 0.12s ease-out;
+  }
+
+  .press:hover {
+    transform: translateY(2px);
+    box-shadow: 0 3px 0 var(--color-navy);
+  }
+
+  .press:active {
+    transform: translateY(5px);
+    box-shadow: 0 0 0 var(--color-navy);
+  }
+
+  /* Cards: lift when hovered, sink when pressed. */
+  .lift {
+    transition:
+      transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 0.2s ease-out;
+  }
+
+  .lift:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 0 var(--color-navy);
+  }
+
+  .lift:active {
+    transform: translateY(5px);
+    box-shadow: 0 1px 0 var(--color-navy);
+  }
+
+  /* Panels grow into place as they scroll into view. */
+  @supports (animation-timeline: view()) {
+    .rise {
+      animation: site-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site *,
+  .site *::before,
+  .site *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

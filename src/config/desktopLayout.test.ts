@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DOCK_AREA } from "@/components/window/resizeUtils";
+import { DOCK_AREA } from "@/components/mac/window/resizeUtils";
 import {
   DESKTOP_FOLDER_LAYOUT,
   clampStoredPositions,

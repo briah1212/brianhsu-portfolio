@@ -7,7 +7,7 @@ import {
   getCenterOnGrowPosition,
   MENU_BAR_HEIGHT,
   DOCK_AREA,
-} from "@/components/window/resizeUtils";
+} from "@/components/mac/window/resizeUtils";
 import type { AppId, DesktopIconId, DockIconPosition, ProjectCategory, WindowState } from "@/types";
 import {
   getDefaultFolderPositions,

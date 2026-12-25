@@ -5,9 +5,9 @@ import { Wallpaper } from "./Wallpaper";
 import { DesktopFolders } from "./DesktopFolders";
 import { MenuBar } from "./MenuBar";
 import { Dock } from "./Dock";
-import { WindowManager } from "@/components/window/Window";
-import { LoadingScreen } from "@/components/loading/LoadingScreen";
-import { ClickSpark } from "@/components/effects/ClickSpark";
+import { WindowManager } from "@/components/mac/window/Window";
+import { LoadingScreen } from "@/components/mac/shell/LoadingScreen";
+import { ClickSpark } from "@/components/mac/shell/ClickSpark";
 import { useWindowStore } from "@/store/windowStore";
 
 export function Desktop() {
@@ -54,10 +54,6 @@ export function Desktop() {
       window.removeEventListener("resize", onResize);
     };
   }, [hydrateTheme, hydrateFolderPositions, hydrateDesktopIconPositions]);
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-  }, [theme]);
 
   useEffect(() => {
     if (!desktopReady) return;

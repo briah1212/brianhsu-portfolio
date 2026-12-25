@@ -12,6 +12,40 @@ const eslintConfig = defineConfig([
       "@next/next/no-img-element": "off",
     },
   },
+  // The website and the Mac are two separate worlds: they share content and
+  // lib code, never components.
+  {
+    files: ["src/components/site/**", "src/components/board/**", "src/app/(site)/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "components/mac|store/|/mac/",
+              message: "Website code may not import Mac code.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/components/mac/**", "src/app/mac/**", "src/store/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "components/(site|board)|\\./(site|board)/|\\(site\\)",
+              message: "Mac code may not import website code.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
