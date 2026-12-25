@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Icon, type IconName } from "./Icon";
 
-interface ButtonProps {
-  href: string;
+/** A link, or the button that submits its form. */
+type ButtonProps = ({ href: string } | { href?: never; type: "submit" }) & {
   children: React.ReactNode;
   tone?: "primary" | "plain";
   icon?: IconName | null;
-}
+};
 
 /** The large pill link. A back arrow goes before the label, any other icon after. */
 export function Button({
@@ -25,6 +25,14 @@ export function Button({
       {icon && icon !== "back" && <Icon name={icon} />}
     </>
   );
+
+  if (!href) {
+    return (
+      <button type="submit" className={className}>
+        {content}
+      </button>
+    );
+  }
 
   // Files are served from public/, outside the router.
   return href.endsWith(".pdf") ? (

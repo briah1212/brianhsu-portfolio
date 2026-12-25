@@ -1,7 +1,7 @@
 import { Button } from "@/components/site/Button";
 import { Container } from "@/components/site/Container";
 import { Eyebrow } from "@/components/site/Eyebrow";
-import { LaptopHero } from "@/components/site/LaptopHero";
+import { LaptopHero } from "@/components/site/laptop/LaptopHero";
 import { Mascot } from "@/components/site/Mascot";
 import { ProjectCard } from "@/components/site/ProjectCard";
 import { PROFILE } from "@/content/profile";

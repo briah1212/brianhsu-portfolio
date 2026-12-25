@@ -1,5 +1,6 @@
 "use client";
 
+import { DARK_WALLPAPER } from "@/lib/macArrival";
 import { useWindowStore } from "@/store/windowStore";
 
 export function Wallpaper() {
@@ -11,7 +12,7 @@ export function Wallpaper() {
       style={{
         background:
           theme === "dark"
-            ? "linear-gradient(145deg, #0f0c29 0%, #1a1a2e 35%, #16213e 70%, #0f3460 100%)"
+            ? DARK_WALLPAPER
             : "linear-gradient(145deg, #e8f4fc 0%, #d4e8f7 30%, #c9dff5 60%, #b8d4f0 100%)",
       }}
     >
