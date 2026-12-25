@@ -3,41 +3,77 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Icon } from "@/components/site/Icon";
-import { announceArrival, MAC_PATH } from "@/lib/macArrival";
+import {
+  announceArrival,
+  getSavedTheme,
+  MAC_PATH,
+  recallMac,
+} from "@/lib/macArrival";
 import { PHONE_QUERY } from "@/lib/phone";
+import { Curtain } from "./Curtain";
+import type { Dive, LaptopScreen } from "./dive";
+import { LockScreen } from "./LockScreen";
+import { MAT_DOTS, MAT_PATH } from "./mat";
 import { PhoneDialog } from "./PhoneDialog";
-import { prepareMac, prepareZoom } from "./prepareMac";
-import { Zoom } from "./Zoom";
+import { prepareMac } from "./prepareMac";
 
-/** The longest the page stays dark waiting for the zoom's picture. */
+/** The longest a click waits for the dive's pictures. */
 const MAX_WAIT_MS = 1200;
 /** After this long without the lid's pictures, it goes from closed to open. */
 const MAX_LID_WAIT_MS = 4000;
 /** One clear pixel, so nothing is downloaded that would not be seen. */
 const NO_PICTURE =
   "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
-/** How long the zoom stays up while the Mac loads. */
+/** The lid is open by then. */
+const SETTLES_AFTER_MS = 1800;
+/** How long the dive stays up while the Mac loads. */
 const GIVE_UP_MS = 20_000;
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
-/** The mat under the laptop, in the laptop picture's own coordinates. */
-const MAT =
-  "M151 916Q95 861 208 838L927 691Q1040 668 1104 699L1511 891Q1575 921 1453 969L682 1274Q560 1322 504 1267Z";
+/** How the open laptop is shown, whatever is on its screen. */
+const OPEN_PICTURE = {
+  width: 1500,
+  height: 1204,
+  sizes: "(min-width: 1080px) 640px, 100vw",
+  quality: 90,
+};
 
 const matches = (query: string) => window.matchMedia(query).matches;
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const wait = (ms: number) =>
+  new Promise<null>((resolve) => setTimeout(() => resolve(null), ms));
+
+/** Locked, until someone has been in the Mac. Then its desktop shows. */
+function getScreen(): LaptopScreen {
+  const theme = getSavedTheme() ?? "dark";
+  const layout = recallMac();
+  return layout
+    ? { kind: "desktop", theme, layout }
+    : { kind: "locked", theme };
+}
+
+/** Null when the dive can't be had, or not in time. */
+async function getDive() {
+  const load = async () => {
+    const { prepareDive, startDive } = await import("./dive");
+    const ready = await prepareDive(getScreen());
+    return ready && { ready, startDive };
+  };
+  return Promise.race([load().catch(() => null), wait(MAX_WAIT_MS)]);
+}
 
 /**
  * The laptop on Home, on its dotted yellow mat. It opens as the page loads,
  * and it is the way into the Mac.
  */
 export function LaptopHero() {
-  const [zoom, setZoom] = useState<"off" | "loading" | "running" | "leaving">(
-    "off",
-  );
+  const [entry, setEntry] = useState<
+    "none" | "loading" | "diving" | "fading" | "leaving"
+  >("none");
   const [lid, setLid] = useState<"closed" | "opening" | "open">("closed");
   const lidPictures = useRef<HTMLImageElement>(null);
   const openPicture = useRef<HTMLImageElement>(null);
+  const laptop = useRef<HTMLDivElement>(null);
+  const dive = useRef<Dive>(null);
   const phoneDialog = useRef<HTMLDialogElement>(null);
 
   // The lid waits for its pictures, or it would open unseen.
@@ -61,30 +97,61 @@ export function LaptopHero() {
     };
   }, []);
 
+  const stopEntering = () => {
+    dive.current?.cancel();
+    dive.current = null;
+    setEntry("none");
+  };
+
+  // Once the page has settled, the dive does what is slow and downloads
+  // nothing. The rest waits until someone goes near the laptop.
+  useEffect(() => {
+    if (lid === "closed" || matches(PHONE_QUERY) || matches(REDUCED_MOTION)) {
+      return;
+    }
+    const timer = setTimeout(
+      () => void import("./dive").then(({ warmUp }) => warmUp()),
+      SETTLES_AFTER_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [lid]);
+
   // Going back from the Mac can bring this page back as it was left.
   useEffect(() => {
     const onPageShow = (event: PageTransitionEvent) => {
-      if (event.persisted) setZoom("off");
+      if (!event.persisted) return;
+      stopEntering();
+      const { kind, theme } = getScreen();
+      if (kind === "desktop") document.documentElement.dataset.laptop = theme;
     };
     window.addEventListener("pageshow", onPageShow);
-    return () => window.removeEventListener("pageshow", onPageShow);
+    return () => {
+      window.removeEventListener("pageshow", onPageShow);
+      dive.current?.cancel();
+    };
   }, []);
 
   // Still here after a while: the Mac can't be reached, so show Home again.
   useEffect(() => {
-    if (zoom !== "leaving") return;
+    if (entry !== "leaving") return;
     const timer = setTimeout(() => {
       // Or it could still pull someone away from Home later.
       window.stop();
-      setZoom("off");
+      stopEntering();
     }, GIVE_UP_MS);
     return () => clearTimeout(timer);
-  }, [zoom]);
+  }, [entry]);
 
   const goNear = () => {
-    if (matches(PHONE_QUERY)) return;
+    if (entry !== "none" || matches(PHONE_QUERY)) return;
     prepareMac();
-    if (!matches(REDUCED_MOTION)) void prepareZoom();
+    if (!matches(REDUCED_MOTION)) void getDive();
+  };
+
+  const leave = (desktop: string | null = null) => {
+    announceArrival(desktop);
+    window.location.assign(MAC_PATH);
+    setEntry("leaving");
   };
 
   const stepInside = async (event: MouseEvent) => {
@@ -102,11 +169,15 @@ export function LaptopHero() {
       return;
     }
     event.preventDefault();
-    if (zoom !== "off") return;
-    setZoom("loading");
+    if (entry !== "none") return;
+    setEntry("loading");
     prepareMac();
-    await Promise.race([prepareZoom(), wait(MAX_WAIT_MS)]);
-    setZoom("running");
+    const way = await getDive();
+    dive.current =
+      way && laptop.current
+        ? way.startDive(way.ready, laptop.current, leave)
+        : null;
+    setEntry(dive.current ? "diving" : "fading");
   };
 
   // The Mac has its own root layout, so this is a full page load, not a Link.
@@ -134,17 +205,25 @@ export function LaptopHero() {
           <defs>
             <pattern
               id="mat-dots"
-              width="26"
-              height="26"
+              width={MAT_DOTS.gap}
+              height={MAT_DOTS.gap}
               patternUnits="userSpaceOnUse"
             >
-              <circle cx="6" cy="6" r="3.4" className="fill-navy" />
+              <circle
+                cx={MAT_DOTS.from}
+                cy={MAT_DOTS.from}
+                r={MAT_DOTS.radius}
+                className="fill-navy"
+              />
             </pattern>
           </defs>
-          <path d={MAT} className="fill-sun" />
-          <path d={MAT} fill="url(#mat-dots)" />
+          <path d={MAT_PATH} className="fill-sun" />
+          <path d={MAT_PATH} fill="url(#mat-dots)" />
         </svg>
-        <div className="absolute left-0 top-0 aspect-[1500/1204] w-full animate-bob">
+        <div
+          ref={laptop}
+          className="absolute left-0 top-0 aspect-[1500/1204] w-full animate-bob"
+        >
           {/* Small, so the laptop is there at once. The lid takes over from it. */}
           {lid === "closed" && (
             <picture>
@@ -153,7 +232,7 @@ export function LaptopHero() {
                 src="/site/laptop-closed.webp"
                 alt=""
                 fetchPriority="high"
-                className="laptop-closed absolute inset-0 size-full"
+                className="laptop-closed laptop-first absolute inset-0 size-full"
               />
             </picture>
           )}
@@ -169,21 +248,34 @@ export function LaptopHero() {
                 ref={lidPictures}
                 src="/site/laptop-lid.webp"
                 alt=""
-                className={`laptop-lid ${waits} absolute inset-0 size-full object-cover`}
+                className={`laptop-lid laptop-first ${waits} absolute inset-0 size-full object-cover`}
               />
             </picture>
           )}
           <Image
             ref={openPicture}
-            src="/site/laptop.webp"
+            {...OPEN_PICTURE}
             alt=""
-            width={1500}
-            height={1204}
-            sizes="(min-width: 1080px) 640px, 100vw"
-            quality={90}
+            src="/site/laptop-locked.webp"
             loading="eager"
-            className={`${lid === "open" ? "" : "laptop-open"} ${waits} absolute inset-0 size-full`}
+            className={`laptop-first ${lid === "open" ? "" : "laptop-open"} ${waits} absolute inset-0 size-full`}
           />
+          <LockScreen className={`laptop-first ${waits}`} />
+          {/* For who comes back. Hidden and lazy, so nobody else loads them. */}
+          {(["dark", "light"] as const).map((theme) => (
+            <Image
+              key={theme}
+              {...OPEN_PICTURE}
+              alt=""
+              src={
+                theme === "dark"
+                  ? "/site/laptop.webp"
+                  : "/site/laptop-light.webp"
+              }
+              loading="lazy"
+              className={`laptop-again-${theme} absolute inset-0 size-full`}
+            />
+          ))}
         </div>
       </a>
       <a
@@ -193,16 +285,7 @@ export function LaptopHero() {
         <Icon name="laptop" size={18} />
         Click the laptop to step inside
       </a>
-      {zoom !== "off" && (
-        <Zoom
-          isReady={zoom !== "loading"}
-          onEnd={() => {
-            announceArrival();
-            window.location.assign(MAC_PATH);
-            setZoom("leaving");
-          }}
-        />
-      )}
+      {entry === "fading" && <Curtain onClosed={() => leave()} />}
       <PhoneDialog ref={phoneDialog} />
     </>
   );

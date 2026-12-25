@@ -11,12 +11,31 @@ import { WordWidget } from "./WordWidget";
 
 const REFRESH_MS = 15 * 60 * 1000;
 const NOTHING: WidgetData = { weather: null, markets: null };
+const SAVED_KEY = "mac-widgets";
+
+/** The last answer, for who comes back while it is still fresh. */
+function readSaved(): WidgetData {
+  try {
+    const { at, data } = JSON.parse(sessionStorage.getItem(SAVED_KEY) ?? "{}");
+    return Date.now() - at < REFRESH_MS ? data : NOTHING;
+  } catch {
+    return NOTHING;
+  }
+}
+
+function save(data: WidgetData): void {
+  try {
+    sessionStorage.setItem(SAVED_KEY, JSON.stringify({ at: Date.now(), data }));
+  } catch {
+    // Then the widgets wait for the next answer.
+  }
+}
 
 const readFit = () =>
   fitWidgets({ width: window.innerWidth, height: window.innerHeight });
 
 function useWidgetData(isShown: boolean): WidgetData {
-  const [data, setData] = useState(NOTHING);
+  const [data, setData] = useState(readSaved);
 
   useEffect(() => {
     if (!isShown) return;
@@ -26,7 +45,9 @@ function useWidgetData(isShown: boolean): WidgetData {
         .then((response) => (response.ok ? response.json() : NOTHING))
         .catch(() => NOTHING)
         .then((next: WidgetData) => {
-          if (!isGone) setData(next);
+          if (isGone) return;
+          setData(next);
+          save(next);
         });
     void load();
     const timer = setInterval(load, REFRESH_MS);

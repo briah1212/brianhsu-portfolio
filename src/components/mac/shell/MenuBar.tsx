@@ -208,7 +208,7 @@ export function MenuBar() {
 
   return (
     <>
-      <header className="menu-bar fixed top-0 left-0 right-0 z-[9999] flex h-7 items-center justify-between px-4 text-xs font-medium select-none">
+      <header data-part="menu-bar" className="menu-bar fixed top-0 left-0 right-0 z-[9999] flex h-7 items-center justify-between px-4 text-xs font-medium select-none">
         <div className="flex items-center gap-4">
           <MenuBarEntry
             label="Brian Hsu"

@@ -126,6 +126,7 @@ export function DesktopItem({
       }}
       aria-label={title}
       data-desktop-item={itemId}
+      data-part={`item-${itemId}`}
     >
       <div className="desktop-folder-icon">
         <img

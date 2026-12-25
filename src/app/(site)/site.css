@@ -145,6 +145,29 @@
   animation: laptop-open-shown 1.6s linear both;
 }
 
+/* The time shows up on the screen once the lid is open. */
+.laptop-lock {
+  animation: site-fade-in 0.5s ease-out 1.6s both;
+}
+
+/* Someone who has been in the Mac finds its desktop, on an open laptop. */
+.laptop-again-dark,
+.laptop-again-light,
+[data-laptop] .laptop-first {
+  display: none;
+}
+
+[data-laptop="dark"] .laptop-again-dark,
+[data-laptop="light"] .laptop-again-light {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .laptop-lock {
+    animation: none;
+  }
+}
+
 /* Held at the start until the lid's pictures are there. */
 .laptop-waits {
   animation-play-state: paused;
@@ -180,19 +203,6 @@
   0%,
   97% {
     opacity: 0;
-  }
-}
-
-@keyframes laptop-zoom {
-  from {
-    transform: scale(0.72);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  to {
-    transform: scale(2.5);
   }
 }
 

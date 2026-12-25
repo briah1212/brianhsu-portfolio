@@ -36,7 +36,7 @@ export function MenuBarClock(props: MenuBarClockProps) {
         </div>
       }
     >
-      <time suppressHydrationWarning>{formatStatusBarTime(now)}</time>
+      <time data-live suppressHydrationWarning>{formatStatusBarTime(now)}</time>
     </StatusBarControl>
   );
 }

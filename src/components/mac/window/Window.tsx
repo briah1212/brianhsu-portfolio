@@ -1,10 +1,12 @@
 "use client";
 
+import { isDesktopShown } from "@/lib/macArrival";
 import { memo, useEffect, useState } from "react";
 import {
   motion,
   AnimatePresence,
   animate,
+  useMotionTemplate,
   useMotionValue,
   useReducedMotion,
 } from "framer-motion";
@@ -29,8 +31,14 @@ const MAXIMIZE_SPRING: Transition = {
   mass: 0.9,
 };
 
-/** How small a window is when it goes into its dock icon. */
-const IN_DOCK = { scaleX: 0.06, scaleY: 0.03 };
+/**
+ * How large a window is as it opens and closes. Whole transforms, not a scale
+ * for each side: those the browser animates without the page's help.
+ */
+const FULL_SIZE = "scale(1, 1)";
+const IN_DOCK = "scale(0.06, 0.03)";
+const OPENS_FROM = "scale(0.92, 0.92)";
+const CLOSES_TO = "scale(0.88, 0.88)";
 
 type Rect = Pick<WindowState, "x" | "y" | "width" | "height">;
 
@@ -59,6 +67,14 @@ const Window = memo(function Window({ window: win }: { window: WindowState }) {
   const [isResizing, setIsResizing] = useState(false);
   const [isViewportSync, setIsViewportSync] = useState(false);
   const [isAnimatingBounds, setIsAnimatingBounds] = useState(false);
+  // How far it is being dragged. Moving it this way repaints nothing, so its
+  // own place only changes once it is let go.
+  const dragX = useMotionValue(0);
+  const dragY = useMotionValue(0);
+  const dragged = useMotionTemplate`${dragX}px ${dragY}px`;
+  const sized = (transform: string) => ({
+    transform: reduceMotion ? FULL_SIZE : transform,
+  });
   const boundsLeft = useMotionValue(win.x);
   const boundsTop = useMotionValue(win.y);
   const boundsWidth = useMotionValue(win.width);
@@ -185,19 +201,22 @@ const Window = memo(function Window({ window: win }: { window: WindowState }) {
     const onPointerMove = (ev: PointerEvent) => {
       const maxX = globalThis.innerWidth - win.width;
       const maxY = globalThis.innerHeight - win.height;
-      moveTo({
-        x: Math.max(0, Math.min(maxX, win.x + ev.clientX - start.x)),
-        y: Math.max(
-          MENU_BAR_HEIGHT,
-          Math.min(maxY, win.y + ev.clientY - start.y),
-        ),
-      });
+      const x = Math.max(0, Math.min(maxX, win.x + ev.clientX - start.x));
+      const y = Math.max(
+        MENU_BAR_HEIGHT,
+        Math.min(maxY, win.y + ev.clientY - start.y),
+      );
+      dragX.set(x - win.x);
+      dragY.set(y - win.y);
     };
 
     const onPointerUp = () => {
       document.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerup", onPointerUp);
       document.removeEventListener("pointercancel", onPointerUp);
+      moveTo({ x: win.x + dragX.get(), y: win.y + dragY.get() });
+      dragX.set(0);
+      dragY.set(0);
       saveBounds();
       setIsDragging(false);
     };
@@ -216,12 +235,14 @@ const Window = memo(function Window({ window: win }: { window: WindowState }) {
   return (
     <motion.section
       aria-label={`${title} window`}
+      data-part={`window-${win.appId}`}
       className={`window absolute flex flex-col ${
         config?.isBare ? "window-bare" : "overflow-hidden"
       } ${isActive ? "window-active" : "window-inactive"} ${
         isResizing ? "window-resizing" : ""
       } ${isDragging ? "window-dragging" : ""}`}
       style={{
+        translate: dragged,
         left: boundsLeft,
         top: boundsTop,
         width: boundsWidth,
@@ -229,26 +250,28 @@ const Window = memo(function Window({ window: win }: { window: WindowState }) {
         borderRadius: boundsRadius,
         zIndex: win.zIndex,
         transformOrigin: win.origin
-          ? `${win.origin.x - boundsLeft.get()}px ${win.origin.y - boundsTop.get()}px`
+          ? `${win.origin.x - boundsLeft.get() - dragX.get()}px ${win.origin.y - boundsTop.get() - dragY.get()}px`
           : "center",
       }}
       initial={
-        win.origin
-          ? { opacity: 0.4, ...IN_DOCK }
-          : { opacity: 0, scaleX: 0.92, scaleY: 0.92 }
+        // The way in already showed this window open.
+        isDesktopShown()
+          ? false
+          : win.origin
+            ? { opacity: 0.4, ...sized(IN_DOCK) }
+            : { opacity: 0, ...sized(OPENS_FROM) }
       }
       animate={
         win.isMinimized
           ? {
               opacity: 0,
-              ...IN_DOCK,
+              ...sized(IN_DOCK),
               transition: { duration: 0.22, ease: "easeIn" },
               transitionEnd: { visibility: "hidden" },
             }
           : {
               opacity: 1,
-              scaleX: 1,
-              scaleY: 1,
+              ...sized(FULL_SIZE),
               visibility: "visible",
               transition: win.origin
                 ? { duration: 0.38, ease: [0.2, 1.1, 0.4, 1] }
@@ -257,8 +280,7 @@ const Window = memo(function Window({ window: win }: { window: WindowState }) {
       }
       exit={{
         opacity: 0,
-        scaleX: 0.88,
-        scaleY: 0.88,
+        ...sized(CLOSES_TO),
         transition: { duration: 0.2 },
       }}
       onAnimationComplete={() => {
