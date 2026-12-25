@@ -278,6 +278,8 @@ const Window = memo(function Window({ window: win }: { window: WindowState }) {
           className="title-bar-controls pointer-events-auto absolute left-3 top-1/2 z-30 flex -translate-y-1/2 items-center gap-1.5"
           onPointerDown={(e) => e.stopPropagation()}
           onDoubleClick={(e) => e.stopPropagation()}
+          // No click sparks over the buttons.
+          onClick={(e) => e.stopPropagation()}
         >
           <button
             onClick={() => closeWindow(win.id)}

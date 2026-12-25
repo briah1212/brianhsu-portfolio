@@ -37,6 +37,7 @@ export function LaptopHero() {
   );
   const [lid, setLid] = useState<"closed" | "opening" | "open">("closed");
   const lidPictures = useRef<HTMLImageElement>(null);
+  const openPicture = useRef<HTMLImageElement>(null);
   const phoneDialog = useRef<HTMLDialogElement>(null);
 
   // The lid waits for its pictures, or it would open unseen.
@@ -46,11 +47,14 @@ export function LaptopHero() {
     const settle = (next: "opening" | "open") => {
       if (!isGone) setLid((now) => (now === "closed" ? next : now));
     };
-    lidPictures.current?.decode().then(
+    // The open laptop has to be there too, for the lid to end on.
+    const isOpenReady = openPicture.current?.decode().catch(() => {});
+    const showOpen = () => void isOpenReady?.then(() => settle("open"));
+    Promise.all([lidPictures.current?.decode(), isOpenReady]).then(
       () => settle("opening"),
-      () => settle("open"),
+      showOpen,
     );
-    const timer = setTimeout(() => settle("open"), MAX_LID_WAIT_MS);
+    const timer = setTimeout(showOpen, MAX_LID_WAIT_MS);
     return () => {
       isGone = true;
       clearTimeout(timer);
@@ -170,6 +174,7 @@ export function LaptopHero() {
             </picture>
           )}
           <Image
+            ref={openPicture}
             src="/site/laptop.webp"
             alt=""
             width={1500}
@@ -177,8 +182,6 @@ export function LaptopHero() {
             sizes="(min-width: 1080px) 640px, 100vw"
             quality={90}
             loading="eager"
-            // Not seen until the lid is open, so the lid goes first.
-            fetchPriority="low"
             className={`${lid === "open" ? "" : "laptop-open"} ${waits} absolute inset-0 size-full`}
           />
         </div>

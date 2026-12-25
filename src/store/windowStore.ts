@@ -347,7 +347,10 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
       ),
     }),
 
-  setDockVisible: (dockVisible) => set({ dockVisible }),
+  // The dock asks on every move of the pointer.
+  setDockVisible: (dockVisible) => {
+    if (get().dockVisible !== dockVisible) set({ dockVisible });
+  },
 
   closeAllWindows: () =>
     set({ windows: [], activeWindowId: null, dockVisible: true }),
