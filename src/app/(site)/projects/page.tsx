@@ -1,12 +1,16 @@
-import type { Metadata } from "next";
 import { Container } from "@/components/site/Container";
 import { ProjectRow } from "@/components/site/ProjectCard";
 import { ProjectFilter } from "@/components/site/ProjectFilter";
 import { PROJECTS, PROJECTS_INTRO } from "@/content/projects";
+import { pageMetadata } from "@/lib/siteMetadata";
 
 const INTRO = `${PROJECTS_INTRO} Each page has a board you can open and move around.`;
 
-export const metadata: Metadata = { title: "Projects", description: INTRO };
+export const metadata = pageMetadata({
+  path: "/projects",
+  title: "Projects",
+  description: INTRO,
+});
 
 export default function ProjectsPage() {
   return (

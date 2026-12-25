@@ -1,7 +1,7 @@
 # brianhsu-portfolio
 
-Brian Hsu's portfolio at [brianhsu.info](https://brianhsu.info): a proof-of-work site framed as a fictional desktop OS, where each object leads to a real case study.
-Product language and intent live in `CONTEXT.md`; the original design notes are in `systemdesign.md`.
+Brian Hsu's portfolio at [brianhsu.info](https://brianhsu.info): a website about his projects, and a desktop at `/mac` where you can try them.
+`CONTEXT.md` says what each part is called and how it should feel. `README.md` has the steps for adding a project. `systemdesign.md` is the design from before the redesign, kept for reference.
 
 ## Stack
 
@@ -44,6 +44,9 @@ npm run test:e2e   # Playwright against that build; `npx playwright install chro
 - `src/app/mac/` and `src/components/mac/` - the desktop at `/mac`: `shell/` (desktop, dock, menu bar, boot screen), `window/` (window chrome, drag, resize), `apps/` (one component per app), `config/` (apps, desktop icons, folders, default layout), `widgets/`, `clipboard/` (the Clipboard Manager), `chat/`. Styles are in `mac.css`.
 - The two worlds share content and `src/lib`, never components, and ESLint fails an import across. Each has its own root layout, so going from one to the other is a full page load and their styles never mix.
 - `public/mac/` - what the Mac's demos show. `docket/docket.js` is a built copy of Docket with sample tasks, made in its own private repo: replace it, never edit it. It runs in an iframe, so its styles stay out of the Mac.
+- `src/lib/siteMetadata.ts` - what each page says to search engines and link previews. Every page calls `pageMetadata`. `src/app/sitemap.ts` lists the pages.
+- `scripts/share-images.mjs` - makes each page's share image from the running site (`npm run share-images`). The content test fails when a project has none.
+- `src/app/(site)/not-found.tsx` - the 404 page. `[...missing]` is there so that it shows for any address.
 - `public/Resume.pdf` - the resume every "Resume" link serves.
 
 ## Content rules

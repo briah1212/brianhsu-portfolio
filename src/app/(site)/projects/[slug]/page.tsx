@@ -13,6 +13,7 @@ import { PrevNext } from "@/components/site/PrevNext";
 import { BOARDS } from "@/content/boards";
 import { getNeighbors, getProject, PROJECTS } from "@/content/projects";
 import { projectLabel } from "@/content/projects/labels";
+import { getShareImage, pageMetadata } from "@/lib/siteMetadata";
 
 interface ProjectPageProps {
   params: Promise<{ slug: string }>;
@@ -29,7 +30,12 @@ export async function generateMetadata({
 }: ProjectPageProps): Promise<Metadata> {
   const project = getProject((await params).slug);
   if (!project) return {};
-  return { title: project.title, description: project.summary };
+  return pageMetadata({
+    path: `/projects/${project.slug}`,
+    title: project.title,
+    description: project.summary,
+    shareImage: { src: getShareImage(project.slug), alt: project.cover.alt },
+  });
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {
