@@ -17,7 +17,9 @@ test("every page has its own title, description, address and share image", async
   for (const path of PAGES) {
     const html = await (await request.get(path)).text();
     const find = (pattern: RegExp) => pattern.exec(html)?.[1] ?? "";
-    titles.add(find(/<title>([^<]+)</));
+    const title = find(/<title>([^<]+)</);
+    expect(title).toMatch(path === "/" ? /^Brian Hsu$/ : /^.+ - Brian Hsu$/);
+    titles.add(title);
     expect(find(/<meta name="description" content="([^"]+)/)).not.toBe("");
     const address = `https://brianhsu.info${path === "/" ? "" : path}`;
     expect(find(/<link rel="canonical" href="([^"]+)/)).toBe(address);

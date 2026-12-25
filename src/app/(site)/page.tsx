@@ -15,7 +15,7 @@ export const metadata = pageMetadata({ path: "/" });
 export default function HomePage() {
   return (
     <>
-      <Container className="flex min-h-[713px] flex-wrap items-center gap-10 pb-[72px] pt-6">
+      <Container className="flex min-h-[721px] flex-wrap items-center gap-10 pb-[72px] pt-6">
         <div className="flex min-w-0 flex-[1_1_320px] flex-col items-start gap-6">
           <div className="animate-pop">
             <Eyebrow>

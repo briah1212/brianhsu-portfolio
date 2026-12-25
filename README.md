@@ -28,7 +28,7 @@ Use Node 22, like CI.
 | `npm run lint` | ESLint |
 | `npm test` | Unit tests |
 | `npm run test:e2e` | Browser tests against the production build (`npx playwright install chromium` once) |
-| `npm run share-images` | Makes the pictures shown when a page is shared |
+| `npm run share-images` | Makes the pictures shown when a page is shared, from the site running on port 3000 |
 
 ## Where things are
 
@@ -48,8 +48,8 @@ public/                   pictures, videos and the resume
 1. Make `src/content/projects/<slug>.ts` from a similar one, and add it to `index.ts` where it belongs in the order.
 2. Put its cover at `public/projects/<slug>/cover.webp`, 1600x1000.
 3. Draw its board in `src/content/boards/<slug>.ts` and add it to `index.ts` there. Four sections at most.
-4. To show it on the Mac, fill in `mac`. A class gets a folder with a note from `src/content/notes/`. Anything else needs an app of its own in `src/components/mac/apps/`.
-5. Run `npm run share-images`, then the checks above.
+4. To show it on the Mac, fill in `mac`. A class gets a folder with a note from `src/content/notes/`. Anything else needs an app of its own: write it in `src/components/mac/apps/`, then add its id to `MacDemo` (`src/content/projects/types.ts`), `AppId` (`src/types/index.ts`), `src/components/mac/config/apps.ts` and `AppContainer.tsx`.
+5. Make its share image: run `npm run build && npm start`, and `npm run share-images` in another terminal. Then run the checks above.
 
 The project list, its page, next and previous, the sitemap, Terminal and the chatbot pick it up by themselves.
 The tests say what is missing.

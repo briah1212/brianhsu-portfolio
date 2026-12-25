@@ -32,8 +32,9 @@ export function pageMetadata({
     alt: `${PROFILE.name}, ${PROFILE.role.toLowerCase()} in ${PROFILE.location}`,
   },
 }: PageInfo): Metadata {
+  const fullTitle = title ? `${title} - ${PROFILE.name}` : PROFILE.name;
   return {
-    title,
+    title: { absolute: fullTitle },
     description,
     alternates: { canonical: path },
     openGraph: {
