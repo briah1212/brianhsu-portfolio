@@ -16,7 +16,7 @@ npm run dev        # http://localhost:3000
 ```
 
 Node 22 matches CI.
-Screens narrower than the `md` breakpoint get the mobile feed (`src/components/mobile/MobileView.tsx`) instead of the desktop.
+On `/mac`, screens narrower than the `md` breakpoint get the mobile feed (`src/components/mac/mobile/MobileView.tsx`) instead of the desktop.
 The chatbot only renders in production builds, because it needs API keys.
 
 ## Checks
@@ -28,6 +28,7 @@ npm run lint       # must be clean, warnings included
 npx tsc --noEmit
 npm test
 npm run build
+npm run test:e2e   # Playwright against that build; `npx playwright install chromium` once
 ```
 
 ## Where things live
@@ -35,8 +36,9 @@ npm run build
 - `src/data/profile.ts` - the single source of truth for name, education, experience, skills, and contact links. Home, About, Contact, the mobile feed, the terminal, the code viewer, and the chatbot prompt all read from it.
 - `src/data/projects/*.json` and `index.ts` - case studies. `comingSoon: true` hides an entry everywhere, including slug lookups.
 - `src/lib/chatPrompt.ts` - builds the chatbot's system prompt from the data above and sanitizes incoming chat history.
-- `src/config/` - apps, desktop icons, folder categories, and the default desktop layout.
-- `src/components/` - `desktop/` (shell, dock, menu bar), `window/` (window chrome, drag, resize), `apps/` (one component per app), `projects/`, `mobile/`, `chatbot/`.
+- `src/app/(site)/` and `src/components/site/` - the website, with its own fonts, theme values and styles in `site.css`.
+- `src/app/mac/` and `src/components/mac/` - the desktop at `/mac`: `shell/` (desktop, dock, menu bar, boot screen), `window/` (window chrome, drag, resize), `apps/` (one component per app), `config/` (apps, desktop icons, folders, default layout), `projects/`, `mobile/`, `chat/`. Styles are in `mac.css`.
+- The two worlds share content and `src/lib`, never components, and ESLint fails an import across. Each has its own root layout, so going from one to the other is a full page load and their styles never mix.
 - `public/Resume.pdf` - the resume every "Resume" link serves.
 
 ## Content rules

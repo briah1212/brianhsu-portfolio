@@ -1,19 +1,19 @@
 import { create } from "zustand";
-import { APPS, getAppConfig, LAYOUT_REFERENCE_VIEWPORT } from "@/config/apps";
-import { getProjectsWindowTitle } from "@/config/categories";
+import { APPS, getAppConfig, LAYOUT_REFERENCE_VIEWPORT } from "@/components/mac/config/apps";
+import { getProjectsWindowTitle } from "@/components/mac/config/categories";
 import {
   getMaximizedWindowBounds,
   getEffectiveDockArea,
   getCenterOnGrowPosition,
   MENU_BAR_HEIGHT,
   DOCK_AREA,
-} from "@/components/window/resizeUtils";
+} from "@/components/mac/window/resizeUtils";
 import type { AppId, DesktopIconId, DockIconPosition, ProjectCategory, WindowState } from "@/types";
 import {
   getDefaultFolderPositions,
   getDefaultDesktopIconPositions,
   clampStoredPositions,
-} from "@/config/desktopLayout";
+} from "@/components/mac/config/desktopLayout";
 
 const THEME_STORAGE_KEY = "portfolio-theme";
 const FOLDER_POSITIONS_KEY = "portfolio:folder-positions";
