@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 /**
  * Radial spark burst on click, adapted from React Bits' <ClickSpark />.
@@ -10,8 +10,6 @@ import { useCallback, useEffect, useRef } from "react";
  * sparks spawn when the visitor prefers reduced motion.
  */
 
-type SparkEasing = "linear" | "ease-in" | "ease-in-out" | "ease-out";
-
 interface ClickSparkProps {
   sparkColor?: string;
   sparkSize?: number;
@@ -19,11 +17,6 @@ interface ClickSparkProps {
   sparkCount?: number;
   /** Animation duration in milliseconds */
   duration?: number;
-  easing?: SparkEasing;
-  /** Additional multiplier for spark travel distance */
-  extraScale?: number;
-  /** Canvas stacking order; sparks are cursor feedback, so keep it on top */
-  zIndex?: number;
   children?: React.ReactNode;
 }
 
@@ -40,9 +33,6 @@ export function ClickSpark({
   sparkRadius = 15,
   sparkCount = 8,
   duration = 400,
-  easing = "ease-out",
-  extraScale = 1.0,
-  zIndex = 99999,
   children,
 }: ClickSparkProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -83,22 +73,6 @@ export function ClickSpark({
     };
   }, []);
 
-  const easeFunc = useCallback(
-    (t: number) => {
-      switch (easing) {
-        case "linear":
-          return t;
-        case "ease-in":
-          return t * t;
-        case "ease-in-out":
-          return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
-        default:
-          return t * (2 - t);
-      }
-    },
-    [easing]
-  );
-
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
@@ -113,8 +87,9 @@ export function ClickSpark({
         const elapsed = timestamp - spark.startTime;
         if (elapsed >= duration) return false;
 
-        const eased = easeFunc(elapsed / duration);
-        const distance = eased * sparkRadius * extraScale;
+        const t = elapsed / duration;
+        const eased = t * (2 - t);
+        const distance = eased * sparkRadius;
         const lineLength = sparkSize * (1 - eased);
 
         ctx.strokeStyle = sparkColor;
@@ -154,7 +129,7 @@ export function ClickSpark({
         animationIdRef.current = null;
       }
     };
-  }, [sparkColor, sparkSize, sparkRadius, duration, easeFunc, extraScale]);
+  }, [sparkColor, sparkSize, sparkRadius, duration]);
 
   const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const canvas = canvasRef.current;
@@ -198,7 +173,8 @@ export function ClickSpark({
           top: 0,
           left: 0,
           pointerEvents: "none",
-          zIndex,
+          // It answers the pointer, so nothing may cover it.
+          zIndex: 99999,
         }}
         aria-hidden
       />

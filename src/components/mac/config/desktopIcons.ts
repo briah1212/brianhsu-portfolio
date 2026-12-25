@@ -1,18 +1,30 @@
 import { DESKTOP_ASSETS } from "@/components/mac/config/assets";
-import type { DesktopIconId } from "@/types";
+import type { AppId, DesktopIconId } from "@/types";
 
-export const DESKTOP_ICONS: {
+interface DesktopIcon {
   id: DesktopIconId;
+  appId: AppId;
   title: string;
   iconSrc: string;
-}[] = [
-  { id: "trash", title: "Trash", iconSrc: DESKTOP_ASSETS.trash },
+}
+
+export const DESKTOP_ICONS: readonly DesktopIcon[] = [
+  {
+    id: "trash",
+    appId: "trash",
+    title: "Trash",
+    iconSrc: DESKTOP_ASSETS.trash,
+  },
   {
     id: "calculator",
+    appId: "calculator",
     title: "Calculator",
     iconSrc: DESKTOP_ASSETS.calculator,
   },
-  { id: "fileImage", title: "Photos", iconSrc: DESKTOP_ASSETS.fileImage },
+  {
+    id: "fileImage",
+    appId: "photos",
+    title: "Photos",
+    iconSrc: DESKTOP_ASSETS.fileImage,
+  },
 ];
-
-export const DESKTOP_ICON_IDS = DESKTOP_ICONS.map((icon) => icon.id);

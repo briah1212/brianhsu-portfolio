@@ -15,7 +15,6 @@ import { getDockIconCenter } from "@/components/mac/shell/dockIcon";
 import { AppContainer } from "@/components/mac/apps/AppContainer";
 import { WindowResizeHandles } from "./WindowResizeHandles";
 import {
-  getEffectiveDockArea,
   getMaximizedWindowBounds,
   getWindowBoundsTarget,
   MENU_BAR_HEIGHT,
@@ -53,7 +52,6 @@ const Window = memo(function Window({ window: win }: { window: WindowState }) {
   const isActive = useWindowStore((s) => s.activeWindowId === win.id);
   const reduceMotion = useReducedMotion();
 
-  const effectiveDockArea = getEffectiveDockArea();
   const config = getAppConfig(win.appId);
   const canResize = config?.resizable !== false;
   const title = getWindowTitle(win);
@@ -74,11 +72,7 @@ const Window = memo(function Window({ window: win }: { window: WindowState }) {
 
     const syncMaximizedBounds = () => {
       setIsViewportSync(true);
-      const area = getEffectiveDockArea();
-      updateWindow(
-        win.id,
-        getMaximizedWindowBounds(undefined, undefined, area),
-      );
+      updateWindow(win.id, getMaximizedWindowBounds());
     };
 
     globalThis.addEventListener("resize", syncMaximizedBounds);
@@ -92,7 +86,7 @@ const Window = memo(function Window({ window: win }: { window: WindowState }) {
   }, [isViewportSync, win.x, win.y, win.width, win.height]);
 
   useEffect(() => {
-    const targets = getWindowBoundsTarget(win, effectiveDockArea);
+    const targets = getWindowBoundsTarget(win);
     const isMaximizeTransition = win.isMaximized || isRestoring;
     const instant =
       isDragging || isResizing || isViewportSync || Boolean(reduceMotion);
@@ -159,7 +153,6 @@ const Window = memo(function Window({ window: win }: { window: WindowState }) {
     isResizing,
     isViewportSync,
     reduceMotion,
-    effectiveDockArea,
     boundsLeft,
     boundsTop,
     boundsWidth,
@@ -191,7 +184,7 @@ const Window = memo(function Window({ window: win }: { window: WindowState }) {
 
     const onPointerMove = (ev: PointerEvent) => {
       const maxX = globalThis.innerWidth - win.width;
-      const maxY = globalThis.innerHeight - win.height - effectiveDockArea;
+      const maxY = globalThis.innerHeight - win.height;
       moveTo({
         x: Math.max(0, Math.min(maxX, win.x + ev.clientX - start.x)),
         y: Math.max(
@@ -322,7 +315,6 @@ const Window = memo(function Window({ window: win }: { window: WindowState }) {
       {canResize && !win.isMaximized && !isAnimatingBounds && !isRestoring && (
         <WindowResizeHandles
           rect={win}
-          dockArea={effectiveDockArea}
           onStart={() => {
             focusWindow(win.id);
             setIsResizing(true);

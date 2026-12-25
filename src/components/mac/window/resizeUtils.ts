@@ -6,24 +6,19 @@ export const RESIZE_CORNER = 12;
 export const MIN_WINDOW_WIDTH = 320;
 export const MIN_WINDOW_HEIGHT = 240;
 export const MENU_BAR_HEIGHT = 28;
+/** What the dock covers. Icons and new windows stay out of it. */
 export const DOCK_AREA = 90;
 
-export function getEffectiveDockArea(): number {
-  // Windows may extend behind the dock, so it reserves no layout area.
-  // Kept as a function so a future dock-avoidance mode has one seam.
-  return 0;
-}
-
+/** Everything below the menu bar. The dock slides over it. */
 export function getMaximizedWindowBounds(
   viewportWidth = globalThis.innerWidth,
   viewportHeight = globalThis.innerHeight,
-  dockArea: number = DOCK_AREA
 ): ResizeRect {
   return {
     x: 0,
     y: MENU_BAR_HEIGHT,
     width: viewportWidth,
-    height: viewportHeight - MENU_BAR_HEIGHT - dockArea,
+    height: viewportHeight - MENU_BAR_HEIGHT,
   };
 }
 
@@ -39,10 +34,9 @@ interface BoundsTargetInput {
 /** Visual target for window bounds — keeps maximized store size during restore animation. */
 export function getWindowBoundsTarget(
   win: BoundsTargetInput,
-  dockArea: number = DOCK_AREA
 ): ResizeRect & { radius: number } {
   if (win.isMaximized) {
-    return { ...getMaximizedWindowBounds(undefined, undefined, dockArea), radius: 0 };
+    return { ...getMaximizedWindowBounds(), radius: 0 };
   }
   if (win.preMaximizeBounds) {
     return { ...win.preMaximizeBounds, radius: 12 };
@@ -75,7 +69,6 @@ interface ComputeResizeInput {
   dy: number;
   viewportWidth: number;
   viewportHeight: number;
-  dockArea?: number;
 }
 
 export function computeResizedWindow({
@@ -85,7 +78,6 @@ export function computeResizedWindow({
   dy,
   viewportWidth,
   viewportHeight,
-  dockArea = DOCK_AREA,
 }: ComputeResizeInput): ResizeRect {
   let x = start.x;
   let y = start.y;
@@ -139,7 +131,7 @@ export function computeResizedWindow({
   }
 
   const maxWidth = viewportWidth - x;
-  const maxHeight = viewportHeight - y - dockArea;
+  const maxHeight = viewportHeight - y;
 
   if (affectsW) {
     width = Math.min(width, maxWidth);

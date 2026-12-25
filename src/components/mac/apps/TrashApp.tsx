@@ -22,7 +22,7 @@ interface TrashItem {
   children?: TrashItem[];
 }
 
-const getIcon = (type: string) => {
+const getIcon = (type: TrashItem["type"]) => {
   switch (type) {
     case "folder":
       return <Folder size={16} className="text-blue-400" />;
@@ -40,7 +40,6 @@ const getIcon = (type: string) => {
 export function TrashApp() {
   const [items, setItems] = useState<TrashItem[]>([]);
   const [selectedItem, setSelectedItem] = useState<TrashItem | null>(null);
-  const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [currentFolder, setCurrentFolder] = useState<TrashItem | null>(null);
   const [dialog, setDialog] = useState<"ask" | "kidding" | null>(null);
 
@@ -52,37 +51,20 @@ export function TrashApp() {
       .catch((err) => console.error("Failed to load trash items:", err));
   }, []);
 
-  const handleItemClick = (item: TrashItem) => {
-    setSelectedItem(item);
-    if (item.type === "image" && item.path) {
-      setPreviewImage(item.path);
-    } else if (item.type === "folder") {
-      // Don't auto-open folder on single click
-      setPreviewImage(null);
-    } else {
-      setPreviewImage(null);
-    }
-  };
-
   const handleItemDoubleClick = (item: TrashItem) => {
     if (item.type === "folder") {
       setCurrentFolder(item);
       setSelectedItem(null);
-      setPreviewImage(null);
     }
   };
 
   const handleBackClick = () => {
     setCurrentFolder(null);
     setSelectedItem(null);
-    setPreviewImage(null);
-  };
-
-  const handleEmptyTrash = () => {
-    setDialog("ask");
   };
 
   const currentItems = currentFolder?.children || items;
+  const previewImage = selectedItem?.type === "image" && selectedItem.path;
 
   return (
     <div className="app-content h-full flex flex-col">
@@ -106,7 +88,7 @@ export function TrashApp() {
           </span>
         </div>
         <button
-          onClick={handleEmptyTrash}
+          onClick={() => setDialog("ask")}
           className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-400 hover:text-red-300 hover:bg-red-400/10 rounded transition-colors"
         >
           <Trash2 size={14} />
@@ -130,7 +112,7 @@ export function TrashApp() {
                     ? "bg-blue-500/20"
                     : "hover:bg-foreground/5"
                 }`}
-                onClick={() => handleItemClick(item)}
+                onClick={() => setSelectedItem(item)}
                 onDoubleClick={() => handleItemDoubleClick(item)}
               >
                 <div className="shrink-0">{getIcon(item.type)}</div>
@@ -174,10 +156,7 @@ export function TrashApp() {
                   Preview
                 </span>
                 <button
-                  onClick={() => {
-                    setPreviewImage(null);
-                    setSelectedItem(null);
-                  }}
+                  onClick={() => setSelectedItem(null)}
                   className="text-foreground/40 hover:text-foreground/70 transition-colors"
                 >
                   <X size={14} />

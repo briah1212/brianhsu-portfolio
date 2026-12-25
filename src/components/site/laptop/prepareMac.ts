@@ -3,7 +3,7 @@ import { MAC_PATH } from "@/lib/macArrival";
 export const ZOOM_PICTURE = "/site/laptop-front.webp";
 
 let macFiles: Promise<void> | undefined;
-let zoomPicture: Promise<unknown> | undefined;
+let zoomPicture: Promise<void> | undefined;
 
 /** Gets the Mac's page and what it needs to start into the browser's cache. */
 async function fetchMac(): Promise<void> {
@@ -34,7 +34,7 @@ export function prepareMac(): void {
 }
 
 /** Settles once the zoom's picture can be shown, or can't be had. */
-export function prepareZoom(): Promise<unknown> {
+export function prepareZoom(): Promise<void> {
   if (!zoomPicture) {
     const image = new Image();
     image.src = ZOOM_PICTURE;

@@ -14,7 +14,6 @@
   --menu-bar-bg: rgba(255, 255, 255, 0.82);
   --menu-bar-fg: #1d1d1f;
   --menu-bar-fg-muted: rgba(0, 0, 0, 0.55);
-  --menu-bar-fg-subtle: rgba(0, 0, 0, 0.45);
   --menu-bar-hover: rgba(0, 0, 0, 0.06);
   --glass: rgba(255, 255, 255, 0.86);
   --up: #1a7f37;
@@ -35,7 +34,6 @@
   --menu-bar-bg: rgba(28, 28, 32, 0.88);
   --menu-bar-fg: rgba(255, 255, 255, 0.92);
   --menu-bar-fg-muted: rgba(255, 255, 255, 0.65);
-  --menu-bar-fg-subtle: rgba(255, 255, 255, 0.5);
   --menu-bar-hover: rgba(255, 255, 255, 0.1);
   --glass: rgba(44, 44, 50, 0.86);
   --up: #30d158;
@@ -136,15 +134,6 @@ body {
   font-weight: 600;
 }
 
-.menu-bar-muted {
-  color: var(--menu-bar-fg-muted);
-}
-
-.menu-bar-subtle {
-  color: var(--menu-bar-fg-subtle);
-}
-
-.menu-bar-icon-btn,
 .menu-bar-status-btn {
   border: none;
   background: transparent;
@@ -157,7 +146,6 @@ body {
   transition: color 0.15s ease, background 0.15s ease;
 }
 
-.menu-bar-icon-btn:hover,
 .menu-bar-status-btn:hover,
 .menu-bar-status-btn-active {
   color: var(--menu-bar-fg);
@@ -690,16 +678,6 @@ body {
 
 .dock-icon:active {
   filter: brightness(0.9);
-}
-
-.dock-icon-svg {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-.dock-icon-svg:active {
-  filter: none;
 }
 
 .dock-icon-image {

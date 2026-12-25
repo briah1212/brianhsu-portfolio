@@ -1,7 +1,6 @@
 const SVG = "/SVG";
 
 export const DESKTOP_ASSETS = {
-  homeScene: `${SVG}/homescreen background.svg`,
   folder: `${SVG}/folder_icon.svg`,
   book: `${SVG}/book_icon.svg`,
   mail: `${SVG}/mail_icon.svg`,
@@ -12,7 +11,3 @@ export const DESKTOP_ASSETS = {
   trash: `${SVG}/trash_icon.svg`,
   characterCoding: `${SVG}/character_coding.svg`,
 } as const;
-
-export function isSvgAsset(path: string): boolean {
-  return path.startsWith("/") && path.endsWith(".svg");
-}

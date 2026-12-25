@@ -2,7 +2,6 @@
 
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { getEffectiveDockArea } from "@/components/mac/window/resizeUtils";
 import { clampFolderPosition } from "@/components/mac/config/desktopLayout";
 
 const DRAG_THRESHOLD = 6;
@@ -15,7 +14,7 @@ interface DesktopItemProps {
   iconSrc: string;
   x: number;
   y: number;
-  onActivate?: () => void;
+  onActivate: () => void;
   onPositionChange: (x: number, y: number) => void;
 }
 
@@ -71,13 +70,11 @@ export function DesktopItem({
           setIsDragging(true);
         }
 
-        const dockArea = getEffectiveDockArea();
         const next = clampFolderPosition(
           dragStart.current.x + dx,
           dragStart.current.y + dy,
           globalThis.innerWidth,
-          globalThis.innerHeight,
-          dockArea
+          globalThis.innerHeight
         );
         livePosRef.current = next;
         setLivePos(next);
@@ -90,19 +87,9 @@ export function DesktopItem({
         document.removeEventListener("pointercancel", endDrag);
 
         if (didDragRef.current) {
-          const dockArea = getEffectiveDockArea();
-          const finalPos = clampFolderPosition(
-            livePosRef.current.x,
-            livePosRef.current.y,
-            globalThis.innerWidth,
-            globalThis.innerHeight,
-            dockArea
-          );
-          livePosRef.current = finalPos;
-          setLivePos(finalPos);
-          onPositionChange(finalPos.x, finalPos.y);
+          onPositionChange(livePosRef.current.x, livePosRef.current.y);
         } else {
-          onActivate?.();
+          onActivate();
         }
 
         setIsDragging(false);
@@ -120,8 +107,8 @@ export function DesktopItem({
   return (
     <motion.div
       ref={itemRef}
-      role={onActivate ? "button" : "group"}
-      tabIndex={onActivate ? 0 : undefined}
+      role="button"
+      tabIndex={0}
       className={`desktop-folder pointer-events-auto ${
         isDragging ? "desktop-folder-dragging" : ""
       }`}
@@ -131,16 +118,12 @@ export function DesktopItem({
       onPointerDown={handlePointerDown}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      onKeyDown={
-        onActivate
-          ? (e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                onActivate();
-              }
-            }
-          : undefined
-      }
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onActivate();
+        }
+      }}
       aria-label={title}
       data-desktop-item={itemId}
     >

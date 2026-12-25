@@ -5,14 +5,27 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useWindowStore } from "@/store/windowStore";
 import type { WindowState } from "@/types";
 
-type Operator = "+" | "-" | "*" | "/" | null;
+type Operator = "+" | "-" | "*" | "/";
+
+function apply(operator: Operator, a: number, b: number): number {
+  switch (operator) {
+    case "+":
+      return a + b;
+    case "-":
+      return a - b;
+    case "*":
+      return a * b;
+    case "/":
+      return a / b;
+  }
+}
 
 export function CalculatorApp({ window: win }: { window: WindowState }) {
   const paneRef = useRef<HTMLDivElement>(null);
   const isActive = useWindowStore((s) => s.activeWindowId === win.id);
   const [display, setDisplay] = useState("0");
   const [previousValue, setPreviousValue] = useState<number | null>(null);
-  const [operator, setOperator] = useState<Operator>(null);
+  const [operator, setOperator] = useState<Operator | null>(null);
   const [waitingForOperand, setWaitingForOperand] = useState(false);
 
   const handleNumber = useCallback(
@@ -34,24 +47,7 @@ export function CalculatorApp({ window: win }: { window: WindowState }) {
       if (previousValue === null) {
         setPreviousValue(inputValue);
       } else if (operator) {
-        const currentValue = previousValue || 0;
-        let newValue = currentValue;
-
-        switch (operator) {
-          case "+":
-            newValue = currentValue + inputValue;
-            break;
-          case "-":
-            newValue = currentValue - inputValue;
-            break;
-          case "*":
-            newValue = currentValue * inputValue;
-            break;
-          case "/":
-            newValue = currentValue / inputValue;
-            break;
-        }
-
+        const newValue = apply(operator, previousValue || 0, inputValue);
         setDisplay(String(newValue));
         setPreviousValue(newValue);
       }
@@ -66,24 +62,7 @@ export function CalculatorApp({ window: win }: { window: WindowState }) {
     const inputValue = parseFloat(display);
 
     if (operator && previousValue !== null) {
-      let newValue = previousValue;
-
-      switch (operator) {
-        case "+":
-          newValue = previousValue + inputValue;
-          break;
-        case "-":
-          newValue = previousValue - inputValue;
-          break;
-        case "*":
-          newValue = previousValue * inputValue;
-          break;
-        case "/":
-          newValue = previousValue / inputValue;
-          break;
-      }
-
-      setDisplay(String(newValue));
+      setDisplay(String(apply(operator, previousValue, inputValue)));
       setPreviousValue(null);
       setOperator(null);
       setWaitingForOperand(true);

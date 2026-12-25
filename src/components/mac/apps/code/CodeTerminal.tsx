@@ -49,7 +49,6 @@ export function CodeTerminal() {
   const inputRef = useRef<HTMLInputElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const openFile = useCodeStore((s) => s.openFile);
-  const buffers = useCodeStore((s) => s.buffers);
   const toggleTheme = useWindowStore((s) => s.toggleTheme);
 
   useEffect(() => {
@@ -79,7 +78,7 @@ export function CodeTerminal() {
         case "cat": {
           const file = getFile(arg);
           output = file
-            ? buffers[file.path] ?? file.content
+            ? useCodeStore.getState().buffers[file.path] ?? file.content
             : `cat: no such file: ${arg || "(missing operand)"}`;
           break;
         }
@@ -126,7 +125,7 @@ export function CodeTerminal() {
 
       setEntries((prev) => [...prev, { input: trimmed, output }]);
     },
-    [buffers, openFile, toggleTheme]
+    [openFile, toggleTheme]
   );
 
   const handleSubmit = (event: React.FormEvent) => {

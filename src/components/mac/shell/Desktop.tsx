@@ -32,10 +32,7 @@ export function Desktop({ onLoaded }: { onLoaded: () => void }) {
   const desktopReady = isRevealed || skipsBoot;
   const theme = useWindowStore((s) => s.theme);
   const hydrateTheme = useWindowStore((s) => s.hydrateTheme);
-  const hydrateFolderPositions = useWindowStore((s) => s.hydrateFolderPositions);
-  const hydrateDesktopIconPositions = useWindowStore(
-    (s) => s.hydrateDesktopIconPositions
-  );
+  const hydratePositions = useWindowStore((s) => s.hydratePositions);
 
   const handleRevealDesktop = useCallback(() => {
     setIsRevealed(true);
@@ -51,24 +48,20 @@ export function Desktop({ onLoaded }: { onLoaded: () => void }) {
 
   useEffect(() => {
     hydrateTheme();
-    hydrateFolderPositions();
-    hydrateDesktopIconPositions();
+    hydratePositions();
 
     // Re-fit desktop icons when the viewport changes so none end up off-screen.
     let frame = 0;
     const onResize = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        hydrateFolderPositions();
-        hydrateDesktopIconPositions();
-      });
+      frame = requestAnimationFrame(hydratePositions);
     };
     window.addEventListener("resize", onResize);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", onResize);
     };
-  }, [hydrateTheme, hydrateFolderPositions, hydrateDesktopIconPositions]);
+  }, [hydrateTheme, hydratePositions]);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);

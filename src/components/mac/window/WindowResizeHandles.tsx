@@ -12,7 +12,6 @@ import {
 interface WindowResizeHandlesProps {
   /** Where the window is before the resize. */
   rect: ResizeRect;
-  dockArea: number;
   onStart: () => void;
   onResize: (rect: ResizeRect) => void;
   onEnd: () => void;
@@ -93,7 +92,6 @@ function holdCursor(cursor: string) {
 
 export function WindowResizeHandles({
   rect: { x, y, width, height },
-  dockArea,
   onStart,
   onResize,
   onEnd,
@@ -114,7 +112,6 @@ export function WindowResizeHandles({
           dy: ev.clientY - pointerStart.y,
           viewportWidth: globalThis.innerWidth,
           viewportHeight: globalThis.innerHeight,
-          dockArea,
         }),
       );
 

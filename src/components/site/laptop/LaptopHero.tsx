@@ -177,6 +177,8 @@ export function LaptopHero() {
             sizes="(min-width: 1080px) 640px, 100vw"
             quality={90}
             loading="eager"
+            // Not seen until the lid is open, so the lid goes first.
+            fetchPriority="low"
             className={`${lid === "open" ? "" : "laptop-open"} ${waits} absolute inset-0 size-full`}
           />
         </div>

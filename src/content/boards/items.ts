@@ -91,7 +91,7 @@ export const plot = (
   at: Box,
   path: string,
   label: string,
-  extra: Partial<BoardPlot> = {},
+  extra: Extra<BoardPlot, "path" | "label"> = {},
 ): BoardPlot => ({
   kind: "plot",
   ...box(at),

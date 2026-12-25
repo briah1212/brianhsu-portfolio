@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Board } from "@/components/board/Board";
@@ -41,7 +40,6 @@ export async function generateMetadata({
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const project = getProject((await params).slug);
   if (!project) notFound();
-  const board = BOARDS[project.slug];
 
   return (
     <Container className="flex flex-col gap-12 pb-24 pt-7">
@@ -63,20 +61,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         </p>
       </header>
 
-      {board ? (
-        <Board name={project.title} spec={board} />
-      ) : (
-        <Image
-          src={project.cover.src}
-          alt={project.cover.alt}
-          width={1600}
-          height={1000}
-          sizes="(min-width: 1200px) 1136px, 100vw"
-          quality={90}
-          preload
-          className="aspect-[16/10] w-full rounded-panel border-2 border-navy object-cover shadow-panel"
-        />
-      )}
+      <Board name={project.title} spec={BOARDS[project.slug]} />
 
       <FactsBar facts={project.facts} />
       {project.parts && <PartsList parts={project.parts} />}
