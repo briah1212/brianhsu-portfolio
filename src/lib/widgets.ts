@@ -54,7 +54,10 @@ const WEATHER_URL =
     forecast_days: "1",
   });
 
-/** Daily closes from FRED, the St. Louis Fed's public data. */
+/**
+ * Daily closes from FRED, the St. Louis Fed's data service. Its API needs a
+ * free key in FRED_API_KEY, and asks for the notice in AboutModal.
+ */
 const INDEXES = [
   { series: "DJIA", name: "Dow Jones", label: "Industrial Average" },
   { series: "SP500", name: "S&P 500", label: "500 large companies" },
@@ -104,26 +107,27 @@ export function parseWeather(data: unknown, now: number): Weather | null {
   };
 }
 
-/** One FRED series: a date and a close on each line, empty on holidays. */
-export function parseCloses(csv: string): { date: string; close: number }[] {
-  return csv
-    .trim()
-    .split("\n")
-    .slice(1)
-    .flatMap((line) => {
-      const [date, value] = line.trim().split(",");
-      const close = Number(value);
-      return /^\d{4}-\d\d-\d\d$/.test(date) && value && close > 0
-        ? [{ date, close }]
-        : [];
-    });
+/** One FRED series: a date and a close for each day, "." on holidays. */
+export function parseCloses(data: unknown): { date: string; close: number }[] {
+  const { observations } = (data ?? {}) as {
+    observations?: { date?: unknown; value?: unknown }[];
+  };
+  if (!Array.isArray(observations)) return [];
+  return observations.flatMap(({ date, value }) => {
+    const close = Number(value);
+    return typeof date === "string" &&
+      /^\d{4}-\d\d-\d\d$/.test(date) &&
+      close > 0
+      ? [{ date, close }]
+      : [];
+  });
 }
 
 export function toMarkets(
-  csvs: readonly string[],
+  answers: readonly unknown[],
   now: number,
 ): Markets | null {
-  const series = csvs.map(parseCloses);
+  const series = answers.map(parseCloses);
   if (series.length !== INDEXES.length) return null;
   // One index can be a day ahead of the others. Show the last day all have.
   const date = series
@@ -151,13 +155,38 @@ export function toMarkets(
   return quotes.length === INDEXES.length ? { date, quotes } : null;
 }
 
-async function get(url: string): Promise<Response> {
+async function getJson(url: string): Promise<unknown> {
   const response = await fetch(url, {
     cache: "no-store",
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  if (!response.ok) throw new Error(`${response.status} from ${url}`);
-  return response;
+  // Only the host: the rest can hold a key, and this ends up in the logs.
+  if (!response.ok) {
+    throw new Error(`${response.status} from ${new URL(url).host}`);
+  }
+  return response.json();
+}
+
+async function loadMarkets(now: number): Promise<Markets | null> {
+  const key = process.env.FRED_API_KEY;
+  if (!key) return null;
+  const start = new Date(now - HISTORY_DAYS * DAY_MS)
+    .toISOString()
+    .slice(0, 10);
+  const answers = await Promise.all(
+    INDEXES.map(({ series }) =>
+      getJson(
+        "https://api.stlouisfed.org/fred/series/observations?" +
+          new URLSearchParams({
+            series_id: series,
+            observation_start: start,
+            file_type: "json",
+            api_key: key,
+          }),
+      ),
+    ),
+  );
+  return toMarkets(answers, now);
 }
 
 async function orNull<T>(load: Promise<T | null>): Promise<T | null> {
@@ -170,24 +199,9 @@ async function orNull<T>(load: Promise<T | null>): Promise<T | null> {
 }
 
 export async function loadWidgets(now = Date.now()): Promise<WidgetData> {
-  const start = new Date(now - HISTORY_DAYS * DAY_MS)
-    .toISOString()
-    .slice(0, 10);
   const [weather, markets] = await Promise.all([
-    orNull(
-      get(WEATHER_URL)
-        .then((response) => response.json())
-        .then((data) => parseWeather(data, now)),
-    ),
-    orNull(
-      Promise.all(
-        INDEXES.map(({ series }) =>
-          get(
-            `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${series}&cosd=${start}`,
-          ).then((response) => response.text()),
-        ),
-      ).then((csvs) => toMarkets(csvs, now)),
-    ),
+    orNull(getJson(WEATHER_URL).then((data) => parseWeather(data, now))),
+    orNull(loadMarkets(now)),
   ]);
   return { weather, markets };
 }
