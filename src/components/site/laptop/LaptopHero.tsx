@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Icon } from "@/components/site/Icon";
 import { announceArrival, MAC_PATH } from "@/lib/macArrival";
@@ -8,12 +9,13 @@ import { PhoneDialog } from "./PhoneDialog";
 import { prepareMac } from "./prepareMac";
 import { Zoom } from "./Zoom";
 
-/** The lid opening, as 14 pictures side by side. */
-const LID = "/site/laptop-lid.webp";
 /** The longest the page stays dark waiting for the zoom's picture. */
 const MAX_WAIT_MS = 1200;
 /** After this long without the lid's pictures, the laptop is just open. */
 const MAX_LID_WAIT_MS = 4000;
+/** One clear pixel, so nothing is downloaded that would not be seen. */
+const NO_PICTURE =
+  "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
 /** The mat under the laptop, in the laptop picture's own coordinates. */
@@ -30,18 +32,17 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export function LaptopHero() {
   const [zoom, setZoom] = useState<"off" | "loading" | "running">("off");
   const [lid, setLid] = useState<"closed" | "opening" | "open">("closed");
+  const lidPictures = useRef<HTMLImageElement>(null);
   const phoneDialog = useRef<HTMLDialogElement>(null);
 
   // The lid waits for its pictures, or it would open unseen.
   useEffect(() => {
     if (matches(REDUCED_MOTION)) return;
     let isGone = false;
-    const pictures = new Image();
-    pictures.src = LID;
     const settle = (next: "opening" | "open") => {
       if (!isGone) setLid((now) => (now === "closed" ? next : now));
     };
-    pictures.decode().then(
+    lidPictures.current?.decode().then(
       () => settle("opening"),
       () => settle("open"),
     );
@@ -98,12 +99,6 @@ export function LaptopHero() {
 
   return (
     <>
-      <link
-        rel="preload"
-        as="image"
-        href={LID}
-        media="(prefers-reduced-motion: no-preference)"
-      />
       <a
         {...door}
         aria-label="Step inside the laptop"
@@ -128,26 +123,38 @@ export function LaptopHero() {
           <path d={MAT} fill="url(#mat-dots)" />
         </svg>
         <div className="absolute left-0 top-0 aspect-[1500/1204] w-full animate-bob">
+          {/* 14 pictures side by side. CSS shows one at a time. */}
           {lid !== "open" && (
-            <div
-              aria-hidden="true"
-              className={`laptop-lid ${waits} absolute inset-0 motion-reduce:hidden`}
-              style={{ backgroundImage: `url(${LID})` }}
-            />
+            <picture>
+              <source media={REDUCED_MOTION} srcSet={NO_PICTURE} />
+              <source
+                media="(width < 700px)"
+                srcSet="/site/laptop-lid-small.webp"
+              />
+              <img
+                ref={lidPictures}
+                src="/site/laptop-lid.webp"
+                alt=""
+                fetchPriority="high"
+                className={`laptop-lid ${waits} absolute inset-0 size-full object-cover`}
+              />
+            </picture>
           )}
-          <img
+          <Image
             src="/site/laptop.webp"
             alt=""
             width={1500}
             height={1204}
-            fetchPriority="high"
+            sizes="(min-width: 1080px) 640px, 100vw"
+            quality={90}
+            loading="eager"
             className={`${lid === "open" ? "" : "laptop-open"} ${waits} absolute inset-0 size-full`}
           />
         </div>
       </a>
       <a
         {...door}
-        className={`${waits} press flex min-h-[46px] animate-pop items-center gap-2.5 rounded-full border-2 border-navy bg-white px-5 py-2 text-[15px] font-semibold shadow-pill [animation-delay:1.5s] [animation-timing-function:cubic-bezier(0.34,1.6,0.64,1)]`}
+        className="press flex min-h-[46px] animate-pop items-center gap-2.5 rounded-full border-2 border-navy bg-white px-5 py-2 text-[15px] font-semibold shadow-pill [animation-delay:1.5s] [animation-timing-function:cubic-bezier(0.34,1.6,0.64,1)]"
       >
         <Icon name="laptop" size={18} />
         Click the laptop to step inside

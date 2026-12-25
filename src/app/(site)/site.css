@@ -136,7 +136,6 @@
    of the open laptop takes over as they end. */
 .laptop-lid {
   opacity: 0;
-  background-size: 1400% 100%;
   animation:
     laptop-lid 1.25s steps(14, jump-none) 0.35s both,
     laptop-lid-shown 1.65s linear both;
@@ -159,10 +158,10 @@
 
 @keyframes laptop-lid {
   from {
-    background-position: 0 0;
+    object-position: 0 0;
   }
   to {
-    background-position: 100% 0;
+    object-position: 100% 0;
   }
 }
 

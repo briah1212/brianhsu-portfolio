@@ -67,16 +67,16 @@ test("the lid waits for its pictures, and opens without them", async ({
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(2000);
   expect(await isShown(".laptop-lid")).toBe("1");
-  await expect(lid).toHaveCSS("background-position", /^0(px|%) 0(px|%)$/);
+  await expect(lid).toHaveCSS("object-position", /^0(px|%) 0(px|%)$/);
   send();
-  await expect(lid).toHaveCSS("background-position", /^100% 0(px|%)$/);
+  await expect(lid).toHaveCSS("object-position", /^100% 0(px|%)$/);
   await expect.poll(() => isShown(".laptop-open")).toBe("1");
 
   await page.unroute("**/laptop-lid.webp");
   await page.route("**/laptop-lid.webp", (route) => route.abort());
   await page.goto("/");
   await expect(lid).toHaveCount(0);
-  await expect.poll(() => isShown("img[src='/site/laptop.webp']")).toBe("1");
+  await expect.poll(() => isShown("img[src*='laptop.webp']")).toBe("1");
 });
 
 test("Home loads nothing of the Mac until someone goes near the laptop", async ({
@@ -86,12 +86,26 @@ test("Home loads nothing of the Mac until someone goes near the laptop", async (
   page.on("request", (request) => requests.push(request.url()));
   await page.goto("/");
   await page.waitForLoadState("networkidle");
+  // The Mac's scripts and styles have names that say nothing, so ask its page.
+  const filesOf = async (path: string) => {
+    const html = await (await page.request.get(path)).text();
+    return html.match(/\/_next\/static\/[^"\\]+\.(js|css)/g) ?? [];
+  };
+  const shared = new Set(await filesOf("/"));
+  const macOnly = (await filesOf("/mac")).filter((file) => !shared.has(file));
+  expect(macOnly.length).toBeGreaterThan(1);
   const forTheMac = () =>
-    requests.filter((url) => /\/mac(\/|$|\?)|laptop-front/.test(url));
+    requests.filter(
+      (url) =>
+        /\/mac(\/|$|\?)|laptop-front/.test(url) ||
+        macOnly.some((file) => url.endsWith(file)),
+    );
   expect(forTheMac()).toEqual([]);
 
   await step(page).hover();
-  await expect.poll(() => forTheMac().length).toBeGreaterThan(1);
+  await expect
+    .poll(() => forTheMac().length)
+    .toBeGreaterThan(new Set(macOnly).size);
 });
 
 test("on a phone the laptop only shows a message", async ({ page }) => {
