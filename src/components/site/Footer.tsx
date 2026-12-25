@@ -29,9 +29,6 @@ export function Footer() {
               Contact
             </Link>
           </div>
-          <div className="text-[13px] text-sky">
-            Laptop model by Jonas Silva, CC BY 4.0
-          </div>
         </div>
       </Container>
     </footer>

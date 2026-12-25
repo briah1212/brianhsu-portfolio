@@ -1,21 +1,5 @@
-import { arrow, band, card, note, shape, text, title } from "./items";
+import { arrow, art, band, card, note, title } from "./items";
 import type { BoardSpec } from "./types";
-
-/** Seven qubits in a ring. The third has an error. */
-const QUBITS = [
-  [278, 298],
-  [427, 370],
-  [463, 530],
-  [360, 659],
-  [196, 659],
-  [93, 530],
-  [129, 370],
-].map(([x, y], index) =>
-  shape([x, y, 104, 104], index === 2 ? "sun" : "sky", String(index + 1), 31, {
-    round: true,
-    dashed: index === 2,
-  }),
-);
 
 export const quantumComputingBoard: BoardSpec = {
   links: ["what we built", "month by month", "for example"],
@@ -66,25 +50,33 @@ export const quantumComputingBoard: BoardSpec = {
             card(
               [96, 92, 460, 150],
               "The math",
-              "Complex numbers, in plain Python",
+              "Complex vectors, in plain Python",
               { titleSize: 31, bodySize: 22 },
             ),
-            card([660, 112, 332, 110], "A state", "", {
+            card([660, 112, 332, 110], "State vector", "|ψ⟩ = α|0⟩ + β|1⟩", {
+              bodySize: 20,
               id: "a-state",
               titleSize: 27,
               centered: true,
             }),
-            card([1052, 112, 332, 110], "A gate", "", {
+            card([1052, 112, 332, 110], "H gate", "a 2x2 unitary matrix", {
+              bodySize: 20,
               id: "a-gate",
               fill: "sun",
               titleSize: 27,
               centered: true,
             }),
-            card([1444, 112, 332, 110], "The new state", "", {
-              id: "the-new-state",
-              titleSize: 27,
-              centered: true,
-            }),
+            card(
+              [1444, 112, 332, 110],
+              "Superposition",
+              "H|0⟩ = (|0⟩ + |1⟩) / √2",
+              {
+                bodySize: 20,
+                id: "the-new-state",
+                titleSize: 27,
+                centered: true,
+              },
+            ),
             band([64, 298, 1752, 206]),
             card(
               [96, 326, 460, 150],
@@ -92,18 +84,26 @@ export const quantumComputingBoard: BoardSpec = {
               "A small quantum computer, in NumPy",
               { fill: "sun", titleSize: 31, bodySize: 22 },
             ),
-            card([660, 346, 332, 110], "A circuit", "", {
+            card([660, 346, 332, 110], "Circuit", "H, X, Z, T, CNOT, SWAP...", {
+              bodySize: 20,
               id: "a-circuit",
               titleSize: 27,
               centered: true,
             }),
-            card([1052, 346, 332, 110], "Every amplitude", "", {
-              id: "every-amplitude",
-              fill: "sun",
-              titleSize: 27,
-              centered: true,
-            }),
-            card([1444, 346, 332, 110], "A measurement", "", {
+            card(
+              [1052, 346, 332, 110],
+              "Amplitudes",
+              "2ⁿ of them for n qubits",
+              {
+                bodySize: 20,
+                id: "every-amplitude",
+                fill: "sun",
+                titleSize: 27,
+                centered: true,
+              },
+            ),
+            card([1444, 346, 332, 110], "Measurement", "odds = |amplitude|²", {
+              bodySize: 20,
               id: "a-measurement",
               titleSize: 27,
               centered: true,
@@ -115,18 +115,26 @@ export const quantumComputingBoard: BoardSpec = {
               "Grover's search, in Qiskit",
               { fill: "sky", titleSize: 31, bodySize: 22 },
             ),
-            card([660, 580, 332, 110], "The rules", "", {
+            card([660, 580, 332, 110], "Oracle", "marks the groups that fit", {
+              bodySize: 20,
               id: "the-rules",
               titleSize: 27,
               centered: true,
             }),
-            card([1052, 580, 332, 110], "Grover's search", "", {
-              id: "grovers-search",
-              fill: "sun",
-              titleSize: 27,
-              centered: true,
-            }),
-            card([1444, 580, 332, 110], "A group that fits", "", {
+            card(
+              [1052, 580, 332, 110],
+              "Diffuser",
+              "amplifies the marked ones",
+              {
+                bodySize: 20,
+                id: "grovers-search",
+                fill: "sun",
+                titleSize: 27,
+                centered: true,
+              },
+            ),
+            card([1444, 580, 332, 110], "Measurement", "a group that fits", {
+              bodySize: 20,
               id: "a-group-that",
               titleSize: 27,
               centered: true,
@@ -138,55 +146,60 @@ export const quantumComputingBoard: BoardSpec = {
               "The Steane code, in Qiskit",
               { fill: "lake", titleSize: 31, bodySize: 22 },
             ),
-            card([660, 814, 332, 110], "One qubit", "", {
+            card([660, 814, 332, 110], "Logical qubit", "stored across seven", {
+              bodySize: 20,
               id: "one-qubit",
               titleSize: 27,
               centered: true,
             }),
-            card([1052, 814, 332, 110], "Stored across seven", "", {
-              id: "stored-across-seven",
-              fill: "sun",
-              titleSize: 27,
-              centered: true,
-            }),
-            card([1444, 814, 332, 110], "Errors get fixed", "", {
-              id: "errors-get-fixed",
-              titleSize: 27,
-              centered: true,
-            }),
+            card(
+              [1052, 814, 332, 110],
+              "Syndrome",
+              "ancillas locate the error",
+              {
+                bodySize: 20,
+                id: "stored-across-seven",
+                fill: "sun",
+                titleSize: 27,
+                centered: true,
+              },
+            ),
+            card(
+              [1444, 814, 332, 110],
+              "Correction",
+              "an X or Z gate undoes it",
+              {
+                bodySize: 20,
+                id: "errors-get-fixed",
+                titleSize: 27,
+                centered: true,
+              },
+            ),
           ],
           arrows: [
-            arrow("a-state", "a-gate", "From A state to A gate"),
-            arrow("a-gate", "the-new-state", "From A gate to The new state"),
-            arrow(
-              "a-circuit",
-              "every-amplitude",
-              "From A circuit to Every amplitude",
-            ),
+            arrow("a-state", "a-gate", "From State vector to H gate"),
+            arrow("a-gate", "the-new-state", "From H gate to Superposition"),
+            arrow("a-circuit", "every-amplitude", "From Circuit to Amplitudes"),
             arrow(
               "every-amplitude",
               "a-measurement",
-              "From Every amplitude to A measurement",
+              "From Amplitudes to Measurement",
             ),
-            arrow(
-              "the-rules",
-              "grovers-search",
-              "From The rules to Grover's search",
-            ),
+            arrow("the-rules", "grovers-search", "From Oracle to Diffuser"),
             arrow(
               "grovers-search",
               "a-group-that",
-              "From Grover's search to A group that fits",
+              "From Diffuser to Measurement",
             ),
             arrow(
               "one-qubit",
               "stored-across-seven",
-              "From One qubit to Stored across seven",
+              "From Logical qubit to Syndrome",
             ),
             arrow(
               "stored-across-seven",
               "errors-get-fixed",
-              "From Stored across seven to Errors get fixed",
+              "From Syndrome to Correction",
             ),
           ],
         },
@@ -264,44 +277,37 @@ export const quantumComputingBoard: BoardSpec = {
           ],
         },
         {
-          title: "Fixing errors",
+          title: "What a circuit looks like",
           width: 1160,
           items: [
             title(
               [64, 64, 1032],
               36,
-              "Real qubits make mistakes, so the last project stores one qubit across seven.",
+              "The Deutsch-Jozsa algorithm, the way Qiskit draws it.",
             ),
-            ...QUBITS,
-            text([245, 510, 170], 24, "one logical qubit", {
-              style: "title",
-              centered: true,
-            }),
-            text([64, 860, 532], 23, "Here qubit 3 has an error.", {
-              centered: true,
-            }),
-            card(
-              [676, 232, 420, 180],
-              "Check groups",
-              "The checks don't read the data",
-              { id: "check-groups", titleSize: 29, bodySize: 23 },
+            art(
+              [64, 180, 1032, 510],
+              "quantum-circuit",
+              "A quantum circuit with three qubits and an ancilla: X and H gates, an oracle made of three CNOT gates, H gates again, then three measurements",
             ),
             card(
-              [676, 487, 420, 180],
-              "Find the bad one",
-              "Each error gives its own pattern",
-              { id: "find-the-bad", fill: "sun", titleSize: 29, bodySize: 23 },
+              [64, 730, 328, 206],
+              "One line per qubit",
+              "Time goes left to right, and each box is a gate",
+              { titleSize: 27, bodySize: 21 },
             ),
             card(
-              [676, 742, 420, 180],
-              "Fix it",
-              "The other six are untouched",
-              { id: "fix-it", titleSize: 29, bodySize: 23 },
+              [416, 730, 328, 206],
+              "The ancilla",
+              "A helper qubit. X and H get it ready for the oracle",
+              { fill: "sun", titleSize: 27, bodySize: 21 },
             ),
-          ],
-          arrows: [
-            arrow("check-groups", "find-the-bad", "then"),
-            arrow("find-the-bad", "fix-it", "then"),
+            card(
+              [768, 730, 328, 206],
+              "The answer",
+              "000 means constant. This one gives 111, so it's balanced",
+              { titleSize: 27, bodySize: 21 },
+            ),
           ],
         },
       ],

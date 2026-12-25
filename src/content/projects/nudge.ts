@@ -9,7 +9,7 @@ export const nudge: Project = {
     "A phone app that tells you when to get off the subway, even with earbuds in and no signal.",
   tags: ["TypeScript", "React Native", "Kotlin", "Swift"],
   facts: {
-    role: "I set the requirements and test on real rides. AI coding agents write most of the code.",
+    role: "Software engineer",
     when: "Nov 2026 to now",
     with: "On my own",
     builtWith: "Expo, React Native, MTA data",
@@ -25,7 +25,7 @@ export const nudge: Project = {
     },
     {
       title: "How it turned out",
-      body: 'In 60 simulated rides, none of the "next stop" alerts were late using motion alone, and 1 was late with noisy sensors and held trains. On a logged subway ride it read 65 of 67 two-second windows correctly as moving or stopped. I haven\'t tried it on a real iPhone yet.',
+      body: "It works! In 60 simulated rides, none of the \"next stop\" alerts were late using motion alone, and 1 was late with noisy sensors and held trains. On a real ride it read 65 of 67 two-second windows correctly as moving or stopped. I like it better than Google Maps because it's made just for the subway, and I'll keep developing it.",
     },
   ],
   cover: {

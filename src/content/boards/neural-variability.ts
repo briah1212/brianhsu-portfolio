@@ -18,7 +18,7 @@ const CLEAN =
   "M0 65L7 73L15 80L22 87L29 92L37 96L44 98L51 99L59 98L66 95L73 90L81 84L88 77L95 70L103 62L110 55L117 48L125 41L132 36L139 33L147 31L154 31L161 33L169 37L176 42L183 48L191 55L198 63L205 71L213 78L220 85L227 91L235 95L242 98L249 99L257 98L264 96L271 92L279 86L286 80L293 72L301 64L308 57L315 49L323 43L330 38L337 34L345 32L352 31L359 33L367 36L374 40L381 46L389 53L396 61L403 68L411 76L418 83L425 89L433 94L440 97";
 
 export const neuralVariabilityBoard: BoardSpec = {
-  links: ["the steps", "the messy part", "results"],
+  links: ["the steps", "noise filtering", "results"],
   rows: [
     {
       height: 1040,
@@ -54,7 +54,7 @@ export const neuralVariabilityBoard: BoardSpec = {
           arrows: [arrow("earlier-studies-compared", "so-we-compared", "so")],
         },
         {
-          title: "From scan to answer",
+          title: "The process",
           width: 1880,
           items: [
             plot([64, 64, 520, 250], NOISY, "A noisy signal", { id: "scan" }),

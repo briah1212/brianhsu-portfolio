@@ -16,6 +16,7 @@ const ICON_PATHS = {
   fit: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
   keys: "M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M18 10h.01M7 14h10",
   laptop: "M5 4h14v11H5zM2 19h20M2 19l3-4M22 19l-3-4",
+  lock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4",
   minus: "M5 12h14",
   pin: "M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11M12 12a2 2 0 1 0 0-4a2 2 0 0 0 0 4",
   plus: "M12 5v14M5 12h14",

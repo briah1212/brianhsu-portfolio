@@ -31,13 +31,6 @@ export const PHOTOS: readonly Photo[] = [
     background: "#1b1b1f",
   },
   {
-    title: "The desk garden",
-    src: "/mac/desk-garden.webp",
-    fit: "cover",
-    position: "50% 42%",
-    background: "#cfe3ee",
-  },
-  {
     title: "Graduation in Ann Arbor, 2026",
     src: "/photos/graduation.webp",
     fit: "cover",
@@ -71,13 +64,6 @@ export const PHOTOS: readonly Photo[] = [
     fit: "cover",
     position: "50% 35%",
     background: "#e6e5ee",
-  },
-  {
-    title: "Reaching for a pellet, three cameras",
-    src: "/projects/3d-rat-pose/l_faces.webp",
-    fit: "cover",
-    position: "50% 62%",
-    background: "#1b1b1f",
   },
   {
     title: "Where the signal varies less with age",

@@ -1,32 +1,18 @@
-import {
-  arrow,
-  arrowAlong,
-  band,
-  card,
-  line,
-  note,
-  shape,
-  title,
-} from "./items";
-import type { BoardFill, BoardItem, BoardSpec } from "./types";
+import { arrow, arrowAlong, band, card, line, note, title } from "./items";
+import type { BoardItem, BoardSpec } from "./types";
 
-/** The computer's four pages of memory. Only the third one changes. */
-const memory = (
-  x: number,
-  id: string,
-  third: string,
-  fill: BoardFill,
-): BoardItem[] => [
+/** The folders on the way to a file. The held ones have a lock. */
+const path = (x: number, id: string, held: readonly string[]): BoardItem[] => [
   band([x, 452, 326, 336], undefined, id),
-  ...["Page A", "Page B", third, "Page D"].map((page, index) =>
-    shape(
-      [x + 32, 480 + index * 72, 262, 60],
-      index === 2 ? fill : "sky",
-      page,
-      24,
-      { dashed: page === "Empty" },
-    ),
-  ),
+  ...["/", "docs", "notes.txt"].map((name, index) => {
+    const isHeld = held.includes(name);
+    return card([x + 32, 473 + index * 105, 262, 84], name, "", {
+      fill: isHeld ? "sun" : "white",
+      icon: isHeld ? "lock" : undefined,
+      dashed: !isHeld,
+      titleSize: 24,
+    });
+  }),
 ];
 
 export const operatingSystemsBoard: BoardSpec = {
@@ -225,72 +211,80 @@ export const operatingSystemsBoard: BoardSpec = {
           ],
         },
         {
-          title: "When memory runs out",
+          title: "Hand-over-hand locking",
           width: 1600,
           items: [
             title(
               [64, 64, 1472],
               38,
-              "The pager makes room by moving a page out to disk.",
+              "To open /docs/notes.txt safely, the file server locks its way down the path.",
             ),
             card(
               [64, 190, 326, 196],
-              "A page is missing",
-              "A program needs page E, but memory is full",
-              { id: "a-page-is", titleSize: 28, bodySize: 22 },
+              "Lock the first folder",
+              "Now nobody else can change it",
+              { id: "lock-the-top", titleSize: 28, bodySize: 22 },
             ),
-            ...memory(64, "memory-full", "Page C", "sky"),
+            ...path(64, "lock-the-top-path", ["/"]),
             card(
               [446, 190, 326, 196],
-              "Pick one to move",
-              "One that hasn't been used lately",
-              { id: "pick-one-to", fill: "sun", titleSize: 28, bodySize: 22 },
+              "Lock the next one",
+              "Still holding on to the first",
+              { id: "lock-the-next", fill: "sun", titleSize: 28, bodySize: 22 },
             ),
-            ...memory(446, "memory-picked", "Page C", "sun"),
+            ...path(446, "lock-the-next-path", ["/", "docs"]),
             card(
               [828, 190, 326, 196],
-              "Save it",
-              "Only if it changed since it was loaded",
-              { id: "save-it", fill: "sun", titleSize: 28, bodySize: 22 },
+              "Let go of the first",
+              "Other clients can use it again",
+              { id: "let-go", fill: "sun", titleSize: 28, bodySize: 22 },
             ),
-            ...memory(828, "memory-saved", "Empty", "mist"),
+            ...path(828, "let-go-path", ["docs"]),
             card(
               [1210, 190, 326, 196],
-              "Load the new page",
-              "Then the program carries on",
-              { id: "load-the-new", titleSize: 28, bodySize: 22 },
+              "Reach the file",
+              "Same moves, until you hold just the file",
+              { id: "reach-the-file", titleSize: 28, bodySize: 22 },
             ),
-            ...memory(1210, "memory-loaded", "Page E", "sun"),
+            ...path(1210, "reach-the-file-path", ["notes.txt"]),
             note(
               [64, 832, 1472, 112],
               "sky",
-              "The program never notices, so it can act as if it has the memory to itself.",
+              "You never let go until you hold the next one, so nobody can delete a folder you're walking through.",
               { size: 27, tilt: -0.2 },
             ),
           ],
           arrows: [
-            arrow("a-page-is", "memory-full", "A page is missing, in memory"),
             arrow(
-              "pick-one-to",
-              "memory-picked",
-              "Pick one to move, in memory",
-            ),
-            arrow("save-it", "memory-saved", "Save it, in memory"),
-            arrow(
-              "load-the-new",
-              "memory-loaded",
-              "Load the new page, in memory",
+              "lock-the-top",
+              "lock-the-top-path",
+              "Lock the first folder, on the path",
             ),
             arrow(
-              "a-page-is",
-              "pick-one-to",
-              "From A page is missing to Pick one to move",
+              "lock-the-next",
+              "lock-the-next-path",
+              "Lock the next one, on the path",
             ),
-            arrow("pick-one-to", "save-it", "From Pick one to move to Save it"),
+            arrow("let-go", "let-go-path", "Let go of the first, on the path"),
             arrow(
-              "save-it",
-              "load-the-new",
-              "From Save it to Load the new page",
+              "reach-the-file",
+              "reach-the-file-path",
+              "Reach the file, on the path",
+            ),
+            arrow(
+              "lock-the-top",
+              "lock-the-next",
+              "From Lock the first folder to Lock the next one",
+            ),
+            arrow(
+              "lock-the-next",
+              "let-go",
+              "From Lock the next one to Let go of the first",
+            ),
+            arrow(
+              "let-go",
+              "reach-the-file",
+              "From Let go of the first to Reach the file",
             ),
           ],
         },

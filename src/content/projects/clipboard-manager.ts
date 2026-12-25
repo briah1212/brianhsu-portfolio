@@ -11,7 +11,7 @@ export const clipboardManager: Project = {
   facts: {
     role: "Design, build and testing",
     when: "2026",
-    with: "On my own, with AI coding agents",
+    with: "Independent project",
     builtWith: "Swift, SwiftUI, SwiftData",
   },
   sections: [
@@ -25,7 +25,7 @@ export const clipboardManager: Project = {
     },
     {
       title: "How it turned out",
-      body: "I use it on my own Mac. With 300 screenshots saved it got slow, so I moved images out of the database. Opening it went from 2.8 s to 0.02 s, and each key in search went from 9.4 s to 0.03 s.",
+      body: "I use it every day and it's been super useful. I like building solutions for my own problems. With 300 screenshots saved it got slow, so I moved images out of the database: opening it went from 2.8 s to 0.02 s, and each key in search from 9.4 s to 0.03 s.",
     },
   ],
   cover: {

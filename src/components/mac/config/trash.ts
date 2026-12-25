@@ -152,6 +152,14 @@ export const TRASH: readonly TrashItem[] = [
     alt: "A mirror selfie of someone in a black hoodie and a lobster mask that covers the whole head.",
   },
   {
+    type: "image",
+    name: "desk_garden.webp",
+    size: "198 KB",
+    date: "December 25, 2026",
+    src: "/mac/desk-garden.webp",
+    alt: "A drawing of a keyboard growing out of a garden, with plants, small animals and the hooded mascot on it.",
+  },
+  {
     type: "archive",
     name: "old_portfolio_v1.zip",
     size: "47.2 MB",

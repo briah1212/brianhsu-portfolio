@@ -48,7 +48,13 @@ const HELP = `Available commands:
     • Use ↑/↓ arrows for command history
     • Try: cd /portfolio/work && ls`;
 
-const CHANGELOG = `v1.3.0 (Jan 2026)
+const CHANGELOG = `v2.7.0 (Dec 2026)
+  • New website, with this Mac inside the laptop
+  • Lock screen, Log Out, and a Trash that works
+  • Nudge, Docket and the Clipboard Manager to try
+  • New icons, photos and widgets
+
+v1.3.0 (Jan 2026)
   • Virtual filesystem with portfolio-focused structure
   • Enhanced cd, ls, pwd, cat with full path support
   • Added grep, find commands
@@ -79,7 +85,7 @@ const NEOFETCH = `
 
 ${PROFILE.name}@portfolio
 ${"-".repeat(50)}
-OS:          Brian OS v1.3
+OS:          Brian OS v2.7
 Shell:       bh-terminal
 Education:   ${PROFILE.education.studied}
              ${PROFILE.education.school}

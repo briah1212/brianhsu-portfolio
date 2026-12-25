@@ -18,15 +18,15 @@ export const quantumComputing: Project = {
   parts: [
     {
       title: "The math",
-      body: "Vectors and matrices with complex numbers, written in plain Python.",
+      body: "State vectors and gates, as complex vectors and matrices in plain Python.",
     },
     {
       title: "A quantum simulator",
-      body: "Builds a circuit from ten kinds of gates, tracks every amplitude and measures at random with the right odds.",
+      body: "Builds a circuit from ten kinds of gates, like H, X and CNOT, tracks the full state vector and measures with the right odds.",
     },
     {
       title: "A study group picker",
-      body: "Uses Grover's search to find a group of students that fits a set of rules.",
+      body: "Uses Grover's search, with an oracle and a diffuser, to find a group of students that fits a set of rules.",
     },
     {
       title: "An error-fixing library",
@@ -43,8 +43,8 @@ export const quantumComputing: Project = {
       body: "I did all four projects on my own, in Python. The first two don't use a quantum library, so I wrote the vectors, the gates and the measurement myself before moving to Qiskit. The labs covered the topics in between: finding a hidden qubit by measuring it 1,024 times, the Deutsch-Jozsa algorithm, phase estimation, and adding noise to see if a code could correct it.",
     },
     {
-      title: "How it turned out",
-      body: "The simulator measures with the right odds, the picker finds a group that fits the rules, and the library finds and fixes any single-qubit error. In one lab, phase estimation with ten counting qubits gave pi as 3.141. The course asks students not to share project code, so there's none here.",
+      title: "Things I learned",
+      body: "This was a really good introduction to quantum computing. I learned a lot about how qubits and the math behind them work, and about the hardware it takes to run them. It's just really cool how low-level physics can create a whole new kind of computer.",
     },
   ],
   cover: {
