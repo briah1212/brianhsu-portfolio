@@ -227,7 +227,7 @@ const COMMANDS: Record<string, Command> = {
   projects: () =>
     MAC_PROJECTS.map(({ id, name }) => `  • ${id} - ${name}`).join("\n"),
   whoami: () =>
-    `${PROFILE.name} - CS + CogSci @ UMich\n${PROFILE.role} in ${PROFILE.location}.`,
+    `${PROFILE.name}, ${PROFILE.role.toLowerCase()} in ${PROFILE.location}\n${PROFILE.education.studied}, ${PROFILE.education.school}`,
   neofetch: () => NEOFETCH,
   theme: (_, __, { toggleTheme }) => {
     toggleTheme();

@@ -72,7 +72,7 @@ const eslintConfig = defineConfig([
     // Claude Code session data (background-task worktrees live here)
     ".claude/**",
     // Built elsewhere: Docket's demo.
-    "public/**",
+    "public/mac/docket/docket.js",
   ]),
 ]);
 

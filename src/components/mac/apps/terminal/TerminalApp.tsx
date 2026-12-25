@@ -49,7 +49,7 @@ export function TerminalApp() {
   const submit = () => {
     const line = input.trim();
     if (!line) return;
-    if (line === "clear") {
+    if (/^clear\b/i.test(line)) {
       setLog([]);
     } else {
       const { openApp, toggleTheme } = useWindowStore.getState();

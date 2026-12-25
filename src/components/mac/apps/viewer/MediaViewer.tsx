@@ -1,14 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { Slide } from "@/content/viewers";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-
-export interface Slide {
-  caption: string;
-  hint?: string;
-  /** What fills it. It only moves while `isPlaying`. */
-  render: (isPlaying: boolean) => ReactNode;
-}
 
 const ARROW = "viewer-arrow top-[calc(50%-50px)]! transition-opacity";
 
@@ -17,10 +11,12 @@ export function MediaViewer({
   slides,
   isPaused,
   captionHeight,
+  renderSlide,
 }: {
   slides: readonly Slide[];
   isPaused: boolean;
   captionHeight: number;
+  renderSlide: (slide: Slide, isPlaying: boolean) => ReactNode;
 }) {
   const [index, setIndex] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
@@ -49,16 +45,16 @@ export function MediaViewer({
       }}
       className="relative size-full overflow-hidden bg-black text-white outline-none"
     >
-      {slides.map(({ caption: key, render }, i) => (
+      {slides.map((slide, i) => (
         <div
-          key={key}
+          key={slide.caption}
           inert={i !== index}
           className={`absolute inset-x-0 top-0 transition-opacity duration-600 motion-reduce:transition-none ${
             i === index ? "" : "opacity-0"
           }`}
           style={{ bottom: captionHeight }}
         >
-          {render(i === index && !isPaused)}
+          {renderSlide(slide, i === index && !isPaused)}
         </div>
       ))}
       <button
@@ -112,16 +108,5 @@ export function MediaViewer({
         </div>
       </div>
     </div>
-  );
-}
-
-export function Picture({ src, alt }: { src: string; alt: string }) {
-  return (
-    <img
-      src={src}
-      alt={alt}
-      draggable={false}
-      className="absolute top-4 left-17 h-[calc(100%-24px)] w-[calc(100%-136px)] object-contain"
-    />
   );
 }

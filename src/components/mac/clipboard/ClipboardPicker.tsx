@@ -3,11 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CornerDownLeft, X } from "lucide-react";
 import { useClipboardStore } from "@/store/clipboardStore";
-import {
-  focusPasteTarget,
-  pasteIntoTarget,
-  watchClipboard,
-} from "./pasteTarget";
+import { focusPasteTarget, paste, watchClipboard } from "./pasteTarget";
 
 const isColor = (text: string) => /^#[0-9a-f]{6}$/i.test(text);
 
@@ -30,7 +26,7 @@ function Picker() {
 
   const pick = (text: string) => {
     close();
-    pasteIntoTarget(text);
+    paste(text);
   };
   const cancel = () => {
     close();
@@ -38,6 +34,8 @@ function Picker() {
   };
 
   const onKeyDown = (event: React.KeyboardEvent) => {
+    // Enter on the close button closes.
+    const isOnButton = event.target !== event.currentTarget;
     const { key, metaKey, ctrlKey } = event;
     const numbered =
       /^[1-9]$/.test(key) && !metaKey && !ctrlKey
@@ -47,7 +45,7 @@ function Picker() {
     else if (key === "ArrowDown")
       setSelected(Math.min(clips.length - 1, selected + 1));
     else if (key === "ArrowUp") setSelected(Math.max(0, selected - 1));
-    else if (key === "Enter") pick(clips[selected]);
+    else if (key === "Enter" && !isOnButton) pick(clips[selected]);
     else if (numbered) pick(numbered);
     else return;
     event.preventDefault();

@@ -1,19 +1,41 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { watchClipboard } from "@/components/mac/clipboard/pasteTarget";
-import { useWindowStore } from "@/store/windowStore";
-import type { WindowState } from "@/types";
+
+const POINTER_EVENTS = ["pointerdown", "pointermove"] as const;
+
+/**
+ * Passes on what happens inside the frame, so a click still brings its window
+ * forward and closes menus, and the Mac's shortcuts still work.
+ */
+function relayEvents(frame: HTMLIFrameElement, page: Document): void {
+  for (const type of POINTER_EVENTS) {
+    page.addEventListener(type, (event) => {
+      const { left, top } = frame.getBoundingClientRect();
+      frame.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          clientX: left + event.clientX,
+          clientY: top + event.clientY,
+        }),
+      );
+    });
+  }
+  page.addEventListener("keydown", (event) => {
+    if (!event.metaKey && !event.ctrlKey && event.key !== "Escape") return;
+    if (event.defaultPrevented) return;
+    const isUnused = frame.dispatchEvent(new KeyboardEvent("keydown", event));
+    if (!isUnused) event.preventDefault();
+  });
+}
 
 /**
  * The real app, built with sample tasks that only live in the page. It has a
  * page of its own (public/mac/docket), so its styles can't leak into the Mac.
  */
-export function DocketApp({ window: { id } }: { window: WindowState }) {
-  const [page, setPage] = useState<Document | null>(null);
-  const stopWatching = useRef<() => void>(undefined);
-
-  useEffect(() => () => stopWatching.current?.(), []);
+export function DocketApp() {
+  const [isLoaded, setIsLoaded] = useState(false);
 
   return (
     <div className="relative size-full bg-white">
@@ -21,20 +43,19 @@ export function DocketApp({ window: { id } }: { window: WindowState }) {
         title="Docket"
         src="/mac/docket/index.html"
         onLoad={({ currentTarget }) => {
-          const document = currentTarget.contentDocument;
-          if (!document) return;
-          setPage(document);
-          const focus = () => useWindowStore.getState().focusWindow(id);
-          const stopClipboard = watchClipboard(document);
-          document.addEventListener("pointerdown", focus);
-          stopWatching.current = () => {
-            stopClipboard();
-            document.removeEventListener("pointerdown", focus);
-          };
+          const page = currentTarget.contentDocument;
+          if (!page) return;
+          // These end with the page, so nothing has to undo them.
+          watchClipboard(
+            page,
+            page.getElementById("docket")?.shadowRoot ?? undefined,
+          );
+          relayEvents(currentTarget, page);
+          setIsLoaded(true);
         }}
         className="absolute inset-0 size-full"
       />
-      {!page && (
+      {!isLoaded && (
         <p className="absolute inset-0 flex items-center justify-center text-[13px] text-[#6b6b70]">
           Opening Docket
         </p>

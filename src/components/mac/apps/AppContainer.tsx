@@ -27,8 +27,8 @@ const APP_CONTENT: Record<AppId, ComponentType<AppProps>> = {
   nudge: dynamic(() => import("./nudge/NudgeApp").then((m) => m.NudgeApp)),
   docket: dynamic(() => import("./DocketApp").then((m) => m.DocketApp)),
   textedit: dynamic(() => import("./TextEditApp").then((m) => m.TextEditApp)),
-  rat: dynamic(() => import("./viewer/RatApp").then((m) => m.RatApp)),
-  brain: dynamic(() => import("./viewer/BrainApp").then((m) => m.BrainApp)),
+  rat: dynamic(() => import("./viewer/ViewerApp").then((m) => m.ViewerApp)),
+  brain: dynamic(() => import("./viewer/ViewerApp").then((m) => m.ViewerApp)),
 };
 
 export function AppContainer({ window }: AppProps) {

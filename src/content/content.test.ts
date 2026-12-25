@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import * as profile from "./profile";
 import { BOARDS } from "./boards";
+import { VIEWERS } from "./viewers";
 import {
   FEATURED_PROJECTS,
   getNeighbors,
@@ -65,10 +66,19 @@ describe("project content", () => {
   });
 });
 
+describe("the Mac's viewers", () => {
+  it.each(Object.values(VIEWERS).flat())("shows $alt", (slide) => {
+    expect(slide.caption.trim()).not.toBe("");
+    if ("src" in slide) {
+      expect(existsSync(path.join("public", slide.src))).toBe(true);
+    }
+  });
+});
+
 describe("copy", () => {
   // Draft notes and long dashes must never reach the site.
   it("has no placeholders or em dashes", () => {
-    const all = JSON.stringify([PROJECTS, profile, BOARDS]);
+    const all = JSON.stringify([PROJECTS, profile, BOARDS, VIEWERS]);
     // Docket really is about a file called TODO.md.
     expect(all).not.toMatch(/\[[A-Z]{3,}|—|TODO(?!\.md)/);
   });

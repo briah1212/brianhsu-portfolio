@@ -8,14 +8,14 @@ export function Clip({
   src,
   from,
   to,
-  label,
+  alt,
   isPlaying,
 }: {
   src: string;
   /** Seconds. */
   from: number;
   to: number;
-  label: string;
+  alt: string;
   isPlaying: boolean;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -46,7 +46,7 @@ export function Clip({
       playsInline
       preload="auto"
       controls={isStill}
-      aria-label={label}
+      aria-label={alt}
       className="absolute inset-0 size-full object-contain"
     />
   );

@@ -43,11 +43,14 @@ function gaussianScale(mouseX: number, iconCenterX: number): number {
   return 1 + (MAX_SCALE - 1) * falloff;
 }
 
+const SEPARATOR_WIDTH = 9;
+
 /** Rest-position center used for scale calculation */
-function restCenterX(index: number): number {
+function restCenterX(index: number, separators: number): number {
   return (
     DOCK_PADDING_X +
     index * (ICON_SIZE + ICON_GAP) +
+    separators * (SEPARATOR_WIDTH + ICON_GAP) +
     ICON_SIZE / 2
   );
 }
@@ -91,7 +94,8 @@ function DockTooltip({ title, theme, opacity, y, visible }: DockTooltipProps) {
 
 interface DockIconProps {
   app: AppConfig;
-  index: number;
+  /** Its middle, from the left of the dock at rest. */
+  center: number;
   mouseX: MotionValue<number>;
   isOpen: boolean;
   theme: "light" | "dark";
@@ -100,13 +104,12 @@ interface DockIconProps {
 
 const DockIcon = memo(function DockIcon({
   app,
-  index,
+  center,
   mouseX,
   isOpen,
   theme,
   onOpen,
 }: DockIconProps) {
-  const center = restCenterX(index);
   const [showTooltip, setShowTooltip] = useState(false);
 
   const scale = useTransform(mouseX, (x) => {
@@ -302,6 +305,9 @@ export function Dock() {
     ({ id, isProject }) => !isProject || windows.some((w) => w.appId === id),
   );
   const firstProject = apps.find(({ isProject }) => isProject);
+  /** Between the primary apps, the desk accessories and the projects. */
+  const hasSeparator = (app: AppConfig) =>
+    app.id === "calculator" || app === firstProject;
 
   useLayoutEffect(() => {
     return () => {
@@ -393,8 +399,7 @@ export function Dock() {
       >
         {apps.map((app, index) => (
           <Fragment key={app.id}>
-            {/* Between the primary apps, the desk accessories and the projects */}
-            {(app.id === "calculator" || app === firstProject) && (
+            {hasSeparator(app) && (
               <div
                 className="dock-separator"
                 style={{
@@ -408,7 +413,10 @@ export function Dock() {
             )}
             <DockIcon
               app={app}
-              index={index}
+              center={restCenterX(
+                index,
+                apps.slice(0, index + 1).filter(hasSeparator).length,
+              )}
               mouseX={mouseX}
               isOpen={isAppOpen(app.id)}
               theme={theme}

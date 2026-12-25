@@ -18,10 +18,10 @@ function getFrame(ms: number, length: number): number {
 
 /** The rat's 3D skeleton, moving. Dragging turns it. */
 export function Skeleton({
-  label,
+  alt,
   isPlaying,
 }: {
-  label: string;
+  alt: string;
   isPlaying: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -57,7 +57,7 @@ export function Skeleton({
     <canvas
       ref={ref}
       role="img"
-      aria-label={label}
+      aria-label={alt}
       onPointerDown={(event) => {
         const { yaw, tilt } = view.current;
         view.current.isHeld = true;

@@ -8,7 +8,7 @@ export function PhoneMessage() {
       <Laptop size={40} strokeWidth={1.5} aria-hidden />
       <h1 className="text-xl font-semibold">Open this on a computer</h1>
       <p className="max-w-72 text-[15px]/[22px] text-balance text-white/70">
-        My Mac needs a bigger screen than this one.
+        My Mac needs a wider screen than this one.
       </p>
       <Link
         href="/"

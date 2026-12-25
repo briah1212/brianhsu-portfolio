@@ -18,10 +18,13 @@ export function TextEditApp({ window: { id } }: { window: WindowState }) {
   useEffect(() => {
     if (!isActive || !ref.current) return;
     setPasteTarget(ref.current);
-    // The picker has the keyboard while it is up.
-    if (!useClipboardStore.getState().isOpen) {
-      ref.current.focus({ preventScroll: true });
-    }
+    // A window that was minimized can only take the keyboard once it shows.
+    const frame = requestAnimationFrame(() => {
+      // The picker has the keyboard while it is up.
+      if (useClipboardStore.getState().isOpen) return;
+      ref.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
   }, [isActive]);
 
   return (

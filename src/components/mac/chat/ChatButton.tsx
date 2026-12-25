@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
 import { ChatWindow } from "./ChatWindow";
 
@@ -36,10 +36,7 @@ export function ChatButton() {
           />
         )}
       </motion.button>
-
-      <AnimatePresence>
-        {isOpen && <ChatWindow onClose={() => setIsOpen(false)} />}
-      </AnimatePresence>
+      <ChatWindow isOpen={isOpen} onClose={() => setIsOpen(false)} />
     </>
   );
 }

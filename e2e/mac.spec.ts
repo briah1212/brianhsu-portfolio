@@ -201,6 +201,61 @@ test("Docket works on its sample tasks, in a page of its own", async ({
   await expect
     .poll(async () => (await layer("Docket")) > (await layer("Terminal")))
     .toBe(true);
+
+  // The Mac's shortcuts work from inside it, and so does its clipboard.
+  await docket.getByRole("textbox").first().click();
+  await page.keyboard.type("Nudge");
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("ControlOrMeta+c");
+  await page.keyboard.press("ControlOrMeta+Shift+v");
+  const picker = page.getByRole("dialog", { name: "Clipboard History" });
+  await expect(picker.getByRole("listitem").first()).toContainText("Nudge");
+  await page.keyboard.press("2");
+  await expect(docket.getByRole("textbox").first()).toHaveValue(/^Next stop/);
+  await page.keyboard.press("ControlOrMeta+m");
+  await expect(appWindow(page, "Docket")).toBeHidden();
+});
+
+test("a clip with nowhere to go lands in TextEdit", async ({ page }) => {
+  await openMac(page);
+  const paper = page.getByRole("textbox", { name: "Untitled document" });
+  await button(page, "Clipboard History").click();
+  await page.keyboard.press("4");
+  await expect(paper).toHaveValue("#F2D96B");
+  await expect(paper).toBeFocused();
+
+  await button(page, "Minimize TextEdit").click();
+  await expect(appWindow(page, "TextEdit")).toBeHidden();
+  await button(page, "Clipboard History").click();
+  await page.keyboard.press("4");
+  await expect(paper).toBeVisible();
+  await expect(paper).toHaveValue("#F2D96B#F2D96B");
+
+  await button(page, "Clipboard History").click();
+  await button(page, "Close").focus();
+  await page.keyboard.press("Enter");
+  await expect(button(page, "Close")).toHaveCount(0);
+  await expect(paper).toHaveValue("#F2D96B#F2D96B");
+});
+
+test("an answer still arrives after the chat is closed", async ({ page }) => {
+  let answer = () => {};
+  await page.route("**/api/chat", async (route) => {
+    await new Promise<void>((resolve) => (answer = resolve));
+    await route.fulfill({ json: { message: "A subway app." } });
+  });
+  await openMac(page);
+  await button(page, "Open chat").click();
+  await button(page, "What is Nudge?").click();
+  await expect(page.getByText("Thinking...")).toBeVisible();
+  await page
+    .getByRole("button", { name: /^Close( chat)?$/ })
+    .last()
+    .click();
+  await expect(page.getByText("Thinking...")).toHaveCount(0);
+  answer();
+  await button(page, "Open chat").click();
+  await expect(page.getByText("A subway app.")).toBeVisible();
 });
 
 test("the Clipboard Manager keeps what is copied and pastes it", async ({
@@ -295,7 +350,7 @@ for (const [name, size] of [
       await expect(
         page.getByRole("heading", { name: "Open this on a computer" }),
       ).toBeVisible();
-      await expect(page.getByLabel("Skip boot sequence")).toBeHidden();
+      await expect(page.getByLabel("Skip boot sequence")).toHaveCount(0);
       await page.getByRole("link", { name: "Back to Home" }).click();
       await expect(page).toHaveURL("/");
     });

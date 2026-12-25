@@ -14,7 +14,7 @@ const percent = (px: number) => `${(px / SLICE_SIZE) * 100}%`;
 const clamp = (slice: number) => Math.max(0, Math.min(LAST_SLICE, slice));
 
 /** One slice of a brain scan. Dragging goes up and down through the head. */
-export function ScanSlices({ src, label }: { src: string; label: string }) {
+export function ScanSlices({ src, alt }: { src: string; alt: string }) {
   const [slice, setSlice] = useState(11);
   const column = slice % SHEET.columns;
   const row = Math.floor(slice / SHEET.columns);
@@ -31,7 +31,7 @@ export function ScanSlices({ src, label }: { src: string; label: string }) {
     >
       <div
         role="img"
-        aria-label={label}
+        aria-label={alt}
         className="relative aspect-square w-[min(88cqh,88cqw)] overflow-hidden"
       >
         <img
