@@ -17,7 +17,7 @@ export interface Size {
   height: number;
 }
 
-export const MIN_SCALE = 0.08;
+const MIN_SCALE = 0.08;
 export const MAX_SCALE = 2.5;
 /** Wide enough for the section list and the small map on the left. */
 const WIDE = 900;
@@ -27,7 +27,7 @@ const PHONE_SCALE = 0.52;
 const clamp = (value: number, low: number, high: number) =>
   Math.min(high, Math.max(low, value));
 
-export const clampScale = (scale: number) => clamp(scale, MIN_SCALE, MAX_SCALE);
+const clampScale = (scale: number) => clamp(scale, MIN_SCALE, MAX_SCALE);
 
 export function clampCamera(camera: Camera, bounds: Rect): Camera {
   return {

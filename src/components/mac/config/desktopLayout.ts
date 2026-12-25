@@ -4,9 +4,6 @@ import type { DesktopIconId, ProjectCategory, Size } from "@/types";
 export const DESKTOP_FOLDER_LAYOUT = {
   itemWidth: 72,
   itemHeight: 76,
-  iconWidth: 56,
-  iconHeight: 46,
-  gap: 10,
 } as const;
 
 /**
@@ -30,6 +27,13 @@ const DESKTOP_ICON_POSITIONS: Record<DesktopIconId, { x: number; y: number }> = 
   calculator: { x: 23, y: 643 },
 };
 
+const COLUMN_YS = [
+  ...Object.values(FOLDER_POSITIONS),
+  ...Object.values(DESKTOP_ICON_POSITIONS),
+].map(({ y }) => y);
+const COLUMN_TOP = Math.min(...COLUMN_YS);
+const COLUMN_HEIGHT = Math.max(...COLUMN_YS) - COLUMN_TOP;
+
 /** Closer together than this, a label touches the icon below it. */
 const TIGHTEST_SCALE = 0.81;
 const SCREEN_MARGIN = 12;
@@ -44,15 +48,10 @@ const BESIDE_DOCK_MIN_WIDTH = 1024;
  */
 function getColumnScale(viewport?: Size): number {
   if (!viewport) return 1;
-  const ys = [
-    ...Object.values(FOLDER_POSITIONS),
-    ...Object.values(DESKTOP_ICON_POSITIONS),
-  ].map((p) => p.y);
-  const top = Math.min(...ys);
-  const height = Math.max(...ys) - top;
-  const space = viewport.height - DESKTOP_FOLDER_LAYOUT.itemHeight - top;
-  const aboveDock = (space - DOCK_AREA) / height;
-  const besideDock = (space - SCREEN_MARGIN) / height;
+  const space =
+    viewport.height - DESKTOP_FOLDER_LAYOUT.itemHeight - COLUMN_TOP;
+  const aboveDock = (space - DOCK_AREA) / COLUMN_HEIGHT;
+  const besideDock = (space - SCREEN_MARGIN) / COLUMN_HEIGHT;
   const scale =
     viewport.width < BESIDE_DOCK_MIN_WIDTH
       ? aboveDock
@@ -64,16 +63,11 @@ function fitColumn<K extends string>(
   positions: Record<K, { x: number; y: number }>,
   viewport?: Size
 ): Record<K, { x: number; y: number }> {
-  const ys = [
-    ...Object.values(FOLDER_POSITIONS),
-    ...Object.values(DESKTOP_ICON_POSITIONS),
-  ].map((p) => p.y);
-  const top = Math.min(...ys);
   const scale = getColumnScale(viewport);
   const fitted = {} as Record<K, { x: number; y: number }>;
   for (const key of Object.keys(positions) as K[]) {
     const { x, y } = positions[key];
-    fitted[key] = { x, y: Math.round(top + (y - top) * scale) };
+    fitted[key] = { x, y: Math.round(COLUMN_TOP + (y - COLUMN_TOP) * scale) };
   }
   return fitted;
 }
@@ -100,7 +94,7 @@ export function clampStoredPositions<K extends string>(
   for (const key of Object.keys(positions) as K[]) {
     const pos = positions[key];
     if (!pos || typeof pos.x !== "number" || typeof pos.y !== "number") continue;
-    clamped[key] = clampFolderPosition(pos.x, pos.y, viewportWidth, viewportHeight, 0);
+    clamped[key] = clampFolderPosition(pos.x, pos.y, viewportWidth, viewportHeight);
   }
   return clamped;
 }
@@ -110,14 +104,13 @@ export function clampFolderPosition(
   y: number,
   viewportWidth: number,
   viewportHeight: number,
-  dockArea: number
 ): { x: number; y: number } {
   const { itemWidth, itemHeight } = DESKTOP_FOLDER_LAYOUT;
   return {
     x: Math.max(0, Math.min(viewportWidth - itemWidth, x)),
     y: Math.max(
       MENU_BAR_HEIGHT,
-      Math.min(viewportHeight - itemHeight - dockArea, y)
+      Math.min(viewportHeight - itemHeight, y)
     ),
   };
 }

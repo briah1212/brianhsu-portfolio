@@ -11,7 +11,7 @@ import { Zoom } from "./Zoom";
 
 /** The longest the page stays dark waiting for the zoom's picture. */
 const MAX_WAIT_MS = 1200;
-/** After this long without the lid's pictures, the laptop is just open. */
+/** After this long without the lid's pictures, it goes from closed to open. */
 const MAX_LID_WAIT_MS = 4000;
 /** One clear pixel, so nothing is downloaded that would not be seen. */
 const NO_PICTURE =
@@ -37,6 +37,7 @@ export function LaptopHero() {
   );
   const [lid, setLid] = useState<"closed" | "opening" | "open">("closed");
   const lidPictures = useRef<HTMLImageElement>(null);
+  const openPicture = useRef<HTMLImageElement>(null);
   const phoneDialog = useRef<HTMLDialogElement>(null);
 
   // The lid waits for its pictures, or it would open unseen.
@@ -46,11 +47,14 @@ export function LaptopHero() {
     const settle = (next: "opening" | "open") => {
       if (!isGone) setLid((now) => (now === "closed" ? next : now));
     };
-    lidPictures.current?.decode().then(
+    // The open laptop has to be there too, for the lid to end on.
+    const isOpenReady = openPicture.current?.decode().catch(() => {});
+    const showOpen = () => void isOpenReady?.then(() => settle("open"));
+    Promise.all([lidPictures.current?.decode(), isOpenReady]).then(
       () => settle("opening"),
-      () => settle("open"),
+      showOpen,
     );
-    const timer = setTimeout(() => settle("open"), MAX_LID_WAIT_MS);
+    const timer = setTimeout(showOpen, MAX_LID_WAIT_MS);
     return () => {
       isGone = true;
       clearTimeout(timer);
@@ -141,6 +145,18 @@ export function LaptopHero() {
           <path d={MAT} fill="url(#mat-dots)" />
         </svg>
         <div className="absolute left-0 top-0 aspect-[1500/1204] w-full animate-bob">
+          {/* Small, so the laptop is there at once. The lid takes over from it. */}
+          {lid === "closed" && (
+            <picture>
+              <source media={REDUCED_MOTION} srcSet={NO_PICTURE} />
+              <img
+                src="/site/laptop-closed.webp"
+                alt=""
+                fetchPriority="high"
+                className="laptop-closed absolute inset-0 size-full"
+              />
+            </picture>
+          )}
           {/* 14 pictures side by side. CSS shows one at a time. */}
           {lid !== "open" && (
             <picture>
@@ -153,12 +169,12 @@ export function LaptopHero() {
                 ref={lidPictures}
                 src="/site/laptop-lid.webp"
                 alt=""
-                fetchPriority="high"
                 className={`laptop-lid ${waits} absolute inset-0 size-full object-cover`}
               />
             </picture>
           )}
           <Image
+            ref={openPicture}
             src="/site/laptop.webp"
             alt=""
             width={1500}

@@ -13,6 +13,8 @@ export function PhoneMessage() {
       </p>
       <Link
         href="/"
+        // Home is another page load, so what this fetches would go unused.
+        prefetch={false}
         className="mt-3 flex h-11 items-center rounded-full bg-white px-5 text-[15px] font-medium text-[#1d1d1f]"
       >
         Back to Home

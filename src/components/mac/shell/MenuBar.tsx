@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { ClipboardList, Moon, Sun, Wifi } from "lucide-react";
 import { getWindowTitle } from "@/components/mac/config/windowTitle";
 import { useClipboardStore } from "@/store/clipboardStore";
@@ -10,14 +10,7 @@ import { MenuDropdown, MenuDivider, MenuItem } from "./MenuDropdown";
 import { ShortcutsModal } from "./ShortcutsModal";
 import { AboutModal } from "./AboutModal";
 import { StatusBarControl } from "./StatusBarControl";
-import { SunArc } from "./SunArc";
-import {
-  formatClockTime,
-  formatFullDate,
-  formatStatusBarTime,
-  getLocalTimeZone,
-  getLocalTimeZoneLabel,
-} from "./clockUtils";
+import { MenuBarClock } from "./MenuBarClock";
 
 type MenuId = "brian" | "file" | "edit" | "view" | "window" | "help";
 type StatusPanel = "wifi" | "clock" | null;
@@ -39,7 +32,6 @@ const WIFI_NETWORKS = [
 
 export function MenuBar() {
   const router = useRouter();
-  const [now, setNow] = useState(() => new Date());
   const [activeMenu, setActiveMenu] = useState<MenuId | null>(null);
   const [statusPanel, setStatusPanel] = useState<StatusPanel>(null);
   const [selectedNetwork, setSelectedNetwork] = useState<string>(WIFI_NETWORKS[0]);
@@ -60,12 +52,6 @@ export function MenuBar() {
 
   const openWindows = windows.filter((w) => !w.isMinimized);
   const hasWindows = windows.length > 0;
-  const statusBarTime = formatStatusBarTime(now);
-
-  useEffect(() => {
-    const interval = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(interval);
-  }, []);
 
   const closeMenu = useCallback(() => setActiveMenu(null), []);
   const closeStatusPanel = useCallback(() => setStatusPanel(null), []);
@@ -307,29 +293,11 @@ export function MenuBar() {
             <Wifi size={13} />
           </StatusBarControl>
 
-          <StatusBarControl
+          <MenuBarClock
             open={statusPanel === "clock"}
             onToggle={() => handleStatusToggle("clock")}
             onClose={closeStatusPanel}
-            ariaLabel="Date and time"
-            className="menu-bar-status-clock tabular-nums"
-            dropdownClassName="menu-dropdown-clock"
-            dropdownChildren={
-              <div className="clock-panel">
-                <SunArc
-                  hour={now.getHours()}
-                  minute={now.getMinutes()}
-                />
-                <p className="clock-panel-date">{formatFullDate(now)}</p>
-                <p className="clock-panel-time">{formatClockTime(now)}</p>
-                <p className="clock-panel-timezone">
-                  {getLocalTimeZoneLabel(now)} · {getLocalTimeZone()}
-                </p>
-              </div>
-            }
-          >
-            <time suppressHydrationWarning>{statusBarTime}</time>
-          </StatusBarControl>
+          />
         </div>
       </header>
 

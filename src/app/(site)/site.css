@@ -154,6 +154,10 @@
   .laptop-waits {
     animation-play-state: running;
   }
+
+  .laptop-closed {
+    display: none;
+  }
 }
 
 @keyframes laptop-lid {
@@ -198,10 +202,11 @@
   }
 }
 
-/* Panels grow into place as they scroll into view. */
+/* Panels grow into place as they scroll into view. Below the screen they are
+   as they end up, not faint, so whatever reads the page finds them readable. */
 @supports (animation-timeline: view()) {
   .rise {
-    animation: site-rise linear both;
+    animation: site-rise linear forwards;
     animation-timeline: view();
     animation-range: entry 0% entry 55%;
   }

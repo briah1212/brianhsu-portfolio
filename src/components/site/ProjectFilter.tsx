@@ -13,6 +13,11 @@ interface FilterItem {
 
 const TYPES = Object.keys(PROJECT_TYPE_LABELS) as ProjectType[];
 
+const CHOICES: readonly { type: ProjectType | null; label: string }[] = [
+  { type: null, label: "All" },
+  ...TYPES.map((type) => ({ type, label: PROJECT_TYPE_LABELS[type] })),
+];
+
 /**
  * The filter buttons and the list below them. The choice is part of the
  * address (/projects?type=research), so it can be shared and survives Back.
@@ -20,11 +25,6 @@ const TYPES = Object.keys(PROJECT_TYPE_LABELS) as ProjectType[];
  */
 export function ProjectFilter({ items }: { items: readonly FilterItem[] }) {
   const [active, setActive] = useState<ProjectType | null>(null);
-
-  const choices: { type: ProjectType | null; label: string }[] = [
-    { type: null, label: "All" },
-    ...TYPES.map((type) => ({ type, label: PROJECT_TYPE_LABELS[type] })),
-  ];
 
   return (
     <>
@@ -36,7 +36,7 @@ export function ProjectFilter({ items }: { items: readonly FilterItem[] }) {
         aria-label="Filter projects"
         className="flex animate-pop flex-wrap gap-x-2.5 gap-y-3.5 [animation-delay:160ms]"
       >
-        {choices.map(({ type, label }) => (
+        {CHOICES.map(({ type, label }) => (
           <button
             key={label}
             type="button"

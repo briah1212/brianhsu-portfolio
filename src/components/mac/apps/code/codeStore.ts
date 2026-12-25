@@ -1,13 +1,11 @@
 import { create } from "zustand";
-import { getAllFiles, getAllFolders } from "./codeFiles";
+import { ALL_FILES, getAllFolders } from "./codeFiles";
 
 export type SidebarView = "explorer" | "search" | "scm";
 
 interface RevealRequest {
   path: string;
   line: number;
-  /** Monotonic id so repeated reveals of the same line still fire */
-  id: number;
 }
 
 interface CodeState {
@@ -42,7 +40,7 @@ interface CodeStore extends CodeState {
 
 export function getInitialCodeState(): CodeState {
   const contents: Record<string, string> = {};
-  for (const file of getAllFiles()) {
+  for (const file of ALL_FILES) {
     contents[file.path] = file.content;
   }
 
@@ -65,8 +63,6 @@ export function getInitialCodeState(): CodeState {
   };
 }
 
-let revealId = 0;
-
 export const useCodeStore = create<CodeStore>((set) => ({
   ...getInitialCodeState(),
 
@@ -76,8 +72,7 @@ export const useCodeStore = create<CodeStore>((set) => ({
         ? state.openTabs
         : [...state.openTabs, path],
       activePath: path,
-      reveal:
-        line !== undefined ? { path, line, id: ++revealId } : state.reveal,
+      reveal: line !== undefined ? { path, line } : state.reveal,
     })),
 
   closeTab: (path) =>
@@ -136,6 +131,7 @@ export function isDirty(state: CodeState, path: string): boolean {
   return state.buffers[path] !== state.saved[path];
 }
 
-export function isModified(state: CodeState, path: string): boolean {
-  return state.saved[path] !== state.original[path];
+/** Edited, or saved with something other than what it came with. */
+export function isChanged(state: CodeState, path: string): boolean {
+  return isDirty(state, path) || state.saved[path] !== state.original[path];
 }

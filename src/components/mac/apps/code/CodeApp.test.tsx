@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { CodeApp } from "./CodeApp";
 import { getInitialCodeState, useCodeStore } from "./codeStore";
-import { getAllFiles } from "./codeFiles";
+import { ALL_FILES } from "./codeFiles";
 import { tokenize } from "./highlight";
 
 describe("CodeApp", () => {
@@ -113,7 +113,7 @@ describe("CodeApp", () => {
 
 describe("tokenize", () => {
   it("is lossless for every bundled file", () => {
-    for (const file of getAllFiles()) {
+    for (const file of ALL_FILES) {
       const tokens = tokenize(file.content, file.language);
       expect(tokens.map((token) => token.text).join("")).toBe(file.content);
     }

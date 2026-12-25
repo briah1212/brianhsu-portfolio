@@ -12,7 +12,7 @@ import {
   type MotionValue,
 } from "framer-motion";
 import { APPS } from "@/components/mac/config/apps";
-import { useWindowStore } from "@/store/windowStore";
+import { hasMaximizedWindow, useWindowStore } from "@/store/windowStore";
 import type { AppConfig, AppId } from "@/types";
 import { DOCK_ICON_ATTRIBUTE, getDockIconCenter } from "./dockIcon";
 
@@ -203,9 +203,7 @@ export function Dock() {
   const dockVisible = useWindowStore((s) => s.dockVisible);
   const setDockVisible = useWindowStore((s) => s.setDockVisible);
 
-  const hasMaximizedWindow = windows.some(
-    (w) => w.isMaximized && !w.isMinimized
-  );
+  const isCovered = hasMaximizedWindow(windows);
 
   const clearHideTimeout = useCallback(() => {
     if (hideTimeoutRef.current !== null) {
@@ -224,7 +222,7 @@ export function Dock() {
   }, []);
 
   const scheduleHide = useCallback(() => {
-    if (!hasMaximizedWindow) return;
+    if (!isCovered) return;
     if (dockPointerDownRef.current) return;
     const y = lastPointerYRef.current;
     if (y !== null && isInRevealProximity(y)) return;
@@ -238,7 +236,7 @@ export function Dock() {
       }
     }, HIDE_DELAY_MS);
   }, [
-    hasMaximizedWindow,
+    isCovered,
     clearHideTimeout,
     setDockVisible,
     isInRevealProximity,
@@ -320,13 +318,13 @@ export function Dock() {
   }, [clearHideTimeout]);
 
   useEffect(() => {
-    if (!hasMaximizedWindow && !dockVisible) {
+    if (!isCovered && !dockVisible) {
       setDockVisible(true);
     }
-  }, [hasMaximizedWindow, dockVisible, setDockVisible]);
+  }, [isCovered, dockVisible, setDockVisible]);
 
   useEffect(() => {
-    if (!hasMaximizedWindow) return;
+    if (!isCovered) return;
 
     const handlePointerMove = (e: PointerEvent) => {
       lastPointerYRef.current = e.clientY;
@@ -340,9 +338,9 @@ export function Dock() {
     });
     return () =>
       globalThis.removeEventListener("pointermove", handlePointerMove);
-  }, [hasMaximizedWindow, isInRevealProximity, showDock]);
+  }, [isCovered, isInRevealProximity, showDock]);
 
-  const revealZoneActive = hasMaximizedWindow;
+  const revealZoneActive = isCovered;
   const showRevealHint = revealZoneActive && !dockVisible;
   const revealZoneHeight = getRevealProximityPx();
 

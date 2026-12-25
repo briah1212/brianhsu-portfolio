@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import {
   motion,
   AnimatePresence,
@@ -15,7 +15,6 @@ import { getDockIconCenter } from "@/components/mac/shell/dockIcon";
 import { AppContainer } from "@/components/mac/apps/AppContainer";
 import { WindowResizeHandles } from "./WindowResizeHandles";
 import {
-  getEffectiveDockArea,
   getMaximizedWindowBounds,
   getWindowBoundsTarget,
   MENU_BAR_HEIGHT,
@@ -33,67 +32,47 @@ const MAXIMIZE_SPRING: Transition = {
 /** How small a window is when it goes into its dock icon. */
 const IN_DOCK = { scaleX: 0.06, scaleY: 0.03 };
 
-interface WindowProps {
-  window: WindowState;
-}
+type Rect = Pick<WindowState, "x" | "y" | "width" | "height">;
 
-export function Window({ window: win }: WindowProps) {
+/**
+ * While a window is dragged or resized it moves by its motion values alone, and
+ * the store hears about it once, at the end. So nothing else on the desktop
+ * renders on the way.
+ */
+const Window = memo(function Window({ window: win }: { window: WindowState }) {
+  // These never change, so there is nothing to subscribe to.
   const {
     focusWindow,
     closeWindow,
     minimizeWindow,
     toggleMaximizeWindow,
     updateWindow,
-    activeWindowId,
-    theme,
-  } = useWindowStore();
+    commitRestoreBounds,
+  } = useWindowStore.getState();
+  const isActive = useWindowStore((s) => s.activeWindowId === win.id);
   const reduceMotion = useReducedMotion();
 
-  const effectiveDockArea = getEffectiveDockArea();
-
-  const isActive = activeWindowId === win.id;
   const config = getAppConfig(win.appId);
+  const canResize = config?.resizable !== false;
   const title = getWindowTitle(win);
-  const winRectRef = useRef({ x: win.x, y: win.y, width: win.width, height: win.height });
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
   const [isViewportSync, setIsViewportSync] = useState(false);
   const [isAnimatingBounds, setIsAnimatingBounds] = useState(false);
-  const dragStart = useRef({ x: 0, y: 0, winX: 0, winY: 0 });
-  const dragSizeRef = useRef({ width: win.width, height: win.height });
-  const dragRafRef = useRef<number | null>(null);
-  const pendingDrag = useRef<{ x: number; y: number } | null>(null);
   const boundsLeft = useMotionValue(win.x);
   const boundsTop = useMotionValue(win.y);
   const boundsWidth = useMotionValue(win.width);
   const boundsHeight = useMotionValue(win.height);
   const boundsRadius = useMotionValue(win.isMaximized ? 0 : 12);
-  const winIdRef = useRef(win.id);
 
-  const isRestoring =
-    !win.isMaximized && win.preMaximizeBounds !== undefined;
-
-  // Keep the latest id and rect in refs for event handlers and async
-  // animation callbacks. Written in a layout effect, not during render.
-  useLayoutEffect(() => {
-    winIdRef.current = win.id;
-    winRectRef.current = isRestoring
-      ? {
-          x: win.preMaximizeBounds!.x,
-          y: win.preMaximizeBounds!.y,
-          width: win.preMaximizeBounds!.width,
-          height: win.preMaximizeBounds!.height,
-        }
-      : { x: win.x, y: win.y, width: win.width, height: win.height };
-  });
+  const isRestoring = !win.isMaximized && win.preMaximizeBounds !== undefined;
 
   useEffect(() => {
     if (!win.isMaximized) return;
 
     const syncMaximizedBounds = () => {
       setIsViewportSync(true);
-      const area = getEffectiveDockArea();
-      updateWindow(win.id, getMaximizedWindowBounds(undefined, undefined, area));
+      updateWindow(win.id, getMaximizedWindowBounds());
     };
 
     globalThis.addEventListener("resize", syncMaximizedBounds);
@@ -107,7 +86,7 @@ export function Window({ window: win }: WindowProps) {
   }, [isViewportSync, win.x, win.y, win.width, win.height]);
 
   useEffect(() => {
-    const targets = getWindowBoundsTarget(win, effectiveDockArea);
+    const targets = getWindowBoundsTarget(win);
     const isMaximizeTransition = win.isMaximized || isRestoring;
     const instant =
       isDragging || isResizing || isViewportSync || Boolean(reduceMotion);
@@ -119,7 +98,7 @@ export function Window({ window: win }: WindowProps) {
       boundsHeight.jump(targets.height);
       boundsRadius.jump(targets.radius);
       // Without an animation to wait for, the restored size counts right away.
-      if (isRestoring) useWindowStore.getState().commitRestoreBounds(win.id);
+      if (isRestoring) commitRestoreBounds(win.id);
       return;
     }
 
@@ -143,10 +122,11 @@ export function Window({ window: win }: WindowProps) {
       if (cancelled) return;
 
       if (isMaximizeTransition) {
-        const state = useWindowStore.getState();
-        const current = state.windows.find((w) => w.id === winIdRef.current);
+        const current = useWindowStore
+          .getState()
+          .windows.find((w) => w.id === win.id);
         if (current && !current.isMaximized && current.preMaximizeBounds) {
-          state.commitRestoreBounds(winIdRef.current);
+          commitRestoreBounds(win.id);
         }
         setIsAnimatingBounds(false);
       }
@@ -173,7 +153,6 @@ export function Window({ window: win }: WindowProps) {
     isResizing,
     isViewportSync,
     reduceMotion,
-    effectiveDockArea,
     boundsLeft,
     boundsTop,
     boundsWidth,
@@ -181,116 +160,56 @@ export function Window({ window: win }: WindowProps) {
     boundsRadius,
   ]);
 
-  const flushDrag = useCallback(() => {
-    dragRafRef.current = null;
-    if (pendingDrag.current) {
-      updateWindow(win.id, pendingDrag.current);
-      pendingDrag.current = null;
-    }
-  }, [updateWindow, win.id]);
+  const moveTo = ({ x, y, width, height }: Partial<Rect>) => {
+    if (x !== undefined) boundsLeft.jump(x);
+    if (y !== undefined) boundsTop.jump(y);
+    if (width !== undefined) boundsWidth.jump(width);
+    if (height !== undefined) boundsHeight.jump(height);
+  };
 
-  const handleDragStart = useCallback(
-    (e: React.PointerEvent) => {
-      if (isResizing || isAnimatingBounds) return;
-      if ((e.target as Element).closest(".title-bar-controls")) return;
+  const saveBounds = () =>
+    updateWindow(win.id, {
+      x: boundsLeft.get(),
+      y: boundsTop.get(),
+      width: boundsWidth.get(),
+      height: boundsHeight.get(),
+    });
 
-      if (win.isMaximized) {
-        focusWindow(win.id);
-        return;
-      }
+  const handleDragStart = (e: React.PointerEvent) => {
+    if (isResizing || isAnimatingBounds || win.isMaximized) return;
 
-      e.preventDefault();
-      focusWindow(win.id);
-      setIsDragging(true);
-      dragSizeRef.current = { width: win.width, height: win.height };
-      dragStart.current = {
-        x: e.clientX,
-        y: e.clientY,
-        winX: win.x,
-        winY: win.y,
-      };
+    e.preventDefault();
+    setIsDragging(true);
+    const start = { x: e.clientX, y: e.clientY };
 
-      const onPointerMove = (ev: PointerEvent) => {
-        const dx = ev.clientX - dragStart.current.x;
-        const dy = ev.clientY - dragStart.current.y;
-        const { width, height } = dragSizeRef.current;
-        const maxX = globalThis.innerWidth - width;
-        const maxY = globalThis.innerHeight - height - effectiveDockArea;
-        pendingDrag.current = {
-          x: Math.max(0, Math.min(maxX, dragStart.current.winX + dx)),
-          y: Math.max(MENU_BAR_HEIGHT, Math.min(maxY, dragStart.current.winY + dy)),
-        };
-        if (dragRafRef.current === null) {
-          dragRafRef.current = requestAnimationFrame(flushDrag);
-        }
-      };
+    const onPointerMove = (ev: PointerEvent) => {
+      const maxX = globalThis.innerWidth - win.width;
+      const maxY = globalThis.innerHeight - win.height;
+      moveTo({
+        x: Math.max(0, Math.min(maxX, win.x + ev.clientX - start.x)),
+        y: Math.max(
+          MENU_BAR_HEIGHT,
+          Math.min(maxY, win.y + ev.clientY - start.y),
+        ),
+      });
+    };
 
-      const onPointerUp = () => {
-        document.removeEventListener("pointermove", onPointerMove);
-        document.removeEventListener("pointerup", onPointerUp);
-        document.removeEventListener("pointercancel", onPointerUp);
-        if (dragRafRef.current !== null) {
-          cancelAnimationFrame(dragRafRef.current);
-          dragRafRef.current = null;
-        }
-        if (pendingDrag.current) {
-          updateWindow(win.id, pendingDrag.current);
-          pendingDrag.current = null;
-        }
-        setIsDragging(false);
-      };
+    const onPointerUp = () => {
+      document.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("pointerup", onPointerUp);
+      document.removeEventListener("pointercancel", onPointerUp);
+      saveBounds();
+      setIsDragging(false);
+    };
 
-      document.addEventListener("pointermove", onPointerMove);
-      document.addEventListener("pointerup", onPointerUp);
-      document.addEventListener("pointercancel", onPointerUp);
-    },
-    [
-      win.isMaximized,
-      isAnimatingBounds,
-      isResizing,
-      focusWindow,
-      win.x,
-      win.y,
-      win.width,
-      win.height,
-      win.id,
-      updateWindow,
-      flushDrag,
-      effectiveDockArea,
-    ]
-  );
+    document.addEventListener("pointermove", onPointerMove);
+    document.addEventListener("pointerup", onPointerUp);
+    document.addEventListener("pointercancel", onPointerUp);
+  };
 
-  const handleToggleMaximize = useCallback(
-    (e: React.MouseEvent) => {
-      e.stopPropagation();
-      // Prevent maximize if window is not resizable
-      if (config?.resizable === false) return;
-      toggleMaximizeWindow(win.id);
-    },
-    [toggleMaximizeWindow, win.id, config?.resizable]
-  );
-
-  // Double-clicking the title bar zooms/unzooms, matching the green button.
-  const handleTitleBarDoubleClick = useCallback(
-    (e: React.MouseEvent) => {
-      // Ignore double-clicks on the traffic-light controls
-      if ((e.target as Element).closest(".title-bar-controls")) return;
-      if (config?.resizable === false) return;
-      toggleMaximizeWindow(win.id);
-    },
-    [toggleMaximizeWindow, win.id, config?.resizable]
-  );
-
-  const getWindowRect = useCallback(() => winRectRef.current, []);
-
-  const handleResize = useCallback(
-    (updates: { x: number; y: number; width: number; height: number }) => {
-      // Prevent resize if window is not resizable
-      if (config?.resizable === false) return;
-      updateWindow(win.id, updates);
-    },
-    [updateWindow, win.id, config?.resizable]
-  );
+  const handleToggleMaximize = () => {
+    if (canResize) toggleMaximizeWindow(win.id);
+  };
 
   // A minimized window stays in the page, out of sight, so nothing typed or
   // drawn in it is lost.
@@ -299,13 +218,9 @@ export function Window({ window: win }: WindowProps) {
       aria-label={`${title} window`}
       className={`window absolute flex flex-col ${
         config?.isBare ? "window-bare" : "overflow-hidden"
-      } ${
-        theme === "dark" ? "window-dark" : "window-light"
       } ${isActive ? "window-active" : "window-inactive"} ${
         isResizing ? "window-resizing" : ""
-      } ${isDragging ? "window-dragging" : ""} ${
-        win.isMaximized ? "window-maximized" : ""
-      }`}
+      } ${isDragging ? "window-dragging" : ""}`}
       style={{
         left: boundsLeft,
         top: boundsTop,
@@ -314,7 +229,7 @@ export function Window({ window: win }: WindowProps) {
         borderRadius: boundsRadius,
         zIndex: win.zIndex,
         transformOrigin: win.origin
-          ? `${win.origin.x - win.x}px ${win.origin.y - win.y}px`
+          ? `${win.origin.x - boundsLeft.get()}px ${win.origin.y - boundsTop.get()}px`
           : "center",
       }}
       initial={
@@ -353,30 +268,26 @@ export function Window({ window: win }: WindowProps) {
         }
       }}
       onPointerDown={() => focusWindow(win.id)}
-      layout={false}
     >
       <div
         className="title-bar relative flex h-9 shrink-0 cursor-default select-none items-center gap-2 px-3"
         onPointerDown={handleDragStart}
-        onDoubleClick={handleTitleBarDoubleClick}
+        onDoubleClick={handleToggleMaximize}
       >
         <div
           className="title-bar-controls pointer-events-auto absolute left-3 top-1/2 z-30 flex -translate-y-1/2 items-center gap-1.5"
           onPointerDown={(e) => e.stopPropagation()}
+          onDoubleClick={(e) => e.stopPropagation()}
+          // No click sparks over the buttons.
+          onClick={(e) => e.stopPropagation()}
         >
           <button
-            onClick={(e) => {
-              e.stopPropagation();
-              closeWindow(win.id);
-            }}
+            onClick={() => closeWindow(win.id)}
             className="traffic-light traffic-close"
             aria-label={`Close ${title}`}
           />
           <button
-            onClick={(e) => {
-              e.stopPropagation();
-              minimizeWindow(win.id, getDockIconCenter(win.appId));
-            }}
+            onClick={() => minimizeWindow(win.id, getDockIconCenter(win.appId))}
             className="traffic-light traffic-minimize"
             aria-label={`Minimize ${title}`}
           />
@@ -384,10 +295,10 @@ export function Window({ window: win }: WindowProps) {
             onClick={handleToggleMaximize}
             className={`traffic-light traffic-maximize ${
               win.isMaximized ? "traffic-maximize-active" : ""
-            } ${config?.resizable === false ? "opacity-30 cursor-not-allowed" : ""}`}
+            } ${canResize ? "" : "opacity-30 cursor-not-allowed"}`}
             aria-label={`${win.isMaximized ? "Restore" : "Maximize"} ${title}`}
             aria-pressed={win.isMaximized}
-            disabled={config?.resizable === false}
+            disabled={!canResize}
           />
         </div>
         <div className="w-[52px] shrink-0" />
@@ -403,19 +314,23 @@ export function Window({ window: win }: WindowProps) {
         <AppContainer window={win} />
       </div>
 
-      <WindowResizeHandles
-        windowId={win.id}
-        disabled={win.isMaximized || isAnimatingBounds || isRestoring || config?.resizable === false}
-        dockArea={effectiveDockArea}
-        onFocus={() => focusWindow(win.id)}
-        onResizeStart={() => setIsResizing(true)}
-        onResizeEnd={() => setIsResizing(false)}
-        onResize={handleResize}
-        getWindowRect={getWindowRect}
-      />
+      {canResize && !win.isMaximized && !isAnimatingBounds && !isRestoring && (
+        <WindowResizeHandles
+          rect={win}
+          onStart={() => {
+            focusWindow(win.id);
+            setIsResizing(true);
+          }}
+          onResize={moveTo}
+          onEnd={() => {
+            saveBounds();
+            setIsResizing(false);
+          }}
+        />
+      )}
     </motion.section>
   );
-}
+});
 
 export function WindowManager() {
   const windows = useWindowStore((s) => s.windows);

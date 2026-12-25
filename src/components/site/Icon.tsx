@@ -1,5 +1,5 @@
 /** 24x24 stroke icons drawn for the site. One path each. */
-export const ICON_PATHS = {
+const ICON_PATHS = {
   arrow: "M5 12h14M13 6l6 6-6 6",
   back: "M19 12H5M11 6l-6 6 6 6",
   bolt: "M13 2L5 13h6l-1 9 8-12h-6z",
@@ -7,7 +7,6 @@ export const ICON_PATHS = {
   cap: "M2 9l10-5 10 5-10 5zM6 11.5V16c3 2.5 9 2.5 12 0v-4.5M22 9v6",
   chip: "M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4",
   clock: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 7v5l3 2",
-  close: "M6 6l12 12M18 6L6 18",
   code: "M8 6l-6 6 6 6M16 6l6 6-6 6",
   copy: "M8 8h12v12H8zM4 16V4h12",
   db: "M4 6a8 3 0 1 0 16 0a8 3 0 1 0-16 0M4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0",

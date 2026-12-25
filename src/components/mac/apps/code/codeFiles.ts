@@ -327,10 +327,13 @@ export const CODE_PROJECT: CodeFolder = {
   ],
 };
 
-export function getAllFiles(node: CodeNode = CODE_PROJECT): CodeFile[] {
+function listFiles(node: CodeNode): CodeFile[] {
   if (node.type === "file") return [node];
-  return node.children.flatMap((child) => getAllFiles(child));
+  return node.children.flatMap(listFiles);
 }
+
+export const ALL_FILES: readonly CodeFile[] = listFiles(CODE_PROJECT);
+const FILES_BY_PATH = new Map(ALL_FILES.map((file) => [file.path, file]));
 
 export function getAllFolders(node: CodeNode = CODE_PROJECT): CodeFolder[] {
   if (node.type === "file") return [];
@@ -339,5 +342,5 @@ export function getAllFolders(node: CodeNode = CODE_PROJECT): CodeFolder[] {
 }
 
 export function getFile(path: string): CodeFile | undefined {
-  return getAllFiles().find((file) => file.path === path);
+  return FILES_BY_PATH.get(path);
 }

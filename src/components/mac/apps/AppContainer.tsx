@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentType } from "react";
+import { memo, type ComponentType } from "react";
 import dynamic from "next/dynamic";
 import type { AppId, WindowState } from "@/types";
 import { AboutApp } from "./AboutApp";
@@ -17,7 +17,9 @@ const APP_CONTENT: Record<AppId, ComponentType<AppProps>> = {
   about: AboutApp,
   projects: dynamic(() => import("./FinderApp").then((m) => m.FinderApp)),
   contact: dynamic(() => import("./ContactApp").then((m) => m.ContactApp)),
-  terminal: dynamic(() => import("./terminal/TerminalApp").then((m) => m.TerminalApp)),
+  terminal: dynamic(() =>
+    import("./terminal/TerminalApp").then((m) => m.TerminalApp),
+  ),
   code: dynamic(() => import("./code/CodeApp").then((m) => m.CodeApp)),
   calculator: dynamic(() =>
     import("./CalculatorApp").then((m) => m.CalculatorApp),
@@ -31,7 +33,7 @@ const APP_CONTENT: Record<AppId, ComponentType<AppProps>> = {
   brain: dynamic(() => import("./viewer/ViewerApp").then((m) => m.ViewerApp)),
 };
 
-export function AppContainer({ window }: AppProps) {
+export const AppContainer = memo(function AppContainer({ window }: AppProps) {
   const Content = APP_CONTENT[window.appId];
   return <Content window={window} />;
-}
+});

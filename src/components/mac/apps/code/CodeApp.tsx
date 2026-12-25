@@ -1,280 +1,34 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import {
   Bell,
-  ChevronDown,
   ChevronRight,
-  FileCode,
-  FileJson,
-  FileText,
   Files,
-  Folder,
-  FolderOpen,
   GitBranch,
-  Hash,
   Moon,
   RefreshCw,
   Search,
   SquareTerminal,
   Sun,
-  Undo2,
   X,
 } from "lucide-react";
+import { useShallow } from "zustand/react/shallow";
 import { useWindowStore } from "@/store/windowStore";
+import { ALL_FILES, getFile, PROJECT_NAME } from "./codeFiles";
 import {
-  CODE_PROJECT,
-  PROJECT_NAME,
-  getAllFiles,
-  getFile,
-  type CodeFile,
-  type CodeLanguage,
-  type CodeNode,
-} from "./codeFiles";
-import { LANGUAGE_LABELS } from "./highlight";
-import { isDirty, isModified, useCodeStore, type SidebarView } from "./codeStore";
-import { Editor, type CursorPosition } from "./Editor";
+  isChanged,
+  isDirty,
+  useCodeStore,
+  type SidebarView,
+} from "./codeStore";
 import { CodeTerminal } from "./CodeTerminal";
-
-const FILE_ICONS: Record<
-  CodeLanguage,
-  { Icon: typeof FileText; color: string }
-> = {
-  json: { Icon: FileJson, color: "#fbbf24" },
-  python: { Icon: FileCode, color: "#38bdf8" },
-  html: { Icon: FileCode, color: "#fb923c" },
-  css: { Icon: Hash, color: "#a78bfa" },
-  markdown: { Icon: FileText, color: "#60a5fa" },
-  plain: { Icon: FileText, color: "#9ca3af" },
-};
-
-function FileIcon({ language }: { language: CodeLanguage }) {
-  const { Icon, color } = FILE_ICONS[language];
-  return <Icon size={14} style={{ color }} aria-hidden />;
-}
-
-/* ── Explorer ── */
-
-interface ExplorerNodeProps {
-  node: CodeNode;
-  depth: number;
-}
-
-function ExplorerNode({ node, depth }: ExplorerNodeProps) {
-  const expanded = useCodeStore((s) => s.expandedFolders[node.path]);
-  const activePath = useCodeStore((s) => s.activePath);
-  const dirty = useCodeStore((s) =>
-    node.type === "file" ? isDirty(s, node.path) : false
-  );
-  const toggleFolder = useCodeStore((s) => s.toggleFolder);
-  const openFile = useCodeStore((s) => s.openFile);
-
-  const indent = { paddingLeft: 10 + depth * 14 };
-
-  if (node.type === "folder") {
-    return (
-      <>
-        <button
-          className="code-tree-row"
-          style={indent}
-          onClick={() => toggleFolder(node.path)}
-          aria-expanded={expanded}
-        >
-          {expanded ? (
-            <ChevronDown size={13} className="code-tree-chevron" aria-hidden />
-          ) : (
-            <ChevronRight size={13} className="code-tree-chevron" aria-hidden />
-          )}
-          {expanded ? (
-            <FolderOpen size={14} className="code-tree-folder" aria-hidden />
-          ) : (
-            <Folder size={14} className="code-tree-folder" aria-hidden />
-          )}
-          <span className="code-tree-label">{node.name}</span>
-        </button>
-        {expanded &&
-          node.children.map((child) => (
-            <ExplorerNode key={child.path} node={child} depth={depth + 1} />
-          ))}
-      </>
-    );
-  }
-
-  return (
-    <button
-      className={`code-tree-row ${
-        activePath === node.path ? "code-tree-row-active" : ""
-      }`}
-      style={indent}
-      onClick={() => openFile(node.path)}
-    >
-      <span className="code-tree-chevron-spacer" />
-      <FileIcon language={node.language} />
-      <span className="code-tree-label">
-        {node.name}
-        {dirty && <span className="code-tree-dirty" aria-label="unsaved" />}
-      </span>
-    </button>
-  );
-}
-
-function ExplorerView() {
-  return (
-    <div className="code-sidebar-body">
-      <p className="code-sidebar-heading">Explorer</p>
-      <p className="code-sidebar-project">{PROJECT_NAME.toUpperCase()}</p>
-      <div className="code-tree" role="tree">
-        {CODE_PROJECT.children.map((node) => (
-          <ExplorerNode key={node.path} node={node} depth={0} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* ── Search ── */
-
-interface SearchHit {
-  file: CodeFile;
-  line: number;
-  text: string;
-}
-
-function SearchView() {
-  const [query, setQuery] = useState("");
-  const buffers = useCodeStore((s) => s.buffers);
-  const openFile = useCodeStore((s) => s.openFile);
-
-  const hits = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    if (needle.length < 2) return [];
-    const results: SearchHit[] = [];
-    for (const file of getAllFiles()) {
-      const content = buffers[file.path] ?? file.content;
-      content.split("\n").forEach((text, index) => {
-        if (text.toLowerCase().includes(needle)) {
-          results.push({ file, line: index + 1, text: text.trim() });
-        }
-      });
-    }
-    return results.slice(0, 50);
-  }, [query, buffers]);
-
-  const grouped = useMemo(() => {
-    const byFile = new Map<string, SearchHit[]>();
-    for (const hit of hits) {
-      const list = byFile.get(hit.file.path) ?? [];
-      list.push(hit);
-      byFile.set(hit.file.path, list);
-    }
-    return byFile;
-  }, [hits]);
-
-  return (
-    <div className="code-sidebar-body">
-      <p className="code-sidebar-heading">Search</p>
-      <input
-        className="code-search-input"
-        placeholder="Search brian-hsu"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        spellCheck={false}
-        aria-label="Search files"
-      />
-      {query.trim().length >= 2 && (
-        <p className="code-search-count">
-          {hits.length === 0
-            ? "No results found."
-            : `${hits.length} result${hits.length === 1 ? "" : "s"} in ${grouped.size} file${grouped.size === 1 ? "" : "s"}`}
-        </p>
-      )}
-      <div className="code-search-results">
-        {[...grouped.entries()].map(([path, fileHits]) => (
-          <div key={path}>
-            <div className="code-search-file">
-              <FileIcon language={fileHits[0].file.language} />
-              <span className="code-tree-label">{fileHits[0].file.name}</span>
-              <span className="code-search-badge">{fileHits.length}</span>
-            </div>
-            {fileHits.map((hit, i) => (
-              <button
-                key={`${hit.line}-${i}`}
-                className="code-search-hit"
-                onClick={() => openFile(hit.file.path, hit.line)}
-                title={`${path}:${hit.line}`}
-              >
-                {hit.text || " "}
-              </button>
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* ── Source control ── */
-
-function SourceControlView() {
-  const buffers = useCodeStore((s) => s.buffers);
-  const saved = useCodeStore((s) => s.saved);
-  const original = useCodeStore((s) => s.original);
-  const openFile = useCodeStore((s) => s.openFile);
-  const revertFile = useCodeStore((s) => s.revertFile);
-
-  const changedPaths = useMemo(
-    () =>
-      getAllFiles()
-        .map((file) => file.path)
-        .filter(
-          (path) =>
-            buffers[path] !== saved[path] || saved[path] !== original[path]
-        ),
-    [buffers, saved, original]
-  );
-
-  return (
-    <div className="code-sidebar-body">
-      <p className="code-sidebar-heading">Source Control</p>
-      {changedPaths.length === 0 ? (
-        <p className="code-sidebar-empty">
-          No changes. Edit a file and save it, then it shows up here.
-        </p>
-      ) : (
-        <div className="code-tree">
-          {changedPaths.map((path) => {
-            const file = getFile(path);
-            if (!file) return null;
-            return (
-              <div key={path} className="code-scm-row">
-                <button
-                  className="code-tree-row code-scm-file"
-                  onClick={() => openFile(path)}
-                >
-                  <FileIcon language={file.language} />
-                  <span className="code-tree-label">{file.name}</span>
-                </button>
-                <span className="code-scm-badge" aria-label="modified">
-                  M
-                </span>
-                <button
-                  className="code-scm-discard"
-                  onClick={() => revertFile(path)}
-                  title="Discard changes"
-                  aria-label={`Discard changes in ${file.name}`}
-                >
-                  <Undo2 size={12} aria-hidden />
-                </button>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/* ── Main app ── */
+import { Editor, type CursorPosition } from "./Editor";
+import { ExplorerView } from "./ExplorerView";
+import { FileIcon } from "./FileIcon";
+import { LANGUAGE_LABELS } from "./highlight";
+import { SearchView } from "./SearchView";
+import { SourceControlView } from "./SourceControlView";
 
 export function CodeApp() {
   const openTabs = useCodeStore((s) => s.openTabs);
@@ -284,16 +38,13 @@ export function CodeApp() {
   const sidebarVisible = useCodeStore((s) => s.sidebarVisible);
   const panelVisible = useCodeStore((s) => s.panelVisible);
   const changeCount = useCodeStore(
-    (s) =>
-      getAllFiles().filter(
-        (file) => isModified(s, file.path) || isDirty(s, file.path)
-      ).length
+    (s) => ALL_FILES.filter((file) => isChanged(s, file.path)).length,
   );
   const activeDirty = useCodeStore((s) =>
     s.activePath ? isDirty(s, s.activePath) : false
   );
-  const dirtyByTab = useCodeStore((s) =>
-    s.openTabs.map((tab) => isDirty(s, tab)).join(",")
+  const dirtyTabs = useCodeStore(
+    useShallow((s) => s.openTabs.filter((tab) => isDirty(s, tab))),
   );
 
   const setActivePath = useCodeStore((s) => s.setActivePath);
@@ -310,7 +61,6 @@ export function CodeApp() {
   const [cursor, setCursor] = useState<CursorPosition>({ line: 1, col: 1 });
 
   const activeFile = activePath ? getFile(activePath) : undefined;
-  const dirtyFlags = dirtyByTab.split(",");
 
   const handleShortcuts = useCallback(
     (event: React.KeyboardEvent) => {
@@ -399,10 +149,10 @@ export function CodeApp() {
         <div className="code-editor-col">
           {openTabs.length > 0 && (
             <div className="code-tabs" role="tablist">
-              {openTabs.map((tab, index) => {
+              {openTabs.map((tab) => {
                 const file = getFile(tab);
                 if (!file) return null;
-                const dirty = dirtyFlags[index] === "true";
+                const dirty = dirtyTabs.includes(tab);
                 return (
                   <div
                     key={tab}
