@@ -37,12 +37,16 @@ test("the laptop itself opens the Mac too, from the keyboard", async ({
 });
 
 test("less motion goes straight to the desktop", async ({ page }) => {
+  const requests: string[] = [];
+  page.on("request", (request) => requests.push(request.url()));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await step(page).click();
   await page.waitForURL("/mac");
   await expect(home(page)).toBeVisible();
   await expect(boot(page)).toHaveCount(0);
+  // Pictures it would never show.
+  expect(requests.filter((url) => /laptop-(front|lid)/.test(url))).toEqual([]);
 });
 
 test("someone who picked the light theme stays in the light", async ({

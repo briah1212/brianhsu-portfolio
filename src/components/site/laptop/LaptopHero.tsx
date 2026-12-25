@@ -69,7 +69,11 @@ export function LaptopHero() {
   // Still here after a while: the Mac can't be reached, so show Home again.
   useEffect(() => {
     if (zoom !== "leaving") return;
-    const timer = setTimeout(() => setZoom("off"), GIVE_UP_MS);
+    const timer = setTimeout(() => {
+      // Or it could still pull someone away from Home later.
+      window.stop();
+      setZoom("off");
+    }, GIVE_UP_MS);
     return () => clearTimeout(timer);
   }, [zoom]);
 
