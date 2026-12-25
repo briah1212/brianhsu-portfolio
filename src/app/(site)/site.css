@@ -146,6 +146,17 @@
   animation: laptop-open-shown 1.6s linear both;
 }
 
+/* Held at the start until the lid's pictures are there. */
+.laptop-waits {
+  animation-play-state: paused;
+}
+
+@media (scripting: none) {
+  .laptop-waits {
+    animation-play-state: running;
+  }
+}
+
 @keyframes laptop-lid {
   from {
     background-position: 0 0;

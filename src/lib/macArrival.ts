@@ -8,6 +8,8 @@
 export const DARK_WALLPAPER =
   "linear-gradient(145deg, #0f0c29 0%, #1a1a2e 35%, #16213e 70%, #0f3460 100%)";
 
+export const MAC_PATH = "/mac";
+
 const KEY = "from-laptop";
 
 export function announceArrival(): void {

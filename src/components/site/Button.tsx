@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { Icon, type IconName } from "./Icon";
 
-interface ButtonProps {
-  /** Without one, it is a button that submits its form. */
-  href?: string;
+/** A link, or the button that submits its form. */
+type ButtonProps = ({ href: string } | { href?: never; type: "submit" }) & {
   children: React.ReactNode;
   tone?: "primary" | "plain";
   icon?: IconName | null;
-}
+};
 
 /** The large pill link. A back arrow goes before the label, any other icon after. */
 export function Button({

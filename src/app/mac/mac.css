@@ -296,6 +296,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  [data-arrival="laptop"] .desktop,
   .home-mascot,
   .clipboard-picker {
     animation: none;

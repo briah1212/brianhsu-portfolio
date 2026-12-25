@@ -53,6 +53,32 @@ test("the zoom still ends when its picture never arrives", async ({ page }) => {
   await expect(home(page)).toBeVisible();
 });
 
+test("the lid waits for its pictures, and opens without them", async ({
+  page,
+}) => {
+  const lid = page.locator(".laptop-lid");
+  const isShown = (selector: string) =>
+    page.locator(selector).evaluate((el) => getComputedStyle(el).opacity);
+  let send = () => {};
+  await page.route("**/laptop-lid.webp", async (route) => {
+    await new Promise<void>((resolve) => (send = resolve));
+    await route.continue();
+  });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(2000);
+  expect(await isShown(".laptop-lid")).toBe("1");
+  await expect(lid).toHaveCSS("background-position", /^0(px|%) 0(px|%)$/);
+  send();
+  await expect(lid).toHaveCSS("background-position", /^100% 0(px|%)$/);
+  await expect.poll(() => isShown(".laptop-open")).toBe("1");
+
+  await page.unroute("**/laptop-lid.webp");
+  await page.route("**/laptop-lid.webp", (route) => route.abort());
+  await page.goto("/");
+  await expect(lid).toHaveCount(0);
+  await expect.poll(() => isShown("img[src='/site/laptop.webp']")).toBe("1");
+});
+
 test("Home loads nothing of the Mac until someone goes near the laptop", async ({
   page,
 }) => {

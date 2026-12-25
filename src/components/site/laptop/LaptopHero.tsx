@@ -1,19 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { preload } from "react-dom";
 import { Icon } from "@/components/site/Icon";
-import { announceArrival } from "@/lib/macArrival";
+import { announceArrival, MAC_PATH } from "@/lib/macArrival";
 import { PHONE_QUERY } from "@/lib/phone";
 import { PhoneDialog } from "./PhoneDialog";
 import { prepareMac } from "./prepareMac";
 import { Zoom } from "./Zoom";
 
-const MAC = "/mac";
 /** The lid opening, as 14 pictures side by side. */
 const LID = "/site/laptop-lid.webp";
 /** The longest the page stays dark waiting for the zoom's picture. */
 const MAX_WAIT_MS = 1200;
+/** After this long without the lid's pictures, the laptop is just open. */
+const MAX_LID_WAIT_MS = 4000;
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
 /** The mat under the laptop, in the laptop picture's own coordinates. */
 const MAT =
@@ -28,8 +29,28 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  */
 export function LaptopHero() {
   const [zoom, setZoom] = useState<"off" | "loading" | "running">("off");
+  const [lid, setLid] = useState<"closed" | "opening" | "open">("closed");
   const phoneDialog = useRef<HTMLDialogElement>(null);
-  preload(LID, { as: "image" });
+
+  // The lid waits for its pictures, or it would open unseen.
+  useEffect(() => {
+    if (matches(REDUCED_MOTION)) return;
+    let isGone = false;
+    const pictures = new Image();
+    pictures.src = LID;
+    const settle = (next: "opening" | "open") => {
+      if (!isGone) setLid((now) => (now === "closed" ? next : now));
+    };
+    pictures.decode().then(
+      () => settle("opening"),
+      () => settle("open"),
+    );
+    const timer = setTimeout(() => settle("open"), MAX_LID_WAIT_MS);
+    return () => {
+      isGone = true;
+      clearTimeout(timer);
+    };
+  }, []);
 
   // Going back from the Mac can bring this page back as it was left.
   useEffect(() => {
@@ -54,7 +75,7 @@ export function LaptopHero() {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
       return;
     }
-    if (matches("(prefers-reduced-motion: reduce)")) {
+    if (matches(REDUCED_MOTION)) {
       announceArrival();
       return;
     }
@@ -67,14 +88,22 @@ export function LaptopHero() {
 
   // The Mac has its own root layout, so this is a full page load, not a Link.
   const door = {
-    href: MAC,
+    href: MAC_PATH,
     onPointerEnter: goNear,
     onFocus: goNear,
     onClick: stepInside,
   };
 
+  const waits = lid === "closed" ? "laptop-waits" : "";
+
   return (
     <>
+      <link
+        rel="preload"
+        as="image"
+        href={LID}
+        media="(prefers-reduced-motion: no-preference)"
+      />
       <a
         {...door}
         aria-label="Step inside the laptop"
@@ -99,24 +128,26 @@ export function LaptopHero() {
           <path d={MAT} fill="url(#mat-dots)" />
         </svg>
         <div className="absolute left-0 top-0 aspect-[1500/1204] w-full animate-bob">
-          <div
-            aria-hidden="true"
-            className="laptop-lid absolute inset-0"
-            style={{ backgroundImage: `url(${LID})` }}
-          />
+          {lid !== "open" && (
+            <div
+              aria-hidden="true"
+              className={`laptop-lid ${waits} absolute inset-0 motion-reduce:hidden`}
+              style={{ backgroundImage: `url(${LID})` }}
+            />
+          )}
           <img
             src="/site/laptop.webp"
             alt=""
             width={1500}
             height={1204}
             fetchPriority="high"
-            className="laptop-open absolute inset-0 size-full"
+            className={`${lid === "open" ? "" : "laptop-open"} ${waits} absolute inset-0 size-full`}
           />
         </div>
       </a>
       <a
         {...door}
-        className="press flex min-h-[46px] animate-pop items-center gap-2.5 rounded-full border-2 border-navy bg-white px-5 py-2 text-[15px] font-semibold shadow-pill [animation-delay:1.5s] [animation-timing-function:cubic-bezier(0.34,1.6,0.64,1)]"
+        className={`${waits} press flex min-h-[46px] animate-pop items-center gap-2.5 rounded-full border-2 border-navy bg-white px-5 py-2 text-[15px] font-semibold shadow-pill [animation-delay:1.5s] [animation-timing-function:cubic-bezier(0.34,1.6,0.64,1)]`}
       >
         <Icon name="laptop" size={18} />
         Click the laptop to step inside
@@ -126,9 +157,7 @@ export function LaptopHero() {
           isReady={zoom === "running"}
           onEnd={() => {
             announceArrival();
-            // The router would fetch the page once more before it leaves.
-            // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-            window.location.assign(MAC);
+            window.location.assign(MAC_PATH);
           }}
         />
       )}

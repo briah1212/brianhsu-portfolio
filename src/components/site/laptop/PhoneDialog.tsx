@@ -1,6 +1,7 @@
 import type { RefObject } from "react";
 import { Button } from "@/components/site/Button";
 import { Icon } from "@/components/site/Icon";
+import { PHONE_MESSAGE } from "@/lib/phone";
 
 /** What the laptop opens on a phone, where the Mac doesn't fit. */
 export function PhoneDialog({
@@ -24,10 +25,12 @@ export function PhoneDialog({
       >
         <Icon name="laptop" size={44} strokeWidth={1.8} />
         <h2 id="phone-dialog-title" className="text-[26px] leading-tight">
-          Open this on a computer
+          {PHONE_MESSAGE.title}
         </h2>
-        <p>My Mac needs a wider screen than this one.</p>
-        <Button icon={null}>Got it</Button>
+        <p>{PHONE_MESSAGE.body}</p>
+        <Button type="submit" icon={null}>
+          Got it
+        </Button>
       </form>
     </dialog>
   );
