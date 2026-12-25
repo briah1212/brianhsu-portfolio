@@ -75,7 +75,7 @@ docker-compose up
 **What reloads automatically:**
 - `src/**/*.tsx` - React components
 - `src/**/*.ts` - TypeScript files
-- `src/app/globals.css` - Styles
+- `src/app/(site)/site.css`, `src/app/mac/mac.css` - Styles
 - `public/*` - Static assets
 
 ### 2. Test Production Build
@@ -146,7 +146,7 @@ npm run build
    **Tab Completion:**
    - Open Terminal app
    - Type `hel` + Tab → should complete to `help`
-   - Type `open hp` + Tab → should complete to `open hpc-cluster`
+   - Type `open nu` + Tab → should complete to `open nudge`
    - Type `cd w` + Tab → should complete to `cd work`
 
    **Command History:**
@@ -160,7 +160,7 @@ npm run build
    ls folders          # List categories
    ls projects         # List all projects
    cd work             # Open Work folder
-   cat hpc-cluster     # Preview project
+   cat nudge           # Preview project
    neofetch            # ASCII art + info
    changelog           # Version history
    pwd                 # Current directory
@@ -343,7 +343,7 @@ ssh -L 3000:localhost:3000 <user>@<ssh-host>
 # 3. Open browser: http://localhost:3000
 
 # 4. Edit code on SSH machine (vim/nano/VSCode Remote)
-vim src/components/apps/TerminalApp.tsx
+vim src/components/mac/apps/terminal/TerminalApp.tsx
 
 # 5. See changes instantly in browser!
 

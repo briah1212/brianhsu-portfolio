@@ -1,10 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Remove "output: export" to enable API routes on Vercel
-  // Static export is only for GitHub Pages (which we're not using anymore)
   images: {
-    unoptimized: true,
+    // 90 keeps the thin lines in project covers sharp.
+    qualities: [75, 90],
   },
 };
 

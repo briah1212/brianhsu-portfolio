@@ -1,0 +1,60 @@
+import { operatingSystemsNote } from "@/content/notes/operating-systems";
+import type { Project } from "./types";
+
+export const operatingSystems: Project = {
+  slug: "operating-systems",
+  title: "Operating systems",
+  type: "academics",
+  year: "2026",
+  summary:
+    "A thread library, a memory pager and a file server, written in C++ in a team of three.",
+  tags: ["C++", "Linux", "Sockets"],
+  facts: {
+    role: "One of three on the team",
+    when: "Jan to Apr 2026",
+    with: "EECS 482, University of Michigan",
+    builtWith: "C++ on Linux",
+  },
+  parts: [
+    {
+      title: "Pizza delivery",
+      body: "Drivers and customers each run as a thread, and have to match up and finish a delivery. This was the solo project.",
+    },
+    {
+      title: "Thread library",
+      body: "Lets one program do many things at once.",
+    },
+    {
+      title: "Memory pager",
+      body: "Gives each program its own memory, and uses the disk when memory runs out.",
+    },
+    {
+      title: "File server",
+      body: "Lets many clients use one disk over the network.",
+    },
+  ],
+  sections: [
+    {
+      title: "What it was",
+      body: "EECS 482 has you build parts of an operating system: one that runs many threads, one that gives each program its own memory, and one that lets many clients share a disk.",
+    },
+    {
+      title: "What I did",
+      body: "For the thread library I wrote the ready queue, join and the interrupt handlers. For the pager I wrote test cases. For the file server I built the socket setup, the request parsing, and the helpers that create files and find free blocks.",
+    },
+    {
+      title: "The common thread",
+      body: "All three team projects are about sharing. Threads share the CPUs, programs share memory, and clients share a disk, and the system has to keep them out of each other's way. The course keeps solutions private, so there's no code here.",
+    },
+  ],
+  cover: {
+    src: "/projects/operating-systems/cover.webp",
+    alt: "Three stacked layers: threads, memory and files",
+  },
+  mac: {
+    id: "eecs482",
+    folder: "academics",
+    name: "EECS 482 Operating Systems",
+    note: operatingSystemsNote,
+  },
+};
