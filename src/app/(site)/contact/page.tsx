@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { Container } from "@/components/site/Container";
 import { Icon } from "@/components/site/Icon";
+import { Mascot } from "@/components/site/Mascot";
 import { CONTACT, PROFILE } from "@/content/profile";
 
 const INTRO = `Email is the best way to reach me. I'm in ${PROFILE.location}.`;
@@ -45,15 +45,7 @@ export default function ContactPage() {
           ))}
         </ul>
       </div>
-      <Image
-        src="/site/mascot.webp"
-        alt=""
-        width={600}
-        height={596}
-        sizes="320px"
-        preload
-        className="h-auto w-80 max-w-full flex-[0_1_320px] animate-bob"
-      />
+      <Mascot size={320} preload className="flex-[0_1_320px]" />
     </Container>
   );
 }

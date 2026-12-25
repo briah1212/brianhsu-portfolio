@@ -1,8 +1,8 @@
 export type ProjectType = "apps" | "research" | "academics";
 
 /**
- * One project. The website list, the project page, next and previous links,
- * the sitemap, the Mac and the chatbot all read from this.
+ * One project. The website list, the project page, next and previous links and
+ * the chatbot all read from this.
  */
 export interface Project {
   /** The address: /projects/<slug>. Also the name of its folder in public/projects. */

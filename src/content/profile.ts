@@ -1,6 +1,5 @@
-// Every fact about Brian on the site. The website, the Mac and the chatbot all
-// read from here, so a fact changed here changes everywhere. Every claim has to
-// match his current resume.
+// Every fact about Brian on the website and in the chatbot. Every claim has to
+// match his current resume. The Mac still reads the older copy in src/data.
 
 export const PROFILE = {
   name: "Brian Hsu",

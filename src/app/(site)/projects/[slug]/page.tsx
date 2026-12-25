@@ -12,6 +12,10 @@ import { PrevNext } from "@/components/site/PrevNext";
 import { getNeighbors, getProject, PROJECTS } from "@/content/projects";
 import { projectLabel } from "@/content/projects/labels";
 
+interface ProjectPageProps {
+  params: Promise<{ slug: string }>;
+}
+
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -20,7 +24,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({
   params,
-}: PageProps<"/projects/[slug]">): Promise<Metadata> {
+}: ProjectPageProps): Promise<Metadata> {
   const project = getProject((await params).slug);
   if (!project) return {};
   return { title: project.title, description: project.summary };
@@ -28,7 +32,7 @@ export async function generateMetadata({
 
 export default async function ProjectPage({
   params,
-}: PageProps<"/projects/[slug]">) {
+}: ProjectPageProps) {
   const project = getProject((await params).slug);
   if (!project) notFound();
 

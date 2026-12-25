@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Button } from "@/components/site/Button";
 import { Container } from "@/components/site/Container";
+import { Mascot } from "@/components/site/Mascot";
 import { Timeline } from "@/components/site/Timeline";
 import { CONTACT, EXPERIENCES, PROFILE, SKILLS } from "@/content/profile";
 
@@ -38,14 +39,7 @@ export default function AboutPage() {
             preload
             className="aspect-[4/5] w-full rounded-[28px] border-2 border-navy object-cover object-[50%_45%] shadow-photo"
           />
-          <Image
-            src="/site/mascot.webp"
-            alt=""
-            width={600}
-            height={596}
-            sizes="124px"
-            className="absolute -bottom-[34px] -right-4 h-auto w-[124px] animate-bob"
-          />
+          <Mascot size={124} className="absolute -bottom-[34px] -right-4" />
         </div>
       </div>
 

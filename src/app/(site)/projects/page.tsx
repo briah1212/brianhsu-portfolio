@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import { Container } from "@/components/site/Container";
 import { ProjectRow } from "@/components/site/ProjectCard";
 import { ProjectFilter } from "@/components/site/ProjectFilter";
-import { PROJECTS } from "@/content/projects";
+import { PROJECTS, PROJECTS_INTRO } from "@/content/projects";
 
-const INTRO =
-  "Apps I built, research from two labs at Michigan, and class projects. Each page has a board you can open and move around.";
+const INTRO = `${PROJECTS_INTRO} Each page has a board you can open and move around.`;
 
 export const metadata: Metadata = { title: "Projects", description: INTRO };
 

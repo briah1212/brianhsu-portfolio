@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { PROJECT_TYPE_LABELS } from "@/content/projects/labels";
 import type { ProjectType } from "@/content/projects/types";
 
@@ -19,26 +19,8 @@ const TYPES = Object.keys(PROJECT_TYPE_LABELS) as ProjectType[];
  * The page itself is static HTML with every project in it.
  */
 export function ProjectFilter({ items }: { items: readonly FilterItem[] }) {
-  return (
-    <Suspense fallback={<FilteredList items={items} active={null} />}>
-      <FilterFromAddress items={items} />
-    </Suspense>
-  );
-}
+  const [active, setActive] = useState<ProjectType | null>(null);
 
-function FilterFromAddress({ items }: { items: readonly FilterItem[] }) {
-  const param = useSearchParams().get("type");
-  const active = TYPES.find((type) => type === param) ?? null;
-  return <FilteredList items={items} active={active} />;
-}
-
-function FilteredList({
-  items,
-  active,
-}: {
-  items: readonly FilterItem[];
-  active: ProjectType | null;
-}) {
   const choices: { type: ProjectType | null; label: string }[] = [
     { type: null, label: "All" },
     ...TYPES.map((type) => ({ type, label: PROJECT_TYPE_LABELS[type] })),
@@ -46,6 +28,9 @@ function FilteredList({
 
   return (
     <>
+      <Suspense>
+        <TypeFromAddress onChange={setActive} />
+      </Suspense>
       <div
         role="group"
         aria-label="Filter projects"
@@ -56,13 +41,11 @@ function FilteredList({
             key={label}
             type="button"
             aria-pressed={type === active}
-            onClick={() =>
-              window.history.pushState(
-                null,
-                "",
-                type ? `/projects?type=${type}` : "/projects",
-              )
-            }
+            onClick={() => {
+              if (type === active) return;
+              const address = type ? `/projects?type=${type}` : "/projects";
+              window.history.pushState(null, "", address);
+            }}
             className={`press min-h-[46px] rounded-full border-2 border-navy px-5 text-[15px] font-semibold shadow-pill ${
               type === active ? "bg-navy text-white" : "bg-white"
             }`}
@@ -82,4 +65,20 @@ function FilteredList({
       </ul>
     </>
   );
+}
+
+/**
+ * Reading the address on a static page only works in the browser, inside
+ * Suspense. Keeping it apart from the list means the list never remounts.
+ */
+function TypeFromAddress({
+  onChange,
+}: {
+  onChange: (type: ProjectType | null) => void;
+}) {
+  const param = useSearchParams().get("type");
+  useEffect(() => {
+    onChange(TYPES.find((type) => type === param) ?? null);
+  }, [param, onChange]);
+  return null;
 }

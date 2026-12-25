@@ -1,8 +1,8 @@
-import Image from "next/image";
 import { Button } from "@/components/site/Button";
 import { Container } from "@/components/site/Container";
 import { Eyebrow } from "@/components/site/Eyebrow";
 import { LaptopHero } from "@/components/site/LaptopHero";
+import { Mascot } from "@/components/site/Mascot";
 import { ProjectCard } from "@/components/site/ProjectCard";
 import { PROFILE } from "@/content/profile";
 import { FEATURED_PROJECTS } from "@/content/projects";
@@ -56,13 +56,9 @@ export default function HomePage() {
       </section>
 
       <Container className="flex flex-wrap items-center gap-12 pb-[88px] pt-20">
-        <Image
-          src="/site/mascot.webp"
-          alt=""
-          width={600}
-          height={596}
-          sizes="240px"
-          className="h-auto w-60 max-w-full animate-bob [animation-delay:-2s] [animation-duration:5.5s]"
+        <Mascot
+          size={240}
+          className="[animation-delay:-2s] [animation-duration:5.5s]"
         />
         <section className="rise flex min-w-0 flex-[999_1_300px] flex-col items-start gap-5">
           <h2 className={SECTION_TITLE}>About</h2>

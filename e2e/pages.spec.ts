@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { PROJECTS } from "../src/content/projects";
+import { PROJECTS, type ProjectType } from "../src/content/projects";
 
 const PAGES = [
   { path: "/", heading: "Hi, I'm Brian Hsu." },
@@ -37,6 +37,9 @@ for (const { path, heading } of PAGES) {
   });
 }
 
+const countOf = (type: ProjectType) =>
+  PROJECTS.filter((project) => project.type === type).length;
+
 test("the filter is part of the address", async ({ page }) => {
   const cards = page.locator("main li");
   await page.goto("/projects");
@@ -44,19 +47,19 @@ test("the filter is part of the address", async ({ page }) => {
 
   await page.getByRole("button", { name: "Research" }).click();
   await expect(page).toHaveURL("/projects?type=research");
-  await expect(cards).toHaveCount(3);
+  await expect(cards).toHaveCount(countOf("research"));
 
   await page.reload();
-  await expect(cards).toHaveCount(3);
+  await expect(cards).toHaveCount(countOf("research"));
   await expect(page.getByRole("button", { name: "Research" })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
 
   await page.getByRole("button", { name: "Academics" }).click();
-  await expect(cards).toHaveCount(2);
+  await expect(cards).toHaveCount(countOf("academics"));
   await page.goBack();
-  await expect(cards).toHaveCount(3);
+  await expect(cards).toHaveCount(countOf("research"));
 });
 
 test("next and previous walk through every project and wrap", async ({ page }) => {
@@ -66,4 +69,27 @@ test("next and previous walk through every project and wrap", async ({ page }) =
     await nav.getByRole("link").last().click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
   }
+});
+
+test("the laptop on Home opens the Mac", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Click the laptop to step inside" }).click();
+  await expect(page).toHaveURL("/mac");
+});
+
+test("the project list is not rebuilt after the page loads", async ({ page }) => {
+  await page.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => {
+      const first = document.querySelector("main li");
+      Object.assign(window, { firstCard: first });
+    });
+  });
+  await page.goto("/projects");
+  await expect(page.getByRole("button", { name: "All" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { firstCard: Element }).firstCard.isConnected,
+    ),
+  ).toBe(true);
 });

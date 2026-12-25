@@ -10,6 +10,10 @@ import { quantumComputing } from "./quantum-computing";
 
 export type { Project, ProjectType } from "./types";
 
+/** Top of the Projects page, and the site's description in search results. */
+export const PROJECTS_INTRO =
+  "Apps I built, research from two labs at Michigan, and class projects.";
+
 /** Every project, in the order the site shows them. */
 export const PROJECTS: readonly Project[] = [
   nudge,
