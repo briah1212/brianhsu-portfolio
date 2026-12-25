@@ -1,6 +1,9 @@
 import type { BoardSpec } from "./types";
+import { ratPoseBoard } from "./3d-rat-pose";
 import { clipboardManagerBoard } from "./clipboard-manager";
+import { optogeneticsBoard } from "./closed-loop-optogenetics";
 import { docketBoard } from "./docket";
+import { neuralVariabilityBoard } from "./neural-variability";
 import { nudgeBoard } from "./nudge";
 import { operatingSystemsBoard } from "./operating-systems";
 import { quantumComputingBoard } from "./quantum-computing";
@@ -12,6 +15,9 @@ export const BOARDS: Readonly<Record<string, BoardSpec>> = {
   nudge: nudgeBoard,
   docket: docketBoard,
   "clipboard-manager": clipboardManagerBoard,
+  "3d-rat-pose": ratPoseBoard,
+  "closed-loop-optogenetics": optogeneticsBoard,
+  "neural-variability": neuralVariabilityBoard,
   "operating-systems": operatingSystemsBoard,
   "quantum-computing": quantumComputingBoard,
 };
