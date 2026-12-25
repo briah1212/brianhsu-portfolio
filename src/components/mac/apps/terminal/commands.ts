@@ -214,7 +214,11 @@ const COMMANDS: Record<string, Command> = {
     const id = args.join(" ").toLowerCase();
     if (!id) return "Usage: open <name>. Type 'ls projects' to see them.";
     const project = getMacProject(id);
-    if (!project) return `Project not found: ${id}`;
+    if (!project) {
+      return readProject(id)
+        ? `${id} has no app here. Type 'cat ${id}' to read about it.`
+        : `Project not found: ${id}`;
+    }
     openProject(project);
     return `Opening ${id}...`;
   },

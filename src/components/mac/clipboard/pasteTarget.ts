@@ -5,8 +5,6 @@ type Field = HTMLInputElement | HTMLTextAreaElement;
 
 /** The field the visitor last typed in. That is where the picker pastes. */
 let target: Field | null = null;
-/** Picked while there was nowhere to paste. TextEdit is opening for it. */
-let waiting = "";
 
 const isField = (node: EventTarget | null | undefined): node is Field => {
   // Docket's fields come from another page, so instanceof doesn't know them.
@@ -21,14 +19,15 @@ function getVisibleTarget(): Field | null {
   // A field in Docket shows if Docket's frame does. A closed page has none.
   const page = target?.ownerDocument.defaultView;
   const shown = page === window ? target : page?.frameElement;
-  return shown?.checkVisibility({ visibilityProperty: true }) ? target : null;
+  if (!shown?.isConnected) return null;
+  // Safari before 17.4 can't tell if it is hidden.
+  const isVisible =
+    shown.checkVisibility?.({ visibilityProperty: true }) ?? true;
+  return isVisible ? target : null;
 }
 
-/** TextEdit calls this when it comes to the front. */
 export function setPasteTarget(field: Field): void {
   target = field;
-  if (waiting) insert(field, waiting);
-  waiting = "";
 }
 
 export function focusPasteTarget(): void {
@@ -39,15 +38,15 @@ export function focusPasteTarget(): void {
 export function paste(text: string): void {
   const field = getVisibleTarget();
   if (field) {
-    insert(field, text);
+    insertText(field, text);
   } else {
-    waiting = text;
+    useClipboardStore.getState().setWaiting(text);
     useWindowStore.getState().openApp("textedit");
   }
 }
 
 /** Puts text where the caret is, as if it had been typed. */
-function insert(target: Field, text: string): void {
+export function insertText(target: Field, text: string): void {
   const { value, selectionStart, selectionEnd } = target;
   const start = selectionStart ?? value.length;
   target.setRangeText(text, start, selectionEnd ?? start, "end");

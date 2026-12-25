@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { setPasteTarget } from "@/components/mac/clipboard/pasteTarget";
+import {
+  insertText,
+  setPasteTarget,
+} from "@/components/mac/clipboard/pasteTarget";
 import { useClipboardStore } from "@/store/clipboardStore";
 import { useWindowStore } from "@/store/windowStore";
 import type { WindowState } from "@/types";
@@ -15,6 +18,9 @@ export function TextEditApp({ window: { id } }: { window: WindowState }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const isActive = useWindowStore((s) => s.activeWindowId === id);
 
+  const waiting = useClipboardStore((s) => s.waiting);
+  const setWaiting = useClipboardStore((s) => s.setWaiting);
+
   useEffect(() => {
     if (!isActive || !ref.current) return;
     setPasteTarget(ref.current);
@@ -26,6 +32,12 @@ export function TextEditApp({ window: { id } }: { window: WindowState }) {
     });
     return () => cancelAnimationFrame(frame);
   }, [isActive]);
+
+  useEffect(() => {
+    if (waiting === null || !ref.current) return;
+    insertText(ref.current, waiting);
+    setWaiting(null);
+  }, [waiting, setWaiting]);
 
   return (
     <textarea

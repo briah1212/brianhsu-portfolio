@@ -231,11 +231,23 @@ test("a clip with nowhere to go lands in TextEdit", async ({ page }) => {
   await expect(paper).toBeVisible();
   await expect(paper).toHaveValue("#F2D96B#F2D96B");
 
+  // TextEdit is in front, but the last field is gone with the chat.
+  await button(page, "Open chat").click();
+  await page.getByRole("textbox", { name: "Ask about Brian's work" }).fill("Hi");
+  await page
+    .getByRole("button", { name: /^Close( chat)?$/ })
+    .last()
+    .click();
+  await expect(page.getByRole("textbox", { name: "Ask about Brian's work" })).toHaveCount(0);
+  await button(page, "Clipboard History").click();
+  await page.keyboard.press("4");
+  await expect(paper).toHaveValue("#F2D96B#F2D96B#F2D96B");
+
   await button(page, "Clipboard History").click();
   await button(page, "Close").focus();
   await page.keyboard.press("Enter");
   await expect(button(page, "Close")).toHaveCount(0);
-  await expect(paper).toHaveValue("#F2D96B#F2D96B");
+  await expect(paper).toHaveValue("#F2D96B#F2D96B#F2D96B");
 });
 
 test("an answer still arrives after the chat is closed", async ({ page }) => {
