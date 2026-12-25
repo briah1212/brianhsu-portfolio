@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Wallpaper } from "./Wallpaper";
 import { DesktopFolders } from "./DesktopFolders";
+import { getDockIconCenter } from "./dockIcon";
 import { MenuBar } from "./MenuBar";
 import { Dock } from "./Dock";
 import { NotificationBanner } from "./NotificationBanner";
@@ -73,8 +74,11 @@ export function Desktop() {
       }
       if ((e.metaKey || e.ctrlKey) && e.key === "m") {
         e.preventDefault();
-        if (activeWindowId) {
-          useWindowStore.getState().minimizeWindow(activeWindowId);
+        const active = windows.find((w) => w.id === activeWindowId);
+        if (active) {
+          useWindowStore
+            .getState()
+            .minimizeWindow(active.id, getDockIconCenter(active.appId));
         }
       }
       if ((e.metaKey || e.ctrlKey) && e.key >= "1" && e.key <= "5") {

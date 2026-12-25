@@ -1,10 +1,10 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /** Finds a minimized window too. */
 const appWindow = (page: Page, name: string) =>
   page.getByLabel(`${name} window`, { exact: true });
-const button = (page: Page, name: string) =>
-  page.getByRole("button", { name, exact: true });
+const button = (place: Page | Locator, name: string) =>
+  place.getByRole("button", { name, exact: true });
 
 /** How wide it is drawn, next to how wide it is laid out. */
 const drawnScale = (page: Page, name: string) =>
@@ -96,6 +96,44 @@ test("a window maximizes, comes back to its size and closes", async ({
   await expect.poll(width).toBe(before);
   await button(page, "Close Home").click();
   await expect(appWindow(page, "Home")).toHaveCount(0);
+});
+
+test("a minimized folder window comes back from the dock", async ({ page }) => {
+  await openMac(page);
+  await button(page, "Academics").dblclick();
+  await expect(appWindow(page, "Academics")).toBeVisible();
+  await button(page, "Minimize Academics").click();
+  await expect(appWindow(page, "Academics")).toBeHidden();
+
+  await button(page.getByLabel("Dock"), "Open Projects").click();
+  await expect(appWindow(page, "Academics")).toBeVisible();
+  await expect(appWindow(page, "Projects")).toHaveCount(0);
+});
+
+test("the calculator only takes keys while it is in front", async ({
+  page,
+}) => {
+  await openMac(page);
+  await button(page, "Open Calculator").click();
+  const calculator = appWindow(page, "Calculator");
+  await page.keyboard.type("12+30");
+  await page.keyboard.press("Enter");
+  await expect(calculator.getByText("42", { exact: true })).toBeVisible();
+
+  await button(page, "Minimize Calculator").click();
+  await button(page, "Open Terminal").click();
+  const line = appWindow(page, "Terminal").getByRole("textbox");
+  await line.fill("echo 7");
+  await line.press("Enter");
+  await expect(
+    appWindow(page, "Terminal").getByText("7", { exact: true }),
+  ).toBeVisible();
+
+  await button(page, "Open Calculator").click();
+  await expect(calculator.getByText("42", { exact: true })).toBeVisible();
+  await expect(calculator.locator(".app-content")).toBeFocused();
+  await page.keyboard.type("5");
+  await expect(calculator.locator(".text-4xl")).toHaveText("5");
 });
 
 test.describe("with reduced motion", () => {

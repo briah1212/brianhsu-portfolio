@@ -17,13 +17,6 @@ export const PROFILE = {
     story:
       "I got into CS because I wanted to make my life easier. As a kid I modded Android games so one of my brothers could win. Now I work on data pipelines, and on my own time I build apps and an AI video pipeline, and test a lot of new AI tools.",
   },
-  /** The About window on the Mac. */
-  card: [
-    { label: "Work", value: "Associate Data Engineer, Evolution IQ" },
-    { label: "School", value: "University of Michigan" },
-    { label: "Studied", value: "Computer Science and Cognitive Science" },
-    { label: "Based in", value: "New York" },
-  ],
   education: {
     school: "University of Michigan, Ann Arbor",
     degree:
@@ -70,6 +63,14 @@ export const EXPERIENCES = [
     detail:
       "Mapped neighborhood and transit data across New York City to assess where bike share could expand.",
   },
+] as const;
+
+/** The About window on the Mac. */
+export const PROFILE_CARD = [
+  { label: "Work", value: `${EXPERIENCES[0].role}, ${EXPERIENCES[0].org}` },
+  { label: "School", value: "University of Michigan" },
+  { label: "Studied", value: "Computer Science and Cognitive Science" },
+  { label: "Based in", value: PROFILE.location },
 ] as const;
 
 export const SKILLS = [

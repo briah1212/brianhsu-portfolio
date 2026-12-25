@@ -6,11 +6,11 @@ import { DESKTOP_ASSETS } from "@/components/mac/config/assets";
 import {
   getFolderTitle,
   getMacProject,
+  getNotePath,
   MAC_PROJECTS,
 } from "@/components/mac/config/categories";
 import { useWindowStore } from "@/store/windowStore";
 import type { WindowState } from "@/types";
-import { NOTES_FOLDER } from "./code/codeFiles";
 import { useCodeStore } from "./code/codeStore";
 
 interface FinderItem {
@@ -43,7 +43,7 @@ export function FinderApp({
           name: project.note.file,
           icon: DESKTOP_ASSETS.fileNormal,
           open: () => {
-            openFile(`${NOTES_FOLDER}/${project.note.file}`);
+            openFile(getNotePath(project));
             openApp("code");
           },
         },

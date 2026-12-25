@@ -5,6 +5,13 @@ import { WIDGETS_MIN_WIDTH, WIDGETS_SPACE } from "./widgetLayout";
 /** The laptop screen the window places were picked on. */
 const REFERENCE_HEIGHT = 746;
 
+const HOME_SIZE: Size = { width: 430, height: 380 };
+const ABOUT_SIZE: Size = { width: 340, height: 460 };
+const PAIR_LEFT = 112;
+const PAIR_GAP = 16;
+const ABOUT_OFFSET = HOME_SIZE.width + PAIR_GAP;
+const PAIR_RIGHT = PAIR_LEFT + ABOUT_OFFSET + ABOUT_SIZE.width;
+
 /** Home and About open side by side, in the middle of what the desktop icons
  * and the widgets leave free. */
 const besideEachOther =
@@ -12,7 +19,7 @@ const besideEachOther =
   ({ width, height }: Size): Point => {
     const free = width >= WIDGETS_MIN_WIDTH ? width - WIDGETS_SPACE : width;
     return {
-      x: 112 + Math.max(0, (free - 898) / 2) + offset,
+      x: PAIR_LEFT + Math.max(0, (free - PAIR_RIGHT) / 2) + offset,
       y: y + Math.max(0, (height - REFERENCE_HEIGHT) / 2),
     };
   };
@@ -22,15 +29,15 @@ export const APPS: readonly AppConfig[] = [
     id: "home",
     title: "Home",
     icon: DESKTOP_ASSETS.book,
-    defaultSize: { width: 430, height: 380 },
+    defaultSize: HOME_SIZE,
     position: besideEachOther(0, 170),
   },
   {
     id: "about",
     title: "About",
     icon: DESKTOP_ASSETS.fileNormal,
-    defaultSize: { width: 340, height: 460 },
-    position: besideEachOther(446, 130),
+    defaultSize: ABOUT_SIZE,
+    position: besideEachOther(ABOUT_OFFSET, 130),
   },
   {
     id: "projects",

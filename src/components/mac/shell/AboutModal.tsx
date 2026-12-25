@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Monitor } from "lucide-react";
+import { PROFILE } from "@/content/profile";
 
 const TECH_STACK = [
   "Next.js",
@@ -66,7 +67,9 @@ export function AboutModal({ open, onClose }: AboutModalProps) {
                 </span>
               ))}
             </div>
-            <p className="menu-modal-footer">Brian Hsu - Software Engineer</p>
+            <p className="menu-modal-footer">
+              {PROFILE.name} - {PROFILE.role}
+            </p>
             <button
               type="button"
               className="menu-modal-close"

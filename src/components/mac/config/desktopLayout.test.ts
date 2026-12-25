@@ -7,27 +7,28 @@ import {
   getDefaultFolderPositions,
 } from "./desktopLayout";
 
-const allYs = (vh?: number) => [
-  ...Object.values(getDefaultFolderPositions(vh)),
-  ...Object.values(getDefaultDesktopIconPositions(vh)),
+const wide = (height: number) => ({ width: 1440, height });
+const allYs = (viewport: { width: number; height: number }) => [
+  ...Object.values(getDefaultFolderPositions(viewport)),
+  ...Object.values(getDefaultDesktopIconPositions(viewport)),
 ].map((p) => p.y);
 
 describe("default desktop column", () => {
   it("keeps the hand-tuned positions when the viewport is tall enough", () => {
-    expect(getDefaultFolderPositions(1080)).toEqual(getDefaultFolderPositions());
-    expect(getDefaultDesktopIconPositions(1080)).toEqual(getDefaultDesktopIconPositions());
+    expect(getDefaultFolderPositions(wide(1080))).toEqual(getDefaultFolderPositions());
+    expect(getDefaultDesktopIconPositions(wide(1080))).toEqual(getDefaultDesktopIconPositions());
   });
 
   it.each([700, 768])("fits every icon above the dock at %ipx tall", (vh) => {
     const maxY = vh - DESKTOP_FOLDER_LAYOUT.itemHeight - DOCK_AREA;
-    expect(Math.max(...allYs(vh))).toBeLessThanOrEqual(maxY);
+    expect(Math.max(...allYs(wide(vh)))).toBeLessThanOrEqual(maxY);
   });
 
   it("runs down beside the dock before labels touch the next icon", () => {
     const ys = [
-      ...Object.values(getDefaultFolderPositions(650)),
-      getDefaultDesktopIconPositions(650).trash,
-      getDefaultDesktopIconPositions(650).calculator,
+      ...Object.values(getDefaultFolderPositions(wide(650))),
+      getDefaultDesktopIconPositions(wide(650)).trash,
+      getDefaultDesktopIconPositions(wide(650)).calculator,
     ].map((p) => p.y);
     const gaps = ys.slice(1).map((y, index) => y - ys[index]);
     expect(Math.min(...gaps)).toBeGreaterThanOrEqual(74);
@@ -36,10 +37,17 @@ describe("default desktop column", () => {
     );
   });
 
+  it("stays above the dock where the dock is under the column", () => {
+    const viewport = { width: 800, height: 650 };
+    expect(Math.max(...allYs(viewport))).toBeLessThanOrEqual(
+      650 - DESKTOP_FOLDER_LAYOUT.itemHeight - DOCK_AREA,
+    );
+  });
+
   it("keeps the column order when compressing", () => {
-    const folders = getDefaultFolderPositions(700);
+    const folders = getDefaultFolderPositions(wide(700));
     expect(folders.academics.y).toBeLessThan(folders.work.y);
-    expect(folders.personal.y).toBeLessThan(getDefaultDesktopIconPositions(700).trash.y);
+    expect(folders.personal.y).toBeLessThan(getDefaultDesktopIconPositions(wide(700)).trash.y);
   });
 });
 

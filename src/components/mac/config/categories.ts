@@ -31,6 +31,10 @@ export const getMacProject = (slug: string): MacProject | undefined =>
 export const getCategory = (id: string) =>
   PROJECT_CATEGORIES.find((category) => category.id === id);
 
+/** Where its note sits in the Code app: in a folder named like its own. */
+export const getNotePath = ({ folder, note }: MacProject) =>
+  `${folder}/${note.file}`;
+
 /** The name of a folder window: a category, a class, or all of Projects. */
 export function getFolderTitle(route?: string): string {
   if (!route) return "Projects";

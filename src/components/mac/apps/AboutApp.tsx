@@ -1,6 +1,6 @@
 "use client";
 
-import { PROFILE } from "@/content/profile";
+import { PROFILE, PROFILE_CARD } from "@/content/profile";
 import { useWindowStore } from "@/store/windowStore";
 
 export function AboutApp() {
@@ -19,7 +19,7 @@ export function AboutApp() {
       </h2>
       <p className="text-xs/[18px] text-foreground/60">{PROFILE.role}</p>
       <dl className="mt-[18px] grid grid-cols-[auto_auto] gap-x-3 gap-y-1.5 text-xs/[17px]">
-        {PROFILE.card.map(({ label, value }) => (
+        {PROFILE_CARD.map(({ label, value }) => (
           <div key={label} className="contents">
             <dt className="text-right font-semibold">{label}</dt>
             <dd>{value}</dd>

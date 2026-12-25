@@ -11,6 +11,7 @@ import {
 import { useWindowStore } from "@/store/windowStore";
 import { getAppConfig } from "@/components/mac/config/apps";
 import { getWindowTitle } from "@/components/mac/config/windowTitle";
+import { getDockIconCenter } from "@/components/mac/shell/dockIcon";
 import { AppContainer } from "@/components/mac/apps/AppContainer";
 import { WindowResizeHandles } from "./WindowResizeHandles";
 import {
@@ -372,7 +373,7 @@ export function Window({ window: win }: WindowProps) {
           <button
             onClick={(e) => {
               e.stopPropagation();
-              minimizeWindow(win.id);
+              minimizeWindow(win.id, getDockIconCenter(win.appId));
             }}
             className="traffic-light traffic-minimize"
             aria-label={`Minimize ${title}`}

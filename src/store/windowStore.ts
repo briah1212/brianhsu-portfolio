@@ -13,7 +13,6 @@ import type {
   ProjectCategory,
   WindowState,
 } from "@/types";
-import { getDockIconCenter } from "@/components/mac/shell/dockIcon";
 import {
   getDefaultFolderPositions,
   getDefaultDesktopIconPositions,
@@ -45,12 +44,14 @@ interface WindowStore {
 
   /**
    * Opens an app, or brings its window forward if it has one. Projects gets a
-   * window for each folder it is opened on. From the dock, `origin` is the
-   * icon the window grows out of.
+   * window for each folder it is opened on. Without a route, a minimized
+   * window of any folder comes back first. From the dock, `origin` is the icon
+   * the window grows out of.
    */
   openApp: (appId: AppId, options?: { route?: string; origin?: Point }) => void;
   closeWindow: (id: string) => void;
-  minimizeWindow: (id: string) => void;
+  /** `origin` is the dock icon the window shrinks into. */
+  minimizeWindow: (id: string, origin?: Point) => void;
   toggleMaximizeWindow: (id: string) => void;
   commitRestoreBounds: (id: string) => void;
   restoreWindow: (id: string) => void;
@@ -100,9 +101,10 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
     if (!config) return;
 
     const nextZ = get().topZIndex + 1;
-    const existing = get().windows.find(
-      (w) => w.appId === appId && w.root === route,
-    );
+    const ofApp = get().windows.filter((w) => w.appId === appId);
+    const existing =
+      ofApp.find((w) => w.root === route) ??
+      (route ? undefined : ofApp.findLast((w) => w.isMinimized));
 
     if (existing) {
       set((state) => ({
@@ -110,6 +112,7 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
           w.id === existing.id
             ? {
                 ...w,
+                route: route ?? w.route,
                 isMinimized: false,
                 zIndex: nextZ,
                 origin: w.isMinimized ? origin : undefined,
@@ -183,12 +186,10 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
       };
     }),
 
-  minimizeWindow: (id) =>
+  minimizeWindow: (id, origin) =>
     set((state) => ({
       windows: state.windows.map((w) =>
-        w.id === id
-          ? { ...w, isMinimized: true, origin: getDockIconCenter(w.appId) }
-          : w
+        w.id === id ? { ...w, isMinimized: true, origin } : w
       ),
       activeWindowId:
         state.activeWindowId === id ? null : state.activeWindowId,
@@ -323,7 +324,7 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
     // screen and keep any saved positions on it.
     const vw = globalThis.innerWidth;
     const vh = globalThis.innerHeight;
-    const defaults = getDefaultFolderPositions(vh);
+    const defaults = getDefaultFolderPositions({ width: vw, height: vh });
     let stored: Partial<Record<ProjectCategory, { x: number; y: number }>> = {};
     try {
       const raw = localStorage.getItem(FOLDER_POSITIONS_KEY);
@@ -355,7 +356,10 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
     // screen and keep any saved positions on it.
     const vw = globalThis.innerWidth;
     const vh = globalThis.innerHeight;
-    const defaults = getDefaultDesktopIconPositions(vh);
+    const defaults = getDefaultDesktopIconPositions({
+      width: vw,
+      height: vh,
+    });
     let stored: Partial<Record<DesktopIconId, { x: number; y: number }>> = {};
     try {
       const raw = localStorage.getItem(DESKTOP_ICON_POSITIONS_KEY);

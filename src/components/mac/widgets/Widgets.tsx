@@ -15,10 +15,11 @@ const NOTHING: WidgetData = { weather: null, markets: null };
 const readFit = () =>
   fitWidgets({ width: window.innerWidth, height: window.innerHeight });
 
-function useWidgetData(): WidgetData {
+function useWidgetData(isShown: boolean): WidgetData {
   const [data, setData] = useState(NOTHING);
 
   useEffect(() => {
+    if (!isShown) return;
     let isGone = false;
     const load = () =>
       fetch("/api/widgets")
@@ -33,7 +34,7 @@ function useWidgetData(): WidgetData {
       isGone = true;
       clearInterval(timer);
     };
-  }, []);
+  }, [isShown]);
 
   return data;
 }
@@ -41,7 +42,7 @@ function useWidgetData(): WidgetData {
 /** The column on the right of the desktop, behind the windows. */
 export function Widgets() {
   const [{ rows, scale }, setFit] = useState(readFit);
-  const { weather, markets } = useWidgetData();
+  const { weather, markets } = useWidgetData(rows > 0);
 
   useEffect(() => {
     const onResize = () => setFit(readFit());
