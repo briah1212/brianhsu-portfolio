@@ -60,7 +60,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       {board ? (
         <Board
           name={project.title}
-          description={project.cover.alt}
+
           spec={board}
         />
       ) : (

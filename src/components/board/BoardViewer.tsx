@@ -20,8 +20,6 @@ export interface BoardSection extends Rect {
 interface BoardViewerProps {
   /** The project's name, shown next to Close. */
   name: string;
-  /** What the picture on the page shows, for screen readers. */
-  description: string;
   bounds: Rect;
   sections: readonly BoardSection[];
   /** The board itself, already drawn by the server. */
@@ -53,7 +51,6 @@ const grow = (
 
 export function BoardViewer({
   name,
-  description,
   bounds,
   sections,
   children,
@@ -179,7 +176,10 @@ export function BoardViewer({
       ref={slotRef}
       className="relative aspect-[16/10] min-h-[300px] w-full rounded-panel border-2 border-navy bg-mist shadow-panel"
     >
-      <p className="sr-only">{description}</p>
+      <p className="sr-only">
+        A board in {sections.length} parts:{" "}
+        {sections.map(({ title }) => title).join(", ")}
+      </p>
       <div
         ref={viewportRef}
         data-board={phase}

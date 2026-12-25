@@ -27,11 +27,11 @@ const contains = (outer: Box, inner: Box) =>
   inner.x + inner.width <= outer.x + outer.width &&
   inner.y + inner.height <= outer.y + outer.height;
 
-const areTooClose = (a: Box, b: Box) =>
-  a.x < b.x + b.width + GAP &&
-  b.x < a.x + a.width + GAP &&
-  a.y < b.y + b.height + GAP &&
-  b.y < a.y + a.height + GAP;
+const areTooClose = (a: Box, b: Box, gap = GAP) =>
+  a.x < b.x + b.width + gap &&
+  b.x < a.x + a.width + gap &&
+  a.y < b.y + b.height + gap &&
+  b.y < a.y + a.height + gap;
 
 it("has a project for every board", () => {
   const slugs = PROJECTS.map(({ slug }) => slug);
@@ -90,7 +90,7 @@ describe.each(Object.entries(BOARDS))("%s board", (_slug, spec) => {
           const isGroup =
             (a.kind === "band" && contains(a, b)) ||
             (b.kind === "band" && contains(b, a));
-          if (!isDrawing && !isGroup && areTooClose(a, b)) {
+          if (!isGroup && areTooClose(a, b, isDrawing ? 0 : GAP)) {
             problems.push(`${frame.title}: ${nameOf(a)} / ${nameOf(b)}`);
           }
         }
