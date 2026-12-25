@@ -452,6 +452,33 @@ test.describe("with reduced motion", () => {
   });
 });
 
+test("everything in the Trash opens", async ({ page }) => {
+  await openMac(page);
+  await button(page.getByLabel("Dock", { exact: true }), "Open Trash").click();
+  const trash = appWindow(page, "Trash");
+  const rows = trash.getByRole("listitem");
+  const checkFiles = async () => {
+    for (const row of await rows.all()) {
+      const name = (await row.innerText()).split("\n")[0];
+      await row.getByRole("button").click();
+      const file = trash.getByRole("region", { name });
+      if ((await file.count()) === 0) {
+        await checkFiles();
+        await button(trash, "Back").click();
+        continue;
+      }
+      const picture = file.getByRole("img");
+      if (await picture.count()) {
+        await expect(picture).not.toHaveJSProperty("naturalWidth", 0);
+      } else {
+        await expect(file.locator("pre")).not.toBeEmpty();
+      }
+      await button(file, "Close preview").click();
+    }
+  };
+  await checkFiles();
+});
+
 test("two more ways lead back to the website, in the corner and in Home", async ({
   page,
 }) => {
