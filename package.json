@@ -17,26 +17,26 @@
     "@anthropic-ai/sdk": "^0.122.0",
     "animejs": "^4.4.1",
     "framer-motion": "^14.11.1",
-    "lucide-react": "^1.17.0",
-    "next": "16.4.6",
-    "openai": "^7.54.0",
+    "lucide-react": "^1.95.0",
+    "next": "16.5.3",
+    "openai": "^7.80.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "zustand": "^5.0.14"
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
-    "@types/node": "^22.20.5",
+    "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.6",
-    "jsdom": "^31.0.0",
+    "eslint-config-next": "16.5.3",
+    "jsdom": "^31.3.0",
     "tailwindcss": "^4",
     "typescript": "^5.9.3",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   }
 }
