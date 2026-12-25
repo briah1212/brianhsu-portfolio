@@ -1,6 +1,5 @@
 import {
   arrow,
-  arrowAlong,
   band,
   bar,
   card,
@@ -58,7 +57,7 @@ export const neuralVariabilityBoard: BoardSpec = {
           title: "From scan to answer",
           width: 1880,
           items: [
-            plot([64, 64, 520, 250], NOISY, "A noisy signal"),
+            plot([64, 64, 520, 250], NOISY, "A noisy signal", { id: "scan" }),
             card(
               [64, 338, 520, 128],
               "Scan",
@@ -118,9 +117,11 @@ export const neuralVariabilityBoard: BoardSpec = {
               [1296, 338, 520, 128],
               "Remove the noise",
               "A classifier (FIX) sorts them, then people check. 2 of 3 have to agree.",
-              { titleSize: 25, bodySize: 20 },
+              { id: "sort", titleSize: 25, bodySize: 20 },
             ),
-            plot([1296, 574, 520, 250], CLEAN, "The same signal, clean"),
+            plot([1296, 574, 520, 250], CLEAN, "The same signal, clean", {
+              id: "filter",
+            }),
             card([1296, 848, 520, 128], "Filter", "Keep 0.01 to 0.1 Hz", {
               titleSize: 25,
               bodySize: 20,
@@ -155,32 +156,14 @@ export const neuralVariabilityBoard: BoardSpec = {
             ),
           ],
           arrows: [
-            arrowAlong(
-              [
-                [584, 189],
-                [680, 189],
-              ],
-              "From Scan to Split into parts",
-            ),
+            arrow("scan", "brain-slices-of", "From Scan to Split into parts"),
             arrow(
               "brain-slices-of",
               "remove-the-noise",
               "From Split into parts to Remove the noise",
             ),
-            arrowAlong(
-              [
-                [1556, 466],
-                [1556, 574],
-              ],
-              "From Remove the noise to Filter",
-            ),
-            arrowAlong(
-              [
-                [1296, 699],
-                [1200, 699],
-              ],
-              "From Filter to Measure",
-            ),
+            arrow("sort", "filter", "From Remove the noise to Filter"),
+            arrow("filter", "measure", "From Filter to Measure"),
             arrow(
               "measure",
               "brain-maps-of",
@@ -247,7 +230,7 @@ export const neuralVariabilityBoard: BoardSpec = {
               "Slices showing where variability differs between young and older adults",
               {
                 caption:
-                  "Young and older adults compared. Yellow and red: lower with age.",
+                  "Earlier studies: young and older adults. Yellow and red: lower with age.",
                 black: true,
               },
             ),
