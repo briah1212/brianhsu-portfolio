@@ -60,6 +60,11 @@ npm run test:e2e   # Playwright against that build; `npx playwright install chro
 It needs `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` set in the Vercel project.
 Rate limiting is an in-memory map per server instance, so it is best-effort only.
 
+## Markets widget
+
+It needs `FRED_API_KEY` set in the Vercel project, a free key from https://fred.stlouisfed.org/docs/api/api_key.html.
+Without it the widget hides. The notice in the "About This Site" window is required by FRED's terms.
+
 ## Deploy
 
 Vercel builds every push; `main` deploys to production.
