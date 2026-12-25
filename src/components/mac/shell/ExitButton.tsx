@@ -1,21 +1,17 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 
-const FULL_WIDTH = 194;
-const SMALL_WIDTH = 76;
+const WIDTH = 88;
 /** Shorter than this, the desktop's icons run down beside the dock. */
 const SHORT_HEIGHT = 730;
 /** The dock grows a little under the pointer. */
 const GAP = 44;
 
-type Layout = "full" | "small" | "raised";
-
-function getLayout(dockWidth: number): Layout {
+/** On a narrow screen there is no room beside the dock, only above it. */
+function hasRoomBeside(dockWidth: number): boolean {
   const { innerWidth, innerHeight } = globalThis;
   const left = innerHeight <= SHORT_HEIGHT ? 112 : 24;
-  const room = (innerWidth - dockWidth) / 2 - left - GAP;
-  if (room >= FULL_WIDTH) return "full";
-  return room >= SMALL_WIDTH ? "small" : "raised";
+  return (innerWidth - dockWidth) / 2 - left - GAP >= WIDTH;
 }
 
 function onResize(callback: () => void) {
@@ -24,9 +20,9 @@ function onResize(callback: () => void) {
 }
 
 /**
- * The way back to the website, in the corner across from the chat. It wears
- * the laptop people came in through. Part of the dock, so it comes and goes
- * with it, and makes room as the dock grows.
+ * The way back to the website, in the corner across from the chat, and the same
+ * as Log Out in the menu bar. Part of the dock, so it comes and goes with it,
+ * and makes room as the dock grows.
  */
 export function ExitButton({
   dockWidth,
@@ -35,10 +31,10 @@ export function ExitButton({
   dockWidth: number;
   isShown: boolean;
 }) {
-  const layout = useSyncExternalStore(
+  const isBeside = useSyncExternalStore(
     onResize,
-    () => getLayout(dockWidth),
-    () => "full" as const,
+    () => hasRoomBeside(dockWidth),
+    () => true,
   );
 
   return (
@@ -47,12 +43,9 @@ export function ExitButton({
       // Another page load, so what this fetches would go unused.
       prefetch={false}
       inert={!isShown}
-      className={`exit-button exit-button-${layout} ${isShown ? "" : "opacity-0"}`}
+      className={`exit-button ${isBeside ? "" : "exit-button-raised"} ${isShown ? "" : "opacity-0"}`}
     >
-      <img src="/mac/laptop.webp" alt="" width={180} height={144} />
-      <span className={layout === "full" ? "" : "sr-only"}>
-        Back to website
-      </span>
+      Log Out
     </Link>
   );
 }
