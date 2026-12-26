@@ -12,7 +12,20 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     trace: "retain-on-failure",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chromium",
+      use: {
+        ...devices["Desktop Chrome"],
+        // The stock widget's chart comes from outside. Tests go without it.
+        launchOptions: {
+          args: [
+            "--host-resolver-rules=MAP *.tradingview-widget.com 127.0.0.1:9",
+          ],
+        },
+      },
+    },
+  ],
   webServer: {
     command: `npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}`,

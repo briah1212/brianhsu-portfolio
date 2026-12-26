@@ -48,7 +48,7 @@ async function smallestScale(
 async function openMac(page: Page) {
   // No outside sources in a test run.
   await page.route("**/api/widgets", (route) =>
-    route.fulfill({ json: { weather: null, markets: null } }),
+    route.fulfill({ json: { weather: null } }),
   );
   await page.goto("/mac");
   await button(page, "Skip boot sequence").click();

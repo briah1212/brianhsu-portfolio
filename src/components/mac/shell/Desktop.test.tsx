@@ -30,19 +30,6 @@ vi.mock("animejs", () => ({
 
 const WIDGET_DATA = {
   weather: { sky: "rain", isDay: false, now: 50, high: 59, low: 41 },
-  markets: {
-    date: "2026-12-24",
-    quotes: [
-      {
-        name: "Crude oil",
-        label: "WTI, per barrel",
-        unit: "dollars",
-        close: 101,
-        previousClose: 100,
-        history: [99, 100, 101],
-      },
-    ],
-  },
 };
 
 const answerWith = (data: unknown) =>
@@ -152,25 +139,19 @@ describe("Desktop", () => {
   });
 
   describe("widgets", () => {
-    it("shows the weather and the markets, and switches units", async () => {
+    it("shows the weather, and switches units", async () => {
       await renderReadyDesktop();
       const weather = await screen.findByRole("button", { name: /^Weather/ });
       expect(weather).toHaveTextContent("50°");
       fireEvent.click(weather);
       expect(weather).toHaveTextContent("10°");
-
-      const markets = screen.getByRole("button", { name: /Crude oil/ });
-      expect(markets).toHaveTextContent("$101.00");
-      expect(markets).toHaveTextContent("+1.00%");
-      expect(markets).toHaveTextContent("As of Dec 24");
     });
 
     it("hides a widget whose source failed", async () => {
-      answerWith({ weather: null, markets: null });
+      answerWith({ weather: null });
       await renderReadyDesktop();
       expect(screen.getByRole("region", { name: "Word of the day" })).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: /^Weather/ })).toBeNull();
-      expect(screen.queryByText(/At close/)).toBeNull();
     });
   });
 });

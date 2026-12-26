@@ -3,8 +3,8 @@
  * of it, which the way in draws on the laptop's screen for someone who comes
  * back. Run it after changing how the desktop looks:
  *
- *   npm run build && FRED_API_KEY=... npm start   # in one terminal
- *   npm run laptop-preview                        # in another
+ *   npm run build && npm start   # in one terminal
+ *   npm run laptop-preview       # in another
  *
  * With a folder as its argument it also saves the whole desktop there, for
  * rendering the laptop's own pictures (public/site/laptop-*.webp) in Blender.
@@ -37,13 +37,14 @@ async function capture(theme) {
   const page = await context.newPage();
   await page.goto(`${BASE}/mac`);
   await page.getByLabel("Skip boot sequence").click();
-  await page.locator('[data-part="markets"]').waitFor();
+  await page.locator("tv-mini-chart").waitFor();
   await page.locator('[data-part="window-home"]').waitFor();
   const note = page.getByRole("button", { name: "Dismiss" });
   await note.waitFor();
   await note.click();
   await page.mouse.move(viewport.width / 2, 60);
-  await page.waitForTimeout(1500);
+  // The stock chart takes a moment to draw.
+  await page.waitForTimeout(6000);
   if (SCREENS) {
     await page.screenshot({ path: `${SCREENS}/desktop-${theme}.png` });
   }

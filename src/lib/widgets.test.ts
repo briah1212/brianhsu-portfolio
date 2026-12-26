@@ -1,11 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  loadWidgets,
-  parseCloses,
-  parseWeather,
-  skyFromCode,
-  toMarkets,
-} from "./widgets";
+import { loadWidgets, parseWeather, skyFromCode } from "./widgets";
 
 const NOW = Date.parse("2026-12-24T23:00:00Z");
 
@@ -52,69 +46,16 @@ describe("weather", () => {
   });
 });
 
-describe("markets", () => {
-  const answer = (closes: Record<string, string>) => ({
-    observations: Object.entries(closes).map(([date, value]) => ({
-      date,
-      value,
-    })),
-  });
-  const upTo23 = answer({ "2026-12-22": "100", "2026-12-23": "101" });
-  const upTo24 = answer({
-    "2026-12-22": "200",
-    "2026-12-23": "202",
-    "2026-12-24": "199",
-  });
-
+describe("loadWidgets", () => {
   afterEach(() => {
-    vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
-  it("skips days without a close", () => {
-    expect(parseCloses(answer({ "2026-12-24": "50.5", "2026-12-25": "." }))).toEqual([
-      { date: "2026-12-24", close: 50.5 },
-    ]);
-  });
-
-  it("shows the last day every series has", () => {
-    const markets = toMarkets([upTo24, upTo23, upTo24], NOW);
-    expect(markets?.date).toBe("2026-12-23");
-    expect(
-      markets?.quotes.map(({ close, previousClose }) => [close, previousClose]),
-    ).toEqual([
-      [202, 200],
-      [101, 100],
-      [202, 200],
-    ]);
-  });
-
-  it("gives nothing when a series is missing, broken or old", () => {
-    expect(toMarkets([upTo24, upTo24], NOW)).toBeNull();
-    expect(toMarkets([upTo24, upTo24, { error_code: 400 }], NOW)).toBeNull();
-    expect(
-      toMarkets([upTo24, upTo24, upTo24], NOW + 10 * 24 * 60 * 60 * 1000),
-    ).toBeNull();
-  });
-
-  it("asks for nothing without a key", async () => {
-    vi.stubEnv("FRED_API_KEY", "");
-    const urls: string[] = [];
-    vi.stubGlobal("fetch", async (url: string) => {
-      urls.push(url);
-      return Response.json({});
-    });
-    expect((await loadWidgets(NOW)).markets).toBeNull();
-    expect(urls.filter((url) => url.includes("stlouisfed"))).toEqual([]);
-  });
-
-  it("never logs the key", async () => {
-    vi.stubEnv("FRED_API_KEY", "a-secret");
-    vi.stubGlobal("fetch", async () => new Response("", { status: 403 }));
+  it("gives nothing for a source that fails, and says so in the logs", async () => {
+    vi.stubGlobal("fetch", async () => new Response("", { status: 503 }));
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
-    expect((await loadWidgets(NOW)).markets).toBeNull();
+    expect(await loadWidgets(NOW)).toEqual({ weather: null });
     expect(log).toHaveBeenCalled();
-    expect(log.mock.calls.flat().map(String).join()).not.toContain("a-secret");
   });
 });

@@ -6,7 +6,7 @@ Brian Hsu's portfolio at [brianhsu.info](https://brianhsu.info): a website about
 ## Stack
 
 Next.js (App Router) and React 19, TypeScript, Tailwind CSS 4, Framer Motion and anime.js, Zustand for window state, Vitest with jsdom.
-Deployed on Vercel from `main`; the only server code is the chat route (`src/app/api/chat/route.ts`) and the Mac widgets' weather and markets (`src/app/api/widgets/route.ts`).
+Deployed on Vercel from `main`; the only server code is the chat route (`src/app/api/chat/route.ts`) and the Mac widgets' weather (`src/app/api/widgets/route.ts`).
 
 ## Develop
 
@@ -63,10 +63,10 @@ npm run test:e2e   # Playwright against that build; `npx playwright install chro
 It needs `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` set in the Vercel project.
 Rate limiting is an in-memory map per server instance, so it is best-effort only.
 
-## Markets widget
+## Stock widget
 
-It needs `FRED_API_KEY` set in the Vercel project, a free key from https://fred.stlouisfed.org/docs/api/api_key.html.
-Without it the widget hides. The notice in the "About This Site" window is required by FRED's terms.
+TradingView's free widget draws the stock (`src/components/mac/widgets/StockWidget.tsx`). It needs no key.
+Their logo and link have to stay visible. If their script does not load, the widget hides.
 
 ## Deploy
 
