@@ -1,12 +1,8 @@
-export type ProjectType = "apps" | "research" | "academics";
+export type ProjectType = "apps" | "systems" | "research" | "academics";
 
 /** The folders on the Mac's desktop. */
 export type MacFolder =
-  | "academics"
-  | "work"
-  | "research"
-  | "systems"
-  | "personal";
+  "academics" | "work" | "research" | "systems" | "personal";
 
 /** The projects you can try on the Mac. Each is an app in src/components/mac. */
 export type MacDemo = "nudge" | "docket" | "clipboard" | "rat" | "brain";
@@ -23,8 +19,7 @@ export interface ClassNote {
  * A demo opens its app. A class is a folder with a note in it.
  */
 export type MacEntry = { folder: MacFolder; name: string } & (
-  | { id: MacDemo }
-  | { id: string; note: ClassNote }
+  { id: MacDemo } | { id: string; note: ClassNote }
 );
 
 /**

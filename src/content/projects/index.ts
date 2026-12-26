@@ -3,20 +3,24 @@ import { ratPose } from "./3d-rat-pose";
 import { clipboardManager } from "./clipboard-manager";
 import { optogenetics } from "./closed-loop-optogenetics";
 import { docket } from "./docket";
+import { hpcCluster } from "./hpc-cluster";
 import { neuralVariability } from "./neural-variability";
 import { nudge } from "./nudge";
 import { operatingSystems } from "./operating-systems";
 import { quantumComputing } from "./quantum-computing";
+import { skywayGateway } from "./skyway-gateway";
 
 export type { Project, ProjectType } from "./types";
 
 /** Top of the Projects page, and the site's description in search results. */
 export const PROJECTS_INTRO =
-  "Apps I built, research from two labs at Michigan, and class projects.";
+  "Apps I built, a supercomputer from my summer at Los Alamos, research from two labs at Michigan, and class projects.";
 
 /** Every project, in the order the site shows them. */
 export const PROJECTS: readonly Project[] = [
   nudge,
+  hpcCluster,
+  skywayGateway,
   ratPose,
   optogenetics,
   neuralVariability,

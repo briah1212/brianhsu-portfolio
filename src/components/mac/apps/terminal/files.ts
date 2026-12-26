@@ -18,6 +18,7 @@ const list = (items: readonly string[]) =>
 /** Projects without a place on the Mac's desktop are still in here. */
 const FOLDERS: Record<Project["type"], ProjectCategory> = {
   apps: "personal",
+  systems: "systems",
   research: "research",
   academics: "academics",
 };

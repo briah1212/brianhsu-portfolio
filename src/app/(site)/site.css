@@ -331,3 +331,67 @@
     transition: none !important;
   }
 }
+
+/* The phone booth on Contact: Liberty leans out from behind it, the cab pulls
+   up, and the plane and the flame keep moving. */
+.booth-liberty {
+  transform-origin: 40% 80%;
+  animation: booth-peek 0.8s 0.45s cubic-bezier(0.34, 1.3, 0.64, 1) both;
+}
+
+.booth-cab {
+  animation: booth-arrive 0.8s 0.3s cubic-bezier(0.22, 1.2, 0.5, 1) both;
+}
+
+.booth-plane {
+  animation:
+    booth-land 1s 0.6s cubic-bezier(0.22, 1, 0.36, 1) both,
+    site-bob 5s 1.6s ease-in-out infinite;
+}
+
+.booth-flame {
+  transform-origin: 50% 95%;
+  animation: booth-flicker 1.4s ease-in-out infinite;
+}
+
+@keyframes booth-peek {
+  from {
+    transform: translateX(34%) rotate(12deg);
+  }
+}
+
+@keyframes booth-arrive {
+  from {
+    transform: translateX(-40%);
+    opacity: 0;
+  }
+}
+
+@keyframes booth-land {
+  from {
+    transform: translate(-60%, 40%) rotate(-8deg);
+    opacity: 0;
+  }
+}
+
+@keyframes booth-flicker {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: scale(0.95, 1.07) rotate(-3deg);
+  }
+  65% {
+    transform: scale(1.04, 0.95) rotate(3deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booth-liberty,
+  .booth-cab,
+  .booth-plane,
+  .booth-flame {
+    animation: none;
+  }
+}

@@ -2,6 +2,7 @@ import type { Project, ProjectType } from "./types";
 
 export const PROJECT_TYPE_LABELS: Record<ProjectType, string> = {
   apps: "Apps",
+  systems: "Systems",
   research: "Research",
   academics: "Academics",
 };

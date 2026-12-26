@@ -3,10 +3,12 @@ import { ratPoseBoard } from "./3d-rat-pose";
 import { clipboardManagerBoard } from "./clipboard-manager";
 import { optogeneticsBoard } from "./closed-loop-optogenetics";
 import { docketBoard } from "./docket";
+import { hpcClusterBoard } from "./hpc-cluster";
 import { neuralVariabilityBoard } from "./neural-variability";
 import { nudgeBoard } from "./nudge";
 import { operatingSystemsBoard } from "./operating-systems";
 import { quantumComputingBoard } from "./quantum-computing";
+import { skywayGatewayBoard } from "./skyway-gateway";
 
 export type * from "./types";
 
@@ -15,6 +17,8 @@ export const BOARDS: Readonly<Record<string, BoardSpec>> = {
   nudge: nudgeBoard,
   docket: docketBoard,
   "clipboard-manager": clipboardManagerBoard,
+  "hpc-cluster": hpcClusterBoard,
+  "skyway-gateway": skywayGatewayBoard,
   "3d-rat-pose": ratPoseBoard,
   "closed-loop-optogenetics": optogeneticsBoard,
   "neural-variability": neuralVariabilityBoard,
