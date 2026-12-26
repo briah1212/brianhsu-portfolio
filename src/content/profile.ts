@@ -75,7 +75,7 @@ export const EXPERIENCES = [
   {
     role: "Scientific Computing Engineer Intern",
     org: "Memorial Sloan Kettering Cancer Center",
-    period: "Jun 2025 to Sep 2025",
+    period: "Jun 2025 to Aug 2025",
     detail:
       "Shipped a new Open OnDemand dashboard for their HPC cluster, IRIS, and new-user support tickets fell 16%. I also learned how new labs get onboarded: figuring out what compute they need, and how to schedule their jobs.",
   },
