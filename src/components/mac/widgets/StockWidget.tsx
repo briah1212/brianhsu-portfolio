@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { useWindowStore } from "@/store/windowStore";
 
-const STOCK = { symbol: "NASDAQ:ANT", name: "Anthropic", label: "NASDAQ: ANT" };
+const STOCK = {
+  symbol: "NASDAQ:GOOGL",
+  name: "Google",
+  label: "NASDAQ: GOOGL",
+};
 const SCRIPT = "https://widgets.tradingview-widget.com/w/en/tv-mini-chart.js";
 /** The desktop slides into place first, so the chart can't make it stutter. */
 const LOAD_AFTER_MS = 2000;

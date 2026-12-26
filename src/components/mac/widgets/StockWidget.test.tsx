@@ -23,7 +23,7 @@ afterEach(() => {
 // In this order: a chart that failed is tried again, one that loaded stays.
 it("hides when the chart does not load, and tries again next time", async () => {
   const { container, unmount } = render(<StockWidget />);
-  expect(screen.getByText("Anthropic")).toBeVisible();
+  expect(screen.getByText("Google")).toBeVisible();
   expect(findScript()).toBeNull();
 
   await settle();
@@ -47,6 +47,6 @@ it("shows the chart once it has loaded", async () => {
   });
   expect(container.querySelector("tv-mini-chart")).toHaveAttribute(
     "symbol",
-    "NASDAQ:ANT",
+    "NASDAQ:GOOGL",
   );
 });
