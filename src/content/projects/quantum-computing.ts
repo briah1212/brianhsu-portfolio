@@ -49,7 +49,7 @@ export const quantumComputing: Project = {
   ],
   cover: {
     src: "/projects/quantum-computing/cover.webp",
-    alt: "Four stacked projects: math, a simulator, a search and fixing errors",
+    alt: "An IBM quantum computer between a qubit drawn as a sphere, a wave and an atom",
   },
   mac: {
     id: "eecs479",
