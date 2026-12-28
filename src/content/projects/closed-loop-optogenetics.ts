@@ -20,12 +20,12 @@ export const optogenetics: Project = {
       body: "Optogenetics uses light to switch certain brain cells on or off. If the light runs on a timer, it ignores what the animal is doing. The idea was to let the animal's own paw movement set it off.",
     },
     {
-      title: "What I did",
-      body: "I set up DeepLabCut-Live on a Jetson Nano, set the camera to capture the digits of the paw, and trained a pose model with transfer learning. Then I worked on the delay. The camera takes a frame every 6.25 ms (160 a second), and we wanted the whole loop done in 10 ms.",
+      title: "What we did",
+      body: "We set up DeepLabCut-Live on a Jetson Nano, set the camera to capture the digits of the paw, and trained a pose model with transfer learning. Then we worked on the delay. The camera takes a frame every 6.25 ms (160 a second), and we wanted the whole loop done in 10 ms.",
     },
     {
       title: "How it turned out",
-      body: "I learned a lot about running a pose model on something as small as a Jetson Nano, where every step between the camera and the light adds to the delay. I also learned how to use DeepLabCut-Live, and what it's like to work with a lab and build tools for its experiments. After this I tracked the whole body in 3D for the same lab.",
+      body: "We learned a lot about running a pose model on something as small as a Jetson Nano, where every step between the camera and the light adds to the delay. We also learned how to use DeepLabCut-Live, and what it's like to build tools for a lab's experiments. After this we tracked the whole body in 3D in the same lab.",
     },
   ],
   cover: {
