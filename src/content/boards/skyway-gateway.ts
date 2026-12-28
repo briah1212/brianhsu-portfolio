@@ -36,12 +36,8 @@ const round = (x: number, name: string, one: number, many: number) => {
   ] satisfies BoardItem[];
 };
 
-const nodes = (names: readonly string[], x: number, y: number): BoardItem[] =>
-  names.map((name, index) =>
-    shape([x, y + index * 70, 190, 62], "white", name, 21),
-  );
-
 export const skywayGatewayBoard: BoardSpec = {
+  pageFrame: "The poster and paper",
   links: ["so we tuned it", "then we pushed it", "and wrote it up"],
   rows: [
     {
@@ -56,54 +52,62 @@ export const skywayGatewayBoard: BoardSpec = {
               42,
               "The compute nodes use InfiniBand. The storage uses Ethernet.",
             ),
-            band([64, 180, 238, 470], undefined, "compute"),
-            ...nodes(
-              [
-                "Compute 1",
-                "Compute 2",
-                "Compute 3",
-                "Compute 4",
-                "User 1",
-                "User 2",
-              ],
-              88,
-              208,
+            band([64, 240, 256, 350], undefined, "compute"),
+            shape([84, 264, 216, 141], "white", "4 compute nodes", 21),
+            shape([84, 425, 216, 141], "white", "2 user nodes", 21),
+            card(
+              [384, 290, 224, 250],
+              "InfiniBand switch",
+              "NVIDIA Quantum HDR, 200 Gb/s",
+              {
+                id: "ib-switch",
+                fill: "lake",
+                titleSize: 27,
+                bodySize: 22,
+                centered: true,
+              },
             ),
-            card([382, 330, 216, 170], "InfiniBand switch", "200 Gb/s", {
-              id: "ib-switch",
-              fill: "lake",
-              titleSize: 25,
-              bodySize: 21,
-              centered: true,
-            }),
-            card([678, 290, 244, 250], "Skyway", "Translates between the two", {
-              id: "skyway",
-              fill: "sun",
-              titleSize: 34,
+            card(
+              [672, 240, 256, 350],
+              "Skyway",
+              "Layer 3 gateway that routes IPoIB to Ethernet",
+              {
+                id: "skyway",
+                fill: "sun",
+                titleSize: 38,
+                bodySize: 24,
+                centered: true,
+              },
+            ),
+            card(
+              [992, 290, 208, 250],
+              "Ethernet switch",
+              "Arista, 400G ports",
+              {
+                id: "eth-switch",
+                fill: "sky",
+                titleSize: 27,
+                bodySize: 22,
+                centered: true,
+              },
+            ),
+            card([1264, 290, 192, 250], "Storage", "2 NFS servers", {
+              id: "storage",
+              titleSize: 27,
               bodySize: 22,
               centered: true,
             }),
-            card([1002, 330, 200, 170], "Ethernet switch", "400G", {
-              id: "eth-switch",
-              fill: "sky",
-              titleSize: 25,
-              bodySize: 21,
-              centered: true,
-            }),
-            band([1282, 306, 174, 218], undefined, "storage"),
-            shape([1298, 334, 142, 74], "white", "Storage 1", 20),
-            shape([1298, 422, 142, 74], "white", "Storage 2", 20),
             card(
               [64, 710, 676, 226],
               "Why it's needed",
-              "Nodes talk to each other over InfiniBand because it's fast with very little delay. The usual way to reach Ethernet storage is a set of extra servers in the middle, with a card for each network.",
+              "InfiniBand gives the nodes RDMA and very low latency, but storage often sits on Ethernet. The usual bridge is a group of dual-homed I/O servers, with a network card on each side. That's more hardware and cabling to run.",
               { fill: "mist", titleSize: 28, bodySize: 23 },
             ),
             note(
               [784, 710, 672, 226],
               "sun",
-              "The Skyway is one box that does that job. How much speed do you lose going through it?",
-              { size: 29, tilt: 0.4 },
+              "The NVIDIA Skyway does that in one box, with 8 ConnectX-6 cards and up to 1.6 Tb/s in total. How much bandwidth do you lose going through it?",
+              { size: 27, tilt: 0.4 },
             ),
           ],
           arrows: [
@@ -120,37 +124,37 @@ export const skywayGatewayBoard: BoardSpec = {
             title(
               [64, 64, 1000],
               42,
-              "Speed through the Skyway, in Gb/s, before and after tuning",
+              "iPerf bandwidth through the Skyway, in Gb/s",
             ),
             shape([64, 196, 34, 34], "sun", "", 16),
-            text([110, 198, 200], 22, "One sender", { style: "medium" }),
+            text([110, 198, 200], 22, "One node", { style: "medium" }),
             shape([330, 196, 34, 34], "lake", "", 16),
-            text([376, 198, 300], 22, "Several at once", { style: "medium" }),
-            ...round(104, "Out of the box", 123, 144),
+            text([376, 198, 300], 22, "Multiple nodes", { style: "medium" }),
+            ...round(104, "Before tuning", 123, 144),
             ...round(374, "Kernel and CPU", 143, 172),
-            ...round(644, "Bigger packets", 170, 188),
+            ...round(644, "Larger MTU", 170, 188),
             ...round(914, "InfiniBand alone", 197, 197),
             text(
               [64, 830, 1100],
               22,
-              "We measured with iPerf. InfiniBand alone is the most we could hope for.",
+              "One node stops at 170 Gb/s, most likely because the Skyway hashes by source IP, so all of its traffic takes the same path.",
             ),
             card(
               [1196, 64, 400, 222],
               "Kernel and CPU",
-              "CPU at full speed all the time, and much bigger buffers for network traffic",
+              "CPU governor on performance, 256 MB TCP buffers, larger NIC ring buffers, and interrupts pinned to the NUMA node",
               { titleSize: 27, bodySize: 22 },
             ),
             card(
               [1196, 310, 400, 222],
-              "Bigger packets",
-              "From 2,044 to 4,090 bytes each, so less time goes into headers",
+              "Larger MTU",
+              "Raised from 2,044 to 4,090 bytes to match on both networks, so less of the traffic is packet headers",
               { titleSize: 27, bodySize: 22 },
             ),
             note(
               [1196, 562, 400, 374],
               "sky",
-              "The packet size stayed stuck no matter what I changed. It was one setting, hidden in the software that manages the InfiniBand network.",
+              "The MTU stayed at 2,044 no matter what we set on the nodes. UFM controls it for the whole InfiniBand fabric, and the limit was one line in its config.",
               { size: 26, tilt: 0.7 },
             ),
           ],
@@ -165,29 +169,29 @@ export const skywayGatewayBoard: BoardSpec = {
           title: "The other tests",
           width: 1760,
           items: [
-            title([64, 64, 1632], 42, "Three more things a real cluster needs"),
+            title([64, 64, 1632], 42, "Congestion, isolation and storage"),
             card(
               [64, 176, 520, 232],
-              "Does it hold up when it's busy?",
-              "Four nodes flooded the network while two others measured. Speed barely changed, even at 384 processes.",
+              "Congestion",
+              "We modified GPCNeT so four nodes flood the network with MPI traffic while two measure. Bandwidth barely changed, up to 384 MPI ranks.",
               { fill: "sun", titleSize: 27, bodySize: 22 },
             ),
             card(
               [620, 176, 520, 232],
-              "Do separate groups stay separate?",
-              "Two user nodes shared the network but couldn't see each other, and that held through the Skyway.",
+              "Partitions",
+              "Partition keys (PKeys) are InfiniBand's version of VLANs. Two user nodes shared one fabric but couldn't reach each other, even through the Skyway.",
               { fill: "sky", titleSize: 27, bodySize: 22 },
             ),
             card(
               [1176, 176, 520, 232],
-              "Can you read files through it?",
-              "Yes. Reading in big blocks worked best, and tiny reads were slow with or without the Skyway.",
+              "NFS storage",
+              "fio random reads over NFS. 4 MB blocks were the fastest. Small 4 KB reads were slow on both paths, from NFS overhead and not the gateway.",
               { fill: "lake", titleSize: 27, bodySize: 22 },
             ),
             // Busy: four nodes crowd the two that measure.
             band([64, 440, 520, 496]),
             ...[0, 1, 2, 3].map((index) =>
-              shape([92, 470 + index * 110, 148, 90], "sun", "Traffic", 21),
+              shape([92, 470 + index * 110, 148, 90], "sun", "MPI traffic", 21),
             ),
             card([300, 600, 256, 170], "Skyway", "", {
               titleSize: 29,
@@ -207,13 +211,13 @@ export const skywayGatewayBoard: BoardSpec = {
               titleSize: 26,
               centered: true,
             }),
-            card([648, 798, 200, 110], "Group A", "", {
+            card([648, 798, 200, 110], "PKey 100", "", {
               id: "group-a",
               fill: "sun",
               titleSize: 25,
               centered: true,
             }),
-            card([912, 798, 200, 110], "Group B", "", {
+            card([912, 798, 200, 110], "PKey 200", "", {
               id: "group-b",
               fill: "sky",
               titleSize: 25,
@@ -221,7 +225,7 @@ export const skywayGatewayBoard: BoardSpec = {
             }),
             // Files: the same read, with and without the gateway.
             band([1176, 440, 520, 496]),
-            text([1200, 462, 472], 22, "Gb/s, reading 4 MB at a time", {
+            text([1200, 462, 472], 22, "Gb/s, 4 MB blocks", {
               style: "medium",
               centered: true,
             }),
@@ -279,7 +283,7 @@ export const skywayGatewayBoard: BoardSpec = {
                 [830, 763],
                 [830, 728],
               ],
-              label: "From group A to the Skyway",
+              label: "From PKey 100 to the Skyway",
             },
             {
               points: [
@@ -288,42 +292,20 @@ export const skywayGatewayBoard: BoardSpec = {
                 [930, 763],
                 [930, 728],
               ],
-              label: "From group B to the Skyway",
+              label: "From PKey 200 to the Skyway",
             },
           ],
         },
         {
           title: "The poster and paper",
-          width: 1420,
+          width: 1400,
           items: [
-            title(
-              [64, 64, 1292],
-              42,
-              "Skyway My Way! Our poster at SC26, the supercomputing conference",
-            ),
+            title([64, 60, 1272], 42, "Skyway My Way! Our poster at SC26"),
             image(
-              [64, 220, 800, 496],
+              [64, 146, 1272, 794],
               "/projects/skyway-gateway/s_poster.webp",
-              "Our poster, with charts for the tuning, congestion, partition and file tests",
+              "Our poster, with charts for the tuning, congestion, partition and NFS tests",
               { contain: true },
-            ),
-            card([904, 220, 452, 496], "Me at the conference", "", {
-              dashed: true,
-              fill: "mist",
-              titleSize: 26,
-              centered: true,
-            }),
-            card(
-              [64, 756, 626, 180],
-              "Check which network you're on",
-              "My first file tests never touched the Skyway. They were going over the management network.",
-              { fill: "sun", titleSize: 26, bodySize: 22 },
-            ),
-            card(
-              [730, 756, 626, 180],
-              "Test one, then test many",
-              "One sender stops at 170. Sending from several at once showed that the Skyway itself can do more.",
-              { fill: "sky", titleSize: 26, bodySize: 22 },
             ),
           ],
         },

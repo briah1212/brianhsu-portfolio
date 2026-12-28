@@ -179,6 +179,32 @@ for (const width of [1440, 800, 390]) {
   });
 }
 
+for (const [slug, { pageFrame, rows }] of Object.entries(BOARDS)) {
+  test(`${slug}: the page shows the section its board picks`, async ({
+    page,
+  }) => {
+    await page.goto(`/projects/${slug}`);
+    await settled(page);
+    const shown = await page.evaluate(() => {
+      const board = document.querySelector("[data-board]")!;
+      const { left, right, top, bottom } = board.getBoundingClientRect();
+      return [...board.querySelectorAll("[data-board-frame]")].flatMap(
+        (frame) => {
+          const box = frame.getBoundingClientRect();
+          const isInside =
+            box.left >= left &&
+            box.right <= right &&
+            box.top >= top &&
+            box.bottom <= bottom;
+          return isInside ? frame.getAttribute("aria-label") : [];
+        },
+      );
+    });
+    const titles = rows.flatMap((row) => row.frames.map(({ title }) => title));
+    expect(shown).toEqual([pageFrame ?? titles[1]]);
+  });
+}
+
 test("a board opens full screen and closes back into the page", async ({
   page,
 }) => {

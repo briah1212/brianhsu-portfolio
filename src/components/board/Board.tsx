@@ -12,6 +12,9 @@ interface BoardProps {
 /** A project's board: a picture of one section that opens to the full board. */
 export function Board({ name, spec }: BoardProps) {
   const layout = layoutBoard(spec);
+  const pageSection = layout.frames.findIndex(
+    ({ frame }) => frame.title === spec.pageFrame,
+  );
   return (
     <BoardViewer
       name={name}
@@ -23,6 +26,7 @@ export function Board({ name, spec }: BoardProps) {
         width,
         height,
       }))}
+      pageSection={pageSection === -1 ? undefined : pageSection}
     >
       <BoardCanvas layout={layout} />
     </BoardViewer>

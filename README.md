@@ -47,7 +47,7 @@ public/                   pictures, videos and the resume
 
 1. Make `src/content/projects/<slug>.ts` from a similar one, and add it to `index.ts` where it belongs in the order.
 2. Put its cover at `public/projects/<slug>/cover.webp`, 1600x1000.
-3. Draw its board in `src/content/boards/<slug>.ts` and add it to `index.ts` there. Four sections at most.
+3. Draw its board in `src/content/boards/<slug>.ts` and add it to `index.ts` there. Four sections at most. The page shows the second one; `pageFrame` picks another by its title.
 4. To show it on the Mac, fill in `mac`. A class gets a folder with a note from `src/content/notes/`. Anything else needs an app of its own: write it in `src/components/mac/apps/`, then add its id to `MacDemo` (`src/content/projects/types.ts`), `AppId` (`src/types/index.ts`), `src/components/mac/config/apps.ts` and `AppContainer.tsx`.
 5. Make its share image: run `npm run build && npm start`, and `npm run share-images` in another terminal. Then run the checks above.
 

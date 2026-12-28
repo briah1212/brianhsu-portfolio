@@ -1,54 +1,26 @@
 import Image from "next/image";
 
-/** The whole sticker, in the units the layers below are placed in. */
-const SIZE = { width: 1490, height: 1560 };
+/** The whole collage, in the units the stickers below are placed in. */
+const SIZE = { width: 1500, height: 1560 };
 
-interface Layer {
+interface Sticker {
   name: string;
   /** Left, top, width and height. */
   at: readonly [x: number, y: number, width: number, height: number];
   className?: string;
 }
 
-const PLANE: Layer = {
-  name: "plane",
-  at: [165, 0, 347, 226],
-  className: "booth-plane",
-};
-
-const LIBERTY: readonly Layer[] = [
-  { name: "liberty", at: [8, 262, 610, 962] },
-  { name: "flame", at: [20, 298, 90, 153], className: "booth-flame" },
-];
-
-const FRONT: readonly Layer[] = [
-  { name: "booth", at: [515, 30, 954, 1433] },
-  { name: "me", at: [730, 325, 496, 1067] },
-  { name: "cab", at: [610, 1150, 675, 398], className: "booth-cab" },
+/** Back to front. Photos, cut out with a white edge. */
+const STICKERS: readonly Sticker[] = [
+  { name: "plane", at: [196, 6, 348, 276], className: "booth-plane" },
+  { name: "liberty", at: [104, 322, 561, 1173], className: "booth-liberty" },
+  { name: "booth", at: [511, 26, 985, 1504] },
+  { name: "cab", at: [6, 1276, 776, 280], className: "booth-cab" },
 ];
 
 const percent = (part: number, whole: number) => `${(part / whole) * 100}%`;
 
-function Sticker({ name, at: [x, y, width, height], className }: Layer) {
-  return (
-    <Image
-      src={`/site/contact/${name}.webp`}
-      alt=""
-      width={width}
-      height={height}
-      sizes={`${Math.ceil((width / SIZE.width) * 540)}px`}
-      preload
-      className={`absolute h-auto max-w-none ${className ?? ""}`}
-      style={{
-        left: percent(x, SIZE.width),
-        top: percent(y, SIZE.height),
-        width: percent(width, SIZE.width),
-      }}
-    />
-  );
-}
-
-/** Me on the phone, in front of a drawn booth, with New York around it. */
+/** Me on the phone in a red phone booth, with New York around it. */
 export function PhoneBooth({ className }: { className?: string }) {
   return (
     <div
@@ -57,15 +29,25 @@ export function PhoneBooth({ className }: { className?: string }) {
       className={`relative overflow-x-clip ${className ?? ""}`}
       style={{ aspectRatio: `${SIZE.width} / ${SIZE.height}` }}
     >
-      <Sticker {...PLANE} />
-      <div className="booth-liberty absolute inset-0">
-        {LIBERTY.map((layer) => (
-          <Sticker key={layer.name} {...layer} />
-        ))}
-      </div>
-      {FRONT.map((layer) => (
-        <Sticker key={layer.name} {...layer} />
-      ))}
+      {STICKERS.map(
+        ({ name, at: [x, y, width, height], className: motion }) => (
+          <Image
+            key={name}
+            src={`/site/contact/${name}.webp`}
+            alt=""
+            width={width}
+            height={height}
+            sizes={`${Math.ceil((width / SIZE.width) * 540)}px`}
+            preload
+            className={`absolute h-auto max-w-none drop-shadow-[0_4px_0_var(--color-navy)] ${motion ?? ""}`}
+            style={{
+              left: percent(x, SIZE.width),
+              top: percent(y, SIZE.height),
+              width: percent(width, SIZE.width),
+            }}
+          />
+        ),
+      )}
     </div>
   );
 }
