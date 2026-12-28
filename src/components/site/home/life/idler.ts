@@ -10,9 +10,13 @@ export function startIdler(life: Life) {
   let cancel = () => {};
 
   /** Another one of him is on screen. */
-  const isElsewhere = () =>
-    life.hero.getBoundingClientRect().bottom > 150 ||
-    find("typer").getBoundingClientRect().top < innerHeight - 120;
+  const isElsewhere = () => {
+    const typer = find("typer").getBoundingClientRect();
+    return (
+      life.hero.getBoundingClientRect().bottom > 150 ||
+      (typer.top < innerHeight - 120 && typer.bottom > 0)
+    );
+  };
 
   const comeUp = () => {
     if (isElsewhere()) return;

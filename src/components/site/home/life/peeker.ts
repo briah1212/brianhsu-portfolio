@@ -271,26 +271,21 @@ export function startPeeker(life: Life) {
       1500,
     );
     life.after(1600, () => {
-      if (mine === turn) hide(1.3);
+      if (life.isCalm) isFound = false;
+      else if (mine === turn) hide(1.3);
     });
   }
 
-  element.dataset.ready = "";
-  if (life.isCalm) {
-    moveTo(spot);
-    coverFace(false);
-    element.hidden = false;
-    grip(true);
-    rise(OUT, 0);
-    return;
-  }
-
-  // The laptop is a link, and he is inside it. A click on him is not for it.
+  // He is inside the laptop's link, and sticks out of it. A click on him is not
+  // for the laptop.
   life.on<MouseEvent>(
-    find("laptop"),
+    life.hero,
     "click",
     (event) => {
-      if (!event.detail || !isUp) return;
+      const isOnButton = (event.target as Element).closest(
+        "button, [data-home='step'], [data-home='words'] a",
+      );
+      if (!event.detail || !isUp || isOnButton) return;
       const face = faceAt(spot);
       const box = picture.getBoundingClientRect();
       const { clientX: x, clientY: y } = event;
@@ -304,6 +299,16 @@ export function startPeeker(life: Life) {
     },
     { capture: true },
   );
+  if (life.isCalm) {
+    moveTo(spot);
+    coverFace(false);
+    element.hidden = false;
+    grip(true);
+    rise(OUT, 0);
+    isUp = true;
+    return;
+  }
+
   life.on(window, LIGHTS, () => {
     isLookingAtCord = true;
     life.after(1300, () => {

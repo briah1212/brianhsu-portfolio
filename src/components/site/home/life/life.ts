@@ -35,7 +35,7 @@ export interface Life {
   after: (ms: number, run: () => void) => () => void;
   /** Every frame while `near` is on screen, with the seconds since the last. */
   loop: (near: Element, step: (seconds: number, now: number) => void) => void;
-  /** Now, and whenever the hero changes size. */
+  /** Now, and whenever something on the hero changes size. */
   onLayout: (lay: () => void) => void;
   /** A speech bubble, its tip at this point of `parent`. */
   say: (
@@ -104,9 +104,10 @@ export function createLife(): Life {
         // The way into the laptop needs the whole computer.
         if (!isEntering) step(Math.min(LONGEST_STEP, seconds), now);
       };
-      const observer = new IntersectionObserver(([entry]) => {
+      const observer = new IntersectionObserver((entries) => {
         cancelAnimationFrame(frame);
-        if (!entry.isIntersecting) return;
+        // The last one is how it is now.
+        if (!entries.at(-1)?.isIntersecting) return;
         last = performance.now();
         frame = requestAnimationFrame(tick);
       });
@@ -119,7 +120,11 @@ export function createLife(): Life {
 
     onLayout(lay) {
       const observer = new ResizeObserver(lay);
-      observer.observe(hero);
+      const words = find("words");
+      const menu = document.querySelector("header");
+      for (const part of [hero, menu, ...words.children]) {
+        if (part) observer.observe(part);
+      }
       undos.add(() => observer.disconnect());
       lay();
     },

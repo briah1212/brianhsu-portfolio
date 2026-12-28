@@ -79,9 +79,11 @@ export function startSky(life: Life) {
 
   function drawStars(now: number) {
     if (!context) return;
-    shown += (Number(areLightsOff()) - shown) * (life.isCalm ? 1 : 0.12);
+    const isNight = areLightsOff();
+    if (!isNight && !shown) return;
+    shown += (Number(isNight) - shown) * (life.isCalm ? 1 : 0.12);
+    if (!isNight && shown < 0.02) shown = 0;
     context.clearRect(0, 0, width, height);
-    if (shown < 0.02) return;
     context.fillStyle = "#fff";
     for (const { x, y, radius, twinkle } of STARS) {
       context.globalAlpha =

@@ -13,6 +13,8 @@ const ROOF = [
 ];
 /** How much of its picture is below the street's line, and is its outline. */
 const SUNK = 8.5;
+/** Where it starts, as a part of the street. */
+const PARKED_AT = 0.74;
 const CRUISES_AT = 95;
 const HURRIES_AT = 620;
 const HURRIES_FOR = 1.6;
@@ -24,7 +26,7 @@ export function startCab(life: Life) {
   let waited = 0;
   let hurry = 0;
   const cab: Cab = {
-    x: life.stage.clientWidth * 0.74,
+    x: life.stage.clientWidth * PARKED_AT,
     width: 0,
     speed: 0,
     bounce: 0,
@@ -81,7 +83,14 @@ export function startCab(life: Life) {
     element.style.transform = `translate(${cab.x.toFixed(1)}px, ${dip.toFixed(2)}px) rotate(${tilt.toFixed(2)}deg)`;
   }
 
-  drive(0.001);
   element.dataset.ready = "";
-  if (!life.isCalm) life.loop(life.hero, drive);
+  if (life.isCalm) {
+    life.onLayout(() => {
+      cab.x = life.stage.clientWidth * PARKED_AT;
+      drive(0);
+    });
+    return;
+  }
+  drive(0);
+  life.loop(life.hero, drive);
 }

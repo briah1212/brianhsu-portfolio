@@ -11,21 +11,28 @@ const MOST_STRETCH = 52;
 const GRAVITY = 1900;
 /** A tap tugs it down and lets go, in this many seconds. */
 const TUG_FOR = 0.34;
+/** This close to the knob, nothing pushes the cord. */
+const REACH = 40;
 /** Moved less than this, a press is a tap. */
 const TAP = 6;
 const STEPS = 2;
 const ROUNDS = 14;
 
-/** A quiet tick, like a switch. Null until the first pull. */
+/** A quiet tick, like a switch. */
 function createTick() {
   let audio: AudioContext | null = null;
   return {
-    play() {
+    /** Browsers only allow sound that starts with a press. */
+    wake() {
       try {
         audio ??= new AudioContext();
+        if (audio.state === "suspended") audio.resume().catch(() => {});
       } catch {
-        return;
+        // No sound, then.
       }
+    },
+    play() {
+      if (audio?.state !== "running") return;
       const start = audio.currentTime;
       for (const [after, pitch, volume] of [
         [0, 2100, 0.05],
@@ -91,7 +98,12 @@ export function startCord(life: Life) {
     isDue = true;
   }
 
+  let painted = "";
   function paint() {
+    // Most of the time it hangs still.
+    const now = `${end.x.toFixed(1)} ${end.y.toFixed(1)} ${points[4].x.toFixed(1)}`;
+    if (now === painted) return;
+    painted = now;
     const middle = points.slice(1, -1).map((point, i) => {
       const next = points[i + 2];
       return `Q${point.x.toFixed(1)} ${point.y.toFixed(1)} ${((point.x + next.x) / 2).toFixed(1)} ${((point.y + next.y) / 2).toFixed(1)}`;
@@ -127,6 +139,8 @@ export function startCord(life: Life) {
   life.on<PointerEvent>(knob, "pointerdown", (event) => {
     if (event.button) return;
     event.preventDefault();
+    // Safari allows sound from the first release on, so its first pull is silent.
+    tick.wake();
     settleTap();
     knob.setPointerCapture(event.pointerId);
     const stage = life.stage.getBoundingClientRect();
@@ -150,12 +164,14 @@ export function startCord(life: Life) {
   const letGo = () => {
     if (!held) return;
     held = null;
+    tick.wake();
     if (moved < TAP && !hasClicked) tap();
   };
   life.on(knob, "pointerup", letGo);
   life.on(knob, "pointercancel", letGo);
   // From the keyboard. A pointer's click has been dealt with above.
   life.on<MouseEvent>(knob, "click", (event) => {
+    tick.wake();
     if (!event.detail) tap();
   });
   life.onStop(() => {
@@ -183,7 +199,8 @@ export function startCord(life: Life) {
     const y = life.pointer.y - stage.top;
     const by = clamp(x - lastPointerX, -40, 40);
     const isPast = (lastPointerX - anchor) * (x - anchor) <= 0;
-    if (!held && y > 0 && y < length + 26 && isPast && Math.abs(by) > 1) {
+    // Only the line: the knob stays put for whoever reaches for it.
+    if (!held && y > 0 && y < length - REACH && isPast && Math.abs(by) > 1) {
       push(by * 0.1);
     }
     lastPointerX = x;
@@ -240,7 +257,8 @@ export function startCord(life: Life) {
   life.loop(life.hero, (seconds, now) => {
     wait -= seconds;
     if (wait > 0) return;
-    length += (fullLength - length) * ease(5.5, seconds);
+    // In someone's hand it stays as long as it is, also while it drops in.
+    if (!held) length += (fullLength - length) * ease(5.5, seconds);
     sway(seconds, now);
     tug = Math.max(0, tug - seconds / TUG_FOR);
     const pull = Math.sin((1 - tug) * Math.PI) * (tug ? CLICKS_AT + 12 : 0);

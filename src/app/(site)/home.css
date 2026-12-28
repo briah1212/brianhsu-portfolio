@@ -153,6 +153,7 @@
   visibility: hidden;
   color: var(--color-navy);
   cursor: grab;
+  user-select: none;
   touch-action: none;
   transform-origin: 50% 8%;
 }
@@ -178,12 +179,12 @@
   color: #dbe5ee;
 }
 
-/* The cab */
+/* The cab. It and the runner pass behind the buttons, so these always work. */
 .home-cab {
   position: absolute;
   left: 0;
   bottom: -7px;
-  z-index: 7;
+  z-index: 1;
   width: 172px;
   visibility: hidden;
   touch-action: manipulation;
@@ -246,7 +247,7 @@
   position: absolute;
   left: 0;
   bottom: -4px;
-  z-index: 8;
+  z-index: 1;
   width: 84px;
   height: 96px;
   visibility: hidden;
@@ -271,7 +272,7 @@
 
 .home-puff {
   position: absolute;
-  z-index: 8;
+  z-index: 1;
   aspect-ratio: 1;
   border-radius: 50%;
   background: #a9bfce;

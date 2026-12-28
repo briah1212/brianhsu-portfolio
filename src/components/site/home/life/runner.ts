@@ -202,16 +202,8 @@ export function startRunner(life: Life) {
     body.style.transform = `translateY(${((drop - rise) * unit).toFixed(2)}px) scale(${(facing * (1 + squash * 0.6)).toFixed(3)}, ${(1 - squash).toFixed(3)})`;
   }
 
-  if (life.isCalm) {
-    const stand = () => {
-      x = scrollY < TOP ? HOME : life.stage.clientWidth * 0.12;
-      draw(0);
-    };
-    life.onLayout(stand);
-    life.on(window, "scroll", stand, { passive: true });
-    element.dataset.ready = "";
-    return;
-  }
+  // With less motion he stays behind the laptop.
+  if (life.isCalm) return;
 
   life.on(
     window,
@@ -307,10 +299,10 @@ export function startRunner(life: Life) {
   ) {
     on.seconds += seconds;
     const isLate = on.seconds > on.stays || x < 105;
-    if (isLate && !isScrolled && !isGoingHome) on.isDone = true;
+    if (isLate && !isScrolled) on.isDone = true;
     let walk = 0;
-    if (isScrolled) walk = clamp(wanted, -230, 230);
-    else if (on.isDone && !isGoingHome) walk = 105;
+    if (isScrolled || isGoingHome) walk = clamp(wanted, -230, 230);
+    else if (on.isDone) walk = 105;
     on.speed += clamp(walk - on.speed, -900 * seconds, 900 * seconds);
     on.along += (on.speed * seconds) / cab.width;
     x = cab.x + on.along * cab.width;
@@ -352,7 +344,8 @@ export function startRunner(life: Life) {
     vy -= GRAVITY * seconds;
     y += vy * seconds;
     const along = cab ? (x - cab.x) / cab.width : -1;
-    const isOver = cab && !isLeaving && along > 0.05 && along < 0.95;
+    const isOver =
+      cab && !isLeaving && (ride !== null || (along > 0.05 && along < 0.95));
     const floor = isOver ? roofUnder(cab, along) : 0;
     if (vy >= 0 || y > floor) return;
     squash = Math.min(0.2, -vy / 3600);
@@ -383,7 +376,9 @@ export function startRunner(life: Life) {
       x += vx * seconds;
       speed = Math.abs(vx);
       if (speed > 26) facing = Math.sign(vx);
-      if (cab && !isInAir && x > 8) maybeHopOn(cab);
+      // On his way home he runs past it.
+      const isFree = !isInAir && x > 8 && !choice.isGoingHome;
+      if (cab && isFree) maybeHopOn(cab);
     }
     if (x < HOME) {
       [x, y, vx, vy] = [HOME, 0, 0, 0];

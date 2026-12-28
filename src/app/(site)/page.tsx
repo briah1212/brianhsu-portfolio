@@ -51,7 +51,7 @@ export default function HomePage() {
       </div>
 
       {/* In front of the street, whose wheels go below the line. */}
-      <section className="relative z-[9] border-y-2 border-navy bg-white">
+      <section className="relative z-[4] border-y-2 border-navy bg-white">
         <Container className="flex flex-col gap-9 pb-[84px] pt-[72px]">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="relative max-sm:pr-14">
