@@ -205,6 +205,23 @@ for (const [slug, { pageFrame, rows }] of Object.entries(BOARDS)) {
   });
 }
 
+test("a board that starts on its last section zooms out to all of them", async ({
+  page,
+}) => {
+  const { rows, pageFrame } = BOARDS["skyway-gateway"];
+  const titles = rows.flatMap((row) => row.frames.map(({ title }) => title));
+  expect(pageFrame).toBe(titles.at(-1));
+  await page.goto("/projects/skyway-gateway");
+  const atRest = await settled(page);
+  await openButton(page).click();
+  const opened = await settled(page);
+  expect(opened.scale).toBeLessThan(atRest.scale);
+  for (const title of titles)
+    await expect(
+      page.locator(`[data-board-frame][aria-label="${title}"]`),
+    ).toBeInViewport({ ratio: 0.99 });
+});
+
 test("a board opens full screen and closes back into the page", async ({
   page,
 }) => {

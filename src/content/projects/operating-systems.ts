@@ -10,7 +10,7 @@ export const operatingSystems: Project = {
     "A thread library, a memory pager and a file server, written in C++ in a team of three.",
   tags: ["C++", "Linux", "Sockets"],
   facts: {
-    role: "One of three on the team",
+    role: "Software engineer, team of three",
     when: "Jan to Apr 2026",
     with: "EECS 482, University of Michigan",
     builtWith: "C++ on Linux",
@@ -39,8 +39,8 @@ export const operatingSystems: Project = {
       body: "EECS 482 has you build parts of an operating system: one that runs many threads, one that gives each program its own memory, and one that lets many clients share a disk.",
     },
     {
-      title: "What I did",
-      body: "For the thread library I wrote the ready queue, join and the interrupt handlers. For the pager I wrote test cases. For the file server I built the socket setup, the request parsing, and the helpers that create files and find free blocks.",
+      title: "What we did",
+      body: "For the thread library we wrote the ready queue, join and the interrupt handlers that share the CPUs between threads. For the pager we built the page tables and the paging between memory and disk, then tested the edges of the address space. For the file server we built the sockets, the request parsing, the block allocation and hand-over-hand locking, so many clients can use one disk at once.",
     },
     {
       title: "Lessons",

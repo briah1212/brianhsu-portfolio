@@ -13,13 +13,14 @@ solo, the rest were in a team of three.
 
 1. **Pizza delivery** - drivers and customers each run as a thread, and
    have to match up and finish a delivery.
-2. **Thread library** - lets one program do many things at once. I wrote
-   the ready queue, join and the interrupt handlers.
+2. **Thread library** - lets one program do many things at once. We
+   wrote the ready queue, join and the interrupt handlers.
 3. **Memory pager** - gives each program its own memory, and uses the
-   disk when memory runs out. I wrote test cases.
-4. **File server** - lets many clients use one disk over the network. I
-   built the socket setup, the request parsing, and the helpers that
-   create files and find free blocks.
+   disk when memory runs out. We built the page tables
+   and tested the edges of the address space.
+4. **File server** - lets many clients use one disk over the network. We
+   built the sockets, the request parsing, the block allocation and
+   hand-over-hand locking.
 
 ## Code
 
