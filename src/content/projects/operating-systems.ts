@@ -49,7 +49,7 @@ export const operatingSystems: Project = {
   ],
   cover: {
     src: "/projects/operating-systems/cover.webp",
-    alt: "Three stacked layers: threads, memory and files",
+    alt: "A processor with threads running into it, wired to a memory stick and an open hard drive",
   },
   mac: {
     id: "eecs482",
