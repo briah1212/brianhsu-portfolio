@@ -3,7 +3,8 @@ import { areLightsOff, resetLights, switchLights } from "../lights";
 import { between, clamp, ease } from "./motion";
 
 const LINKS = 9;
-const LENGTH = { page: 132, phone: 74 };
+/** On a phone it ends above the menu, which is on a line of its own there. */
+const LENGTH = { page: 132, phone: 24 };
 /** Pulled this much longer, it clicks. */
 const CLICKS_AT = 24;
 const MOST_STRETCH = 52;
@@ -108,7 +109,6 @@ export function startCord(life: Life) {
     const menu = document.querySelector("header nav")?.getBoundingClientRect();
     const width = life.stage.clientWidth;
     const room = width - (menu?.right ?? 0);
-    // On a phone the menu is on a line of its own.
     const isStacked = (menu?.left ?? 0) < width * 0.3;
     const isRoomy = !isStacked && room > 74;
     const inset = isStacked ? 34 : isRoomy ? Math.min(74, room / 2) : 17;

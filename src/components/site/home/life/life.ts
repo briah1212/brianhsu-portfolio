@@ -162,10 +162,12 @@ export function createLife(): Life {
   }
   life.on<CustomEvent<boolean>>(window, LAPTOP_ENTRY, ({ detail }) => {
     isEntering = detail;
+    stage.toggleAttribute("data-entering", detail);
   });
   // The stage starts at the top of the page, behind the menu.
   life.onLayout(() => {
     stage.style.top = `${-hero.offsetTop}px`;
+    stage.dataset.ready = "";
   });
   return life;
 }

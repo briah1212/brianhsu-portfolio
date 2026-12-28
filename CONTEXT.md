@@ -24,6 +24,24 @@ Someone who has been inside finds their desktop on it, and lands right on that.
 It is a real thing in a room: nothing of the page flies into it.
 On a phone it only says "Open this on a computer".
 
+## On Home
+
+**The little guy**:
+Brian's hooded mascot, from his own drawings, without a white border.
+He peeks out from behind the laptop, runs along the street, hammers beside Projects and types beside About.
+His eyes are always two dots.
+_Avoid_: Curved smiling eyes, waving, big gestures
+
+**The street**:
+The foot of the hero, with the skyline behind it and the cab on it.
+The buildings keep clear of the words and the laptop, so they can be seen.
+_Avoid_: More New York, anything that covers the words
+
+**The cord**:
+The light cord in the top right corner, there to be found.
+A pull turns the lights off, and the city's windows come on a few at a time.
+_Avoid_: A label, a sun or moon button
+
 ## On the website
 
 **Project**:

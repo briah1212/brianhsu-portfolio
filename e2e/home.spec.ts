@@ -11,20 +11,27 @@ const middleOf = async (page: Page, name: string) => {
   return box.x + box.width / 2;
 };
 
-/** The cord drops in, so wait until it hangs still. */
+/** The cord drops in and swings, so wait until it hangs still. */
 async function hangs(page: Page) {
   await expect(knob(page)).toBeVisible();
-  let last = -1;
-  await expect
-    .poll(async () => {
-      const { y } = (await knob(page).boundingBox())!;
-      const moved = Math.abs(y - last);
-      last = y;
-      return y > 40 && moved < 0.5;
-    })
-    .toBe(true);
+  await knob(page).evaluate(
+    (button) =>
+      new Promise<void>((resolve) => {
+        let last = button.getBoundingClientRect();
+        let still = 0;
+        const timer = setInterval(() => {
+          const now = button.getBoundingClientRect();
+          const moved = Math.hypot(now.x - last.x, now.y - last.y);
+          last = now;
+          still = now.y > 15 && moved < 0.4 ? still + 1 : 0;
+          if (still < 6) return;
+          clearInterval(timer);
+          resolve();
+        }, 60);
+      }),
+  );
   const { x, y, width, height } = (await knob(page).boundingBox())!;
-  return { x: x + width / 2, y: y + height / 2 };
+  return { x: x + width / 2, y: y + height / 2, bottom: y + height };
 }
 
 test("a pull on the cord turns the lights off, and another back on", async ({
@@ -137,7 +144,7 @@ test("his tricks are not in the way of the keyboard", async ({ page }) => {
   await expect(knob(page)).toBeVisible();
   const reached = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>("main button")]
-      .filter((button) => button.tabIndex >= 0)
+      .filter((button) => button.tabIndex >= 0 && !button.closest("dialog"))
       .map((button) => button.getAttribute("aria-label")),
   );
   expect(reached).toEqual(["Lights off"]);
@@ -159,11 +166,10 @@ test("with less motion everything stays still, and the lights work", async ({
 test("a phone gets the street and the cord too", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const { x, y } = await hangs(page);
+  const { x, y, bottom } = await hangs(page);
+  // It ends above the menu.
+  const menu = page.getByRole("navigation", { name: "Main" });
+  expect(bottom).toBeLessThanOrEqual((await menu.boundingBox())!.y + 1);
   await page.mouse.click(x, y);
   await expect(html(page)).toHaveAttribute("data-lights", "off");
-  // The cord stays clear of the menu.
-  const menu = page.getByRole("navigation", { name: "Main" });
-  const last = (await menu.getByRole("link").last().boundingBox())!;
-  expect(x - 17).toBeGreaterThan(last.x + last.width - 1);
 });

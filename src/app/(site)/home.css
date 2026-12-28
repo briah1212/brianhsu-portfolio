@@ -14,6 +14,11 @@
   pointer-events: none;
 }
 
+/* Until it is in its place, or the browser counts that as the page jumping. */
+.home-stage:not([data-ready]) {
+  visibility: hidden;
+}
+
 .home-stage > button {
   pointer-events: auto;
 }
@@ -35,6 +40,12 @@
 
 .home-sky[data-ready] {
   opacity: 1;
+}
+
+/* The room goes dark on the way into the laptop. The city would stay bright. */
+.home-stage[data-entering] .home-sky {
+  opacity: 0;
+  transition-duration: 0.3s;
 }
 
 .home-sky svg {

@@ -20,7 +20,8 @@ export default function HomePage() {
     <>
       <div data-home="hero" className="home-hero">
         <Street />
-        <Container className="flex min-h-[721px] flex-wrap items-center gap-10 pb-[72px] pt-6">
+        {/* On a phone the cab passes under the last button, with him on it. */}
+        <Container className="flex min-h-[721px] flex-wrap items-center gap-10 pb-[72px] pt-6 max-md:pb-[142px]">
           <div
             data-home="words"
             className="relative z-[3] flex min-w-0 flex-[1_1_320px] flex-col items-start gap-6"
