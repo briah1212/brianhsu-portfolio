@@ -44,6 +44,8 @@ export interface ScreenState {
   day: number;
   /** How far the ring has come, or null without one. */
   ring: number | null;
+  /** Home's lights are off. */
+  isNight: boolean;
   /** The picture over the wallpaper: slid up by this much, and this visible. */
   faceLift: number;
   faceFade: number;
@@ -291,7 +293,9 @@ export async function createStage(
         (PICTURE_WIDTH / laptopRect.width / sceneRatio) * camera.shrink,
       ),
       sceneUsed: [sharpness, sharpness],
-      roomColor: roomColorAt(seconds).map((value) => value / 255),
+      roomColor: roomColorAt(seconds, screen.isNight).map(
+        (value) => value / 255,
+      ),
       veil: veilAt(seconds),
       clock: screen.clock,
       calm: screen.calm,

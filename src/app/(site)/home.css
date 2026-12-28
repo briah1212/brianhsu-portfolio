@@ -1,0 +1,440 @@
+/* Home's street, the little guy, and night. HomeLife moves them. What it has
+   not placed yet stays out of sight, so without it the page is still whole. */
+
+.home-hero {
+  position: relative;
+  overflow-x: clip;
+}
+
+/* From the top of the page, behind the menu, down to the foot of the hero. Its
+   parts are in front of and behind the words and the laptop, by z-index. */
+.home-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.home-stage > button {
+  pointer-events: auto;
+}
+
+/* The skyline */
+.home-sky {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.6s;
+
+  --far: #dbe6ee;
+  --middle: #d3e0e9;
+  --near: #c6d6e2;
+  --pane: #e9f1f6;
+}
+
+.home-sky[data-ready] {
+  opacity: 1;
+}
+
+.home-sky svg {
+  display: block;
+}
+
+.home-row-far {
+  fill: var(--far);
+}
+
+.home-row-middle {
+  fill: var(--middle);
+}
+
+.home-row-near {
+  fill: var(--near);
+}
+
+.home-pane {
+  fill: var(--pane);
+}
+
+.home-window {
+  fill: var(--color-sun);
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+/* At night the windows come on a few at a time. */
+[data-lights="off"] .home-window {
+  opacity: 0.94;
+  transition: opacity 0.22s calc(0.1s + var(--turn) * 0.13s);
+}
+
+[data-lights="off"] .home-sky {
+  --far: #141d3a;
+  --middle: #1a2547;
+  --near: #212e56;
+  --pane: #141d3b;
+}
+
+.home-stars {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+
+/* Night */
+.home-night {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--color-night);
+  opacity: 0;
+  transition: opacity 0.14s;
+}
+
+[data-lights="off"] {
+  .home-night {
+    opacity: 1;
+  }
+
+  .home-hero h1,
+  body > header a:not([aria-current]) {
+    color: #fff;
+  }
+
+  .home-hero p {
+    color: #c4d0de;
+  }
+
+  body > header a[aria-current] {
+    background: #fff;
+    color: var(--color-navy);
+  }
+
+  :is(.home-hero, body > header) :is(a, button):focus-visible {
+    outline-color: var(--color-sun);
+  }
+}
+
+/* The light cord */
+.home-cord {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 20;
+  width: 100%;
+  height: 10px;
+  overflow: visible;
+  color: var(--color-navy);
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.home-knob {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 20;
+  width: 44px;
+  visibility: hidden;
+  color: var(--color-navy);
+  cursor: grab;
+  touch-action: none;
+  transform-origin: 50% 8%;
+}
+
+.home-knob[data-ready] {
+  visibility: visible;
+}
+
+.home-knob:active {
+  cursor: grabbing;
+}
+
+.home-knob svg {
+  width: 34px;
+  margin: auto;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[data-lights="off"] :is(.home-cord, .home-knob) {
+  color: #dbe5ee;
+}
+
+/* The cab */
+.home-cab {
+  position: absolute;
+  left: 0;
+  bottom: -7px;
+  z-index: 7;
+  width: 172px;
+  visibility: hidden;
+  touch-action: manipulation;
+}
+
+.home-cab[data-ready],
+.home-runner[data-ready] {
+  visibility: visible;
+}
+
+.home-cab img {
+  width: 100%;
+  height: auto;
+  animation: home-drive 0.42s ease-in-out infinite alternate;
+}
+
+.home-cab[data-still] img {
+  animation-play-state: paused;
+}
+
+@keyframes home-drive {
+  to {
+    transform: translateY(-1.6px);
+  }
+}
+
+/* Its headlights */
+.home-cab::before {
+  content: "";
+  position: absolute;
+  right: 93%;
+  bottom: 4px;
+  width: 190px;
+  height: 66px;
+  background: linear-gradient(270deg, rgb(242 217 107 / 0.69), transparent);
+  clip-path: polygon(100% 42%, 100% 60%, 0 100%, 0 0);
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+[data-lights="off"] .home-cab::before {
+  opacity: 1;
+}
+
+/* The little guy */
+.home-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.07s linear;
+}
+
+.home-blink .home-eye {
+  transform: scaleY(0.12) !important;
+}
+
+.home-runner {
+  --pants: #10353d;
+  --pants-far: #0b272d;
+
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  z-index: 8;
+  width: 84px;
+  height: 96px;
+  visibility: hidden;
+  touch-action: manipulation;
+}
+
+[data-lights="off"] .home-runner {
+  --pants: #3f7383;
+  --pants-far: #315c6a;
+}
+
+.home-runner > span {
+  display: block;
+  transform-origin: 50% 97%;
+}
+
+:is(.home-runner, .home-builder, .home-typer, .home-idler, .home-peeker) svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.home-puff {
+  position: absolute;
+  z-index: 8;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #a9bfce;
+  animation: home-puff 0.6s ease-out forwards;
+}
+
+@keyframes home-puff {
+  from {
+    opacity: 0.95;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) scale(1.5);
+  }
+}
+
+.home-peeker,
+.home-hands {
+  position: absolute;
+  width: 20%;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+}
+
+.home-peeker > span {
+  display: block;
+  transform: translateY(102%);
+  transform-origin: 50% 100%;
+}
+
+.home-peeker [data-joint="head"] {
+  transform-box: view-box;
+  transform-origin: 118px 112px;
+}
+
+.home-hands i {
+  position: absolute;
+  top: -6px;
+  width: 19%;
+  aspect-ratio: 1.15;
+  border-radius: 46% 46% 50% 50%;
+  background: #548087;
+  transform: translateY(-10%) scale(0);
+  transition: transform 0.13s ease-in;
+}
+
+.home-hands i:first-child {
+  left: 4%;
+}
+
+.home-hands i:last-child {
+  right: 4%;
+}
+
+.home-hands[data-holding] i {
+  transform: none;
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.home-hands[data-holding] i:last-child {
+  transition-delay: 0.09s;
+}
+
+.home-builder {
+  position: absolute;
+  left: calc(100% + 16px);
+  bottom: 4px;
+  width: 62px;
+  touch-action: manipulation;
+}
+
+.home-builder [data-joint="spark"] {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.home-typer {
+  display: block;
+  width: 100%;
+}
+
+.home-idler {
+  position: fixed;
+  right: 26px;
+  bottom: -14px;
+  z-index: 40;
+  width: 104px;
+  visibility: hidden;
+  transform: translateY(120%);
+  transition:
+    transform 0.3s ease-in,
+    visibility 0s 0.3s;
+}
+
+.home-idler[data-shown] {
+  visibility: visible;
+  transform: none;
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.home-idler svg {
+  transform-origin: 50% 100%;
+  animation: home-sway 3.4s ease-in-out infinite alternate;
+}
+
+@keyframes home-sway {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+
+.home-say {
+  position: absolute;
+  z-index: 30;
+  width: max-content;
+  max-width: 210px;
+  border: 2px solid var(--color-navy);
+  border-radius: 16px;
+  background: #fff;
+  padding: 7px 14px;
+  color: var(--color-navy);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  animation: home-say 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.home-say::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 10px;
+  height: 10px;
+  border: solid var(--color-navy);
+  border-width: 0 2px 2px 0;
+  background: #fff;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@keyframes home-say {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -85%) scale(0.8);
+  }
+}
+
+@media (width < 760px) {
+  .home-cab {
+    width: 130px;
+  }
+
+  .home-runner {
+    width: 70px;
+    height: 80px;
+  }
+
+  .home-idler {
+    right: 12px;
+    width: 88px;
+  }
+}
+
+@media (width < 40rem) {
+  .home-builder {
+    left: auto;
+    right: 0;
+    width: 46px;
+  }
+}

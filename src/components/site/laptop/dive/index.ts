@@ -1,3 +1,4 @@
+import { areLightsOff } from "@/components/site/home/lights";
 import type { MacLayout, MacTheme } from "@/lib/macArrival";
 import { clamp, LANDS_AT, ramp, roomColorAt, veilAt, cameraAt } from "./camera";
 import type { Rect } from "./camera";
@@ -63,6 +64,7 @@ const STILL: ScreenState = {
   calm: 0,
   day: 0,
   ring: null,
+  isNight: false,
   faceLift: 0,
   faceFade: 1,
 };
@@ -168,7 +170,7 @@ function forgetDive() {
 }
 
 /** Slides the page past, as if it were in the room with the laptop. */
-function takePage() {
+function takePage(isNight: boolean) {
   const pieces = [...document.body.children].filter(
     (child): child is HTMLElement =>
       child instanceof HTMLElement &&
@@ -198,7 +200,8 @@ function takePage() {
       });
     },
     move(aim: readonly [number, number], scale: number, seconds: number) {
-      body.style.backgroundColor = `rgb(${roomColorAt(seconds).map(Math.round)})`;
+      const color = roomColorAt(seconds, isNight).map(Math.round);
+      body.style.backgroundColor = `rgb(${color})`;
       const isCovered = veilAt(seconds) === 1;
       const transform = `translate(${aim[0] - around[0]}px, ${aim[1] - around[1]}px) scale(${scale})`;
       for (const { style } of pieces) {
@@ -233,7 +236,8 @@ export function startDive(
   onLeave: (desktop: string | null) => void,
 ): Dive {
   const { screen, canvas, stage } = ready;
-  const page = takePage();
+  const isNight = areLightsOff();
+  const page = takePage(isNight);
   const { x, y, width, height } = picture.getBoundingClientRect();
   const rect: Rect = { x, y, width, height };
   page.pin(cameraAt(0, rect, viewSize()).aim);
@@ -266,6 +270,7 @@ export function startDive(
         // The light theme's lock screen starts dark, like Home's picture.
         day: !isLight ? 0 : isLocked ? ramp(0.3, 1.5, seconds) : 1,
         ring: ring > 0 && ring < 1 ? ring : null,
+        isNight,
         faceLift: isLocked ? unlocked * 0.55 : 0,
         faceFade: isLocked
           ? 1 - ramp(0.35, 1, unlocked)

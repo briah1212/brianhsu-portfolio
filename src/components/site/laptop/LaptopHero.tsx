@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { Peeker, PeekerHands } from "@/components/site/home/Peeker";
 import { Icon } from "@/components/site/Icon";
 import {
   announceArrival,
@@ -12,6 +13,7 @@ import {
 import { PHONE_QUERY } from "@/lib/phone";
 import { Curtain } from "./Curtain";
 import type { Dive, LaptopScreen } from "./dive";
+import { announceEntry } from "./entry";
 import { LockScreen } from "./LockScreen";
 import { MAT_DOTS, MAT_PATH } from "./mat";
 import { PhoneDialog } from "./PhoneDialog";
@@ -131,6 +133,13 @@ export function LaptopHero() {
     };
   }, []);
 
+  // Nothing else on the page moves meanwhile.
+  useEffect(() => {
+    if (entry === "none") return;
+    announceEntry(true);
+    return () => announceEntry(false);
+  }, [entry]);
+
   // Still here after a while: the Mac can't be reached, so show Home again.
   useEffect(() => {
     if (entry !== "leaving") return;
@@ -194,6 +203,7 @@ export function LaptopHero() {
     <>
       <a
         {...door}
+        data-home="laptop"
         aria-label="Step inside the laptop"
         className="relative -ml-[4%] block aspect-[1500/1314] w-[108%]"
       >
@@ -222,8 +232,11 @@ export function LaptopHero() {
         </svg>
         <div
           ref={laptop}
+          data-home="picture"
+          data-lid={lid}
           className="absolute left-0 top-0 aspect-[1500/1204] w-full animate-bob"
         >
+          <Peeker />
           {/* Small, so the laptop is there at once. The lid takes over from it. */}
           {lid === "closed" && (
             <picture>
@@ -276,10 +289,12 @@ export function LaptopHero() {
               className={`laptop-again-${theme} absolute inset-0 size-full`}
             />
           ))}
+          <PeekerHands />
         </div>
       </a>
       <a
         {...door}
+        data-home="step"
         className="press flex min-h-[46px] animate-pop items-center gap-2.5 rounded-full border-2 border-navy bg-white px-5 py-2 text-[15px] font-semibold shadow-pill [animation-delay:1.5s] [animation-timing-function:cubic-bezier(0.34,1.6,0.64,1)]"
       >
         <Icon name="laptop" size={18} />
