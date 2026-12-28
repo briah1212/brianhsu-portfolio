@@ -77,7 +77,7 @@ export const optogeneticsBoard: BoardSpec = {
             card(
               [1376, 690, 440, 250],
               "DeepLabCut-Live",
-              "Finds the digits in each new frame, using a model we trained",
+              "Finds the digits in each new frame, using a model I trained",
               {
                 id: "deeplabcutlive",
                 icon: "eye",
@@ -103,7 +103,7 @@ export const optogeneticsBoard: BoardSpec = {
             note(
               [720, 460, 440, 136],
               "sky",
-              "We wanted the whole loop done in 10 ms.",
+              "The goal was to finish the whole loop in 10 ms.",
               { size: 25, tilt: -1 },
             ),
           ],
@@ -146,19 +146,19 @@ export const optogeneticsBoard: BoardSpec = {
             card(
               [64, 64, 1112, 248],
               "The computer",
-              "We set up DeepLabCut-Live on a Jetson Nano to analyze video in real time.",
+              "I set up DeepLabCut-Live on a Jetson Nano to analyze video in real time.",
               { icon: "chip", titleSize: 34, bodySize: 26 },
             ),
             card(
               [64, 376, 1112, 248],
               "The camera",
-              "We set it up to capture the digits of the paw.",
+              "I set it up to capture the digits of the paw.",
               { icon: "cam", titleSize: 34, bodySize: 26 },
             ),
             card(
               [64, 688, 1112, 248],
               "The model",
-              "We trained a pose model that needs no markers on the animal, starting from a network that already knew images.",
+              "I trained a pose model that needs no markers on the animal, starting from a network that already knew images.",
               { icon: "eye", titleSize: 34, bodySize: 26 },
             ),
           ],
@@ -183,9 +183,9 @@ export const optogeneticsBoard: BoardSpec = {
             text(
               [64, 582, 1392],
               27,
-              "So we need an answer for one frame before the third one arrives. Reading the frame, finding the paw and deciding all have to fit in that time.",
+              "So the answer for one frame has to be ready before the third one arrives. Reading the frame, finding the paw and deciding all have to fit in that time.",
             ),
-            note([64, 776, 1392, 160], "white", "10 ms is what we aimed for.", {
+            note([64, 776, 1392, 160], "white", "10 ms is what I aimed for.", {
               size: 28,
             }),
           ],

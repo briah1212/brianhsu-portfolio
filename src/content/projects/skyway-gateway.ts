@@ -21,11 +21,11 @@ export const skywayGateway: Project = {
     },
     {
       title: "What I did",
-      body: "We got a baseline with iPerf and RDMA perftest, then tuned the Linux kernel, the network cards and the MTU. After that we tested the Skyway under congestion with a modified version of GPCNeT, isolated users with InfiniBand partition keys, and measured NFS storage with fio. UFM managed the InfiniBand network, and we built Grafana dashboards from its telemetry.",
+      body: "Our team got a baseline with iPerf and RDMA perftest, then tuned the Linux kernel, the network cards and the MTU. After that we tested the Skyway under congestion with a modified version of GPCNeT, isolated users with InfiniBand partition keys, and measured NFS storage with fio. UFM managed the InfiniBand network, and we built Grafana dashboards from its telemetry.",
     },
     {
       title: "How it turned out",
-      body: "Tuning took one node from 123 to 170 Gb/s, and multiple nodes from 144 to 188. InfiniBand on its own gets 197. That makes the Skyway a real option for connecting the two networks without a farm of dual-homed I/O servers in between. We wrote a paper and a poster about it, and I got to go to SC26, the supercomputing conference.",
+      body: "Tuning took one node from 123 to 170 Gb/s, and multiple nodes from 144 to 188. InfiniBand on its own gets 197. That makes the Skyway a real option for connecting the two networks without a farm of dual-homed I/O servers in between. Our team wrote a paper and a poster about it, and I got to go to SC26, the supercomputing conference.",
     },
   ],
   cover: {

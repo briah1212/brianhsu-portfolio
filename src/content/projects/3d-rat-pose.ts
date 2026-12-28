@@ -21,11 +21,11 @@ export const ratPose: Project = {
     },
     {
       title: "What I did",
-      body: "We set up the steps from three cameras to a 3D skeleton to short pieces of behavior called syllables. A lot of the work was calibration. We took apart Anipose's calibration function to get the board points out, then plotted them to check that a flat board came out flat.",
+      body: "I set up the steps from three cameras to a 3D skeleton to short pieces of behavior called syllables. A lot of the work was calibration. I took apart Anipose's calibration function to get the board points out, then plotted them to check that a flat board came out flat.",
     },
     {
       title: "How it turned out",
-      body: "We rebuilt the movement in 3D and presented it as a poster in August 2024. The final objective was to match the syllables to the dopamine signal and see how they correlate. That could tie back to Parkinson's, where losing dopamine makes movements like reaching harder.",
+      body: "I rebuilt the movement in 3D and presented it as a poster in August 2024. The final objective was to match the syllables to the dopamine signal and see how they correlate. That could tie back to Parkinson's, where losing dopamine makes movements like reaching harder.",
     },
   ],
   cover: {

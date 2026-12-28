@@ -160,7 +160,7 @@ export const ratPoseBoard: BoardSpec = {
             card(
               [536, 64, 400, 250],
               "Take it apart",
-              "We split up Anipose's calibration function to get the board points out.",
+              "I split up Anipose's calibration function to get the board points out.",
               { id: "take-it-apart", titleSize: 26, bodySize: 21 },
             ),
             image(
@@ -172,7 +172,7 @@ export const ratPoseBoard: BoardSpec = {
             text(
               [64, 430, 400],
               26,
-              "Then we plotted those points. The board is flat, so the points should be too.",
+              "Then I plotted those points. The board is flat, so the points should be too.",
               { style: "medium" },
             ),
             card(

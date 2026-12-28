@@ -37,7 +37,7 @@ const round = (x: number, name: string, one: number, many: number) => {
 };
 
 export const skywayGatewayBoard: BoardSpec = {
-  pageFrame: "The poster and paper",
+  pageFrame: "Our poster and paper at SC26",
   links: ["so we tuned it", "then we pushed it", "and wrote it up"],
   rows: [
     {
@@ -297,12 +297,11 @@ export const skywayGatewayBoard: BoardSpec = {
           ],
         },
         {
-          title: "The poster and paper",
-          width: 1400,
+          title: "Our poster and paper at SC26",
+          width: 1420,
           items: [
-            title([64, 60, 1272], 42, "Skyway My Way! Our poster at SC26"),
             image(
-              [64, 146, 1272, 794],
+              [56, 56, 1308, 888],
               "/projects/skyway-gateway/s_poster.webp",
               "Our poster, with charts for the tuning, congestion, partition and NFS tests",
               { contain: true },

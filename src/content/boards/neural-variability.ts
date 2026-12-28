@@ -41,8 +41,8 @@ export const neuralVariabilityBoard: BoardSpec = {
             note(
               [64, 552, 752, 172],
               "sun",
-              "So we compared each person with themselves, 3 to 5 years later.",
-              { id: "so-we-compared", size: 27, tilt: -0.5 },
+              "So I compared each person with themselves, 3 to 5 years later.",
+              { id: "so-i-compared", size: 27, tilt: -0.5 },
             ),
             card(
               [64, 800, 752, 176],
@@ -51,7 +51,7 @@ export const neuralVariabilityBoard: BoardSpec = {
               { icon: "user", fill: "mist", titleSize: 27, bodySize: 22 },
             ),
           ],
-          arrows: [arrow("earlier-studies-compared", "so-we-compared", "so")],
+          arrows: [arrow("earlier-studies-compared", "so-i-compared", "so")],
         },
         {
           title: "The process",
@@ -195,13 +195,13 @@ export const neuralVariabilityBoard: BoardSpec = {
             card(
               [64, 582, 872, 158],
               "Train on wave 1, run on wave 2",
-              "We trained the classifier on hand labels from the first scans, then ran it on the second at thresholds of 5, 10, 15 and 20.",
+              "I trained the classifier on hand labels from the first scans, then ran it on the second at thresholds of 5, 10, 15 and 20.",
               { fill: "sun", titleSize: 25, bodySize: 21 },
             ),
             card(
               [64, 778, 872, 158],
               "Fix the batch scripts",
-              "They skipped people whose output files already existed, so we fixed that.",
+              "They skipped people whose output files already existed, so I fixed that.",
               { titleSize: 25, bodySize: 21 },
             ),
           ],
@@ -258,7 +258,7 @@ export const neuralVariabilityBoard: BoardSpec = {
             note(
               [904, 756, 792, 180],
               "sky",
-              "The pipeline was written up and handed to the lab in July 2025.",
+              "I wrote up the pipeline and handed it to the lab in July 2025.",
               { size: 25, tilt: -0.6 },
             ),
           ],
