@@ -21,7 +21,7 @@ export const hpcCluster: Project = {
       body: "At Los Alamos we started with a rack of ten servers and about a month to turn it into a working HPC cluster: one head node that runs the services, and nine stateless compute nodes connected with 200 Gb/s InfiniBand.",
     },
     {
-      title: "What we did",
+      title: "What I did",
       body: "We cabled the rack, installed Rocky Linux on the head node, and booted one node over the network by hand with DHCP, TFTP and iPXE. Then we automated it for all nine, with SquashFS images that run from memory, cloud-init for each node's settings, and Ansible to keep the head node as code. On top of that we set up NVIDIA's OFED drivers and UFM for InfiniBand, Slurm to schedule jobs, Lmod for compilers and MPI, and Grafana for monitoring.",
     },
     {

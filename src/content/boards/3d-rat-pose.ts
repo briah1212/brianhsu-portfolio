@@ -148,7 +148,7 @@ export const ratPoseBoard: BoardSpec = {
       height: 1000,
       frames: [
         {
-          title: "What we debugged",
+          title: "What I debugged",
           width: 1000,
           items: [
             note(

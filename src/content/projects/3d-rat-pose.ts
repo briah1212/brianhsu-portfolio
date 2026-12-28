@@ -20,7 +20,7 @@ export const ratPose: Project = {
       body: "The Leventhal Lab films rats reaching for a food pellet to study how dopamine affects skilled movement. To compare the two, the lab needs the movement in 3D for every frame, split into pieces with names.",
     },
     {
-      title: "What we did",
+      title: "What I did",
       body: "We set up the steps from three cameras to a 3D skeleton to short pieces of behavior called syllables. A lot of the work was calibration. We took apart Anipose's calibration function to get the board points out, then plotted them to check that a flat board came out flat.",
     },
     {

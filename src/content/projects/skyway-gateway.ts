@@ -20,7 +20,7 @@ export const skywayGateway: Project = {
       body: "Supercomputers use InfiniBand between their nodes because it's super fast, but the storage is often on Ethernet. The NVIDIA Skyway is a layer 3 gateway that sits between the two and routes IP over InfiniBand (IPoIB) to Ethernet. We had one summer to benchmark and tune it, on the cluster we had just built.",
     },
     {
-      title: "What we did",
+      title: "What I did",
       body: "We got a baseline with iPerf and RDMA perftest, then tuned the Linux kernel, the network cards and the MTU. After that we tested the Skyway under congestion with a modified version of GPCNeT, isolated users with InfiniBand partition keys, and measured NFS storage with fio. UFM managed the InfiniBand network, and we built Grafana dashboards from its telemetry.",
     },
     {

@@ -11,7 +11,7 @@ import {
 import type { BoardSpec } from "./types";
 
 export const optogeneticsBoard: BoardSpec = {
-  links: ["so it needs", "what we did", "the goal"],
+  links: ["so it needs", "my part", "the goal"],
   rows: [
     {
       height: 1040,
@@ -140,7 +140,7 @@ export const optogeneticsBoard: BoardSpec = {
       height: 1000,
       frames: [
         {
-          title: "What we did",
+          title: "What I did",
           width: 1240,
           items: [
             card(

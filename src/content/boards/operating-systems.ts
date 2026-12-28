@@ -16,7 +16,7 @@ const path = (x: number, id: string, held: readonly string[]): BoardItem[] => [
 ];
 
 export const operatingSystemsBoard: BoardSpec = {
-  links: ["the parts", "what we did", "for example"],
+  links: ["the parts", "my part", "for example"],
   rows: [
     {
       height: 1040,
@@ -187,7 +187,7 @@ export const operatingSystemsBoard: BoardSpec = {
       height: 1000,
       frames: [
         {
-          title: "What we did",
+          title: "What I did",
           width: 1160,
           items: [
             card(

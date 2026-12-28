@@ -20,7 +20,7 @@ export const neuralVariability: Project = {
       body: "Studies that compare young and older adults find that brain signal varies less from moment to moment with age. But those groups differ in more than age, so we looked at the same 59 older adults twice, about 3 to 5 years apart.",
     },
     {
-      title: "What we did",
+      title: "What I did",
       body: "We cleaned the scans and ran the analysis: splitting each scan into components, training a classifier to remove noise like head motion, and measuring how much the signal varies at each point in the brain. We also fixed batch scripts that were skipping participants.",
     },
     {
