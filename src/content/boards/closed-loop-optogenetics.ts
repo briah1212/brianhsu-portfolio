@@ -11,7 +11,7 @@ import {
 import type { BoardSpec } from "./types";
 
 export const optogeneticsBoard: BoardSpec = {
-  links: ["so it needs", "my part", "the goal"],
+  links: ["so it needs", "what we did", "the goal"],
   rows: [
     {
       height: 1040,
@@ -77,7 +77,7 @@ export const optogeneticsBoard: BoardSpec = {
             card(
               [1376, 690, 440, 250],
               "DeepLabCut-Live",
-              "Finds the digits in each new frame, using a model I trained",
+              "Finds the digits in each new frame, using a model we trained",
               {
                 id: "deeplabcutlive",
                 icon: "eye",
@@ -140,25 +140,25 @@ export const optogeneticsBoard: BoardSpec = {
       height: 1000,
       frames: [
         {
-          title: "What I did",
+          title: "What we did",
           width: 1240,
           items: [
             card(
               [64, 64, 1112, 248],
               "The computer",
-              "I set up DeepLabCut-Live on a Jetson Nano to analyze video in real time.",
+              "We set up DeepLabCut-Live on a Jetson Nano to analyze video in real time.",
               { icon: "chip", titleSize: 34, bodySize: 26 },
             ),
             card(
               [64, 376, 1112, 248],
               "The camera",
-              "I set it up to capture the digits of the paw.",
+              "We set it up to capture the digits of the paw.",
               { icon: "cam", titleSize: 34, bodySize: 26 },
             ),
             card(
               [64, 688, 1112, 248],
               "The model",
-              "I trained a pose model that needs no markers on the animal, starting from a network that already knew images.",
+              "We trained a pose model that needs no markers on the animal, starting from a network that already knew images.",
               { icon: "eye", titleSize: 34, bodySize: 26 },
             ),
           ],

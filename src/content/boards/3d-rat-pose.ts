@@ -148,7 +148,7 @@ export const ratPoseBoard: BoardSpec = {
       height: 1000,
       frames: [
         {
-          title: "What I debugged",
+          title: "What we debugged",
           width: 1000,
           items: [
             note(
@@ -160,7 +160,7 @@ export const ratPoseBoard: BoardSpec = {
             card(
               [536, 64, 400, 250],
               "Take it apart",
-              "I split up Anipose's calibration function to get the board points out.",
+              "We split up Anipose's calibration function to get the board points out.",
               { id: "take-it-apart", titleSize: 26, bodySize: 21 },
             ),
             image(
@@ -172,7 +172,7 @@ export const ratPoseBoard: BoardSpec = {
             text(
               [64, 430, 400],
               26,
-              "Then I plotted those points. The board is flat, so the points should be too.",
+              "Then we plotted those points. The board is flat, so the points should be too.",
               { style: "medium" },
             ),
             card(

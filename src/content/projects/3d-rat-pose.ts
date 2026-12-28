@@ -20,12 +20,12 @@ export const ratPose: Project = {
       body: "The Leventhal Lab films rats reaching for a food pellet to study how dopamine affects skilled movement. To compare the two, the lab needs the movement in 3D for every frame, split into pieces with names.",
     },
     {
-      title: "What I did",
-      body: "I set up the steps from three cameras to a 3D skeleton to short pieces of behavior called syllables. A lot of the work was calibration. I took apart Anipose's calibration function to get the board points out, then plotted them to check that a flat board came out flat.",
+      title: "What we did",
+      body: "We set up the steps from three cameras to a 3D skeleton to short pieces of behavior called syllables. A lot of the work was calibration. We took apart Anipose's calibration function to get the board points out, then plotted them to check that a flat board came out flat.",
     },
     {
       title: "How it turned out",
-      body: "We rebuilt the movement in 3D, and I presented it as a poster in August 2024. The final objective was to match the syllables to the dopamine signal and see how they correlate. That could tie back to Parkinson's, where losing dopamine makes movements like reaching harder.",
+      body: "We rebuilt the movement in 3D and presented it as a poster in August 2024. The final objective was to match the syllables to the dopamine signal and see how they correlate. That could tie back to Parkinson's, where losing dopamine makes movements like reaching harder.",
     },
   ],
   cover: {

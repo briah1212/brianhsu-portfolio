@@ -195,13 +195,13 @@ export const neuralVariabilityBoard: BoardSpec = {
             card(
               [64, 582, 872, 158],
               "Train on wave 1, run on wave 2",
-              "I trained the classifier on hand labels from the first scans, then ran it on the second at thresholds of 5, 10, 15 and 20.",
+              "We trained the classifier on hand labels from the first scans, then ran it on the second at thresholds of 5, 10, 15 and 20.",
               { fill: "sun", titleSize: 25, bodySize: 21 },
             ),
             card(
               [64, 778, 872, 158],
               "Fix the batch scripts",
-              "They skipped people whose output files already existed, so I fixed that.",
+              "They skipped people whose output files already existed, so we fixed that.",
               { titleSize: 25, bodySize: 21 },
             ),
           ],
@@ -258,7 +258,7 @@ export const neuralVariabilityBoard: BoardSpec = {
             note(
               [904, 756, 792, 180],
               "sky",
-              "I wrote up the pipeline and handed it to the lab in July 2025.",
+              "The pipeline was written up and handed to the lab in July 2025.",
               { size: 25, tilt: -0.6 },
             ),
           ],
