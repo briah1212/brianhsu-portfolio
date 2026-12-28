@@ -50,6 +50,11 @@ describe.each(Object.entries(BOARDS))("%s board", (_slug, spec) => {
     expect(new Set(frames.map(({ title }) => title)).size).toBe(frames.length);
   });
 
+  it("shows a frame it has on the project page", () => {
+    if (spec.pageFrame === undefined) return;
+    expect(frames.map(({ title }) => title)).toContain(spec.pageFrame);
+  });
+
   it("joins the frames edge to edge", () => {
     const { frames: placed, links } = layoutBoard(spec);
     links.forEach(({ points }, index) => {

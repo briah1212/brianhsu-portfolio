@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { Container } from "@/components/site/Container";
 import { Icon } from "@/components/site/Icon";
+import { PhoneBooth } from "@/components/site/PhoneBooth";
 import { CONTACT, PROFILE } from "@/content/profile";
 import { pageMetadata } from "@/lib/siteMetadata";
 
@@ -49,15 +49,7 @@ export default function ContactPage() {
           ))}
         </ul>
       </div>
-      <Image
-        src="/site/phone-booth.webp"
-        alt="Me on the phone in a red phone booth in London"
-        width={1000}
-        height={1525}
-        sizes="360px"
-        preload
-        className="mx-auto h-auto w-[360px] max-w-full animate-pop drop-shadow-[0_6px_0_var(--color-navy)] [animation-delay:160ms]"
-      />
+      <PhoneBooth className="mx-auto w-[540px] max-w-full animate-pop [animation-delay:160ms]" />
     </Container>
   );
 }

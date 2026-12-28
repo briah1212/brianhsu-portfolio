@@ -22,12 +22,15 @@ interface BoardViewerProps {
   name: string;
   bounds: Rect;
   sections: readonly BoardSection[];
+  /**
+   * Which section the page shows while the board is closed. The second one
+   * when left out: "How it works" on most boards.
+   */
+  pageSection?: number;
   /** The board itself, already drawn by the server. */
   children: React.ReactNode;
 }
 
-/** The page shows the second section, "How it works" on most boards. */
-const PAGE_SECTION = 1;
 const MAP_WIDTH = 196;
 const ZOOM_STEP = 1.3;
 /** Screen pixels an arrow key moves the board. */
@@ -53,6 +56,7 @@ export function BoardViewer({
   name,
   bounds,
   sections,
+  pageSection = 1,
   children,
 }: BoardViewerProps) {
   /** "closing" keeps the full board drawn while it shrinks back. */
@@ -73,7 +77,7 @@ export function BoardViewer({
 
   const isOpen = phase === "open";
   const mapScale = MAP_WIDTH / bounds.width;
-  const pageSection = sections[PAGE_SECTION];
+  const shown = sections[pageSection];
 
   useLayoutEffect(() => {
     const [slot, viewport, world] = [
@@ -87,7 +91,7 @@ export function BoardViewer({
       viewport,
       world,
       bounds: grow(bounds, [30, 20, 30, 30]),
-      pageFrame: pageSection,
+      pageFrame: shown,
       map: { x: bounds.x, y: bounds.y, scale: mapScale },
       onScale: setScale,
     });
@@ -199,14 +203,14 @@ export function BoardViewer({
           className="board-world absolute left-0 top-0 size-0 origin-top-left"
           style={{
             // site.css works out the resting place from these.
-            ["--frame-x" as string]: pageSection.x,
-            ["--frame-y" as string]: pageSection.y,
-            ["--frame-width" as string]: pageSection.width,
-            ["--frame-height" as string]: pageSection.height,
+            ["--frame-x" as string]: shown.x,
+            ["--frame-y" as string]: shown.y,
+            ["--frame-width" as string]: shown.width,
+            ["--frame-height" as string]: shown.height,
             // On the page only one section shows, even when a neighbor would fit.
             clipPath:
               phase === "closed"
-                ? clipTo(grow(pageSection, [60, 130, 60, 60]))
+                ? clipTo(grow(shown, [60, 130, 60, 60]))
                 : undefined,
           }}
         >

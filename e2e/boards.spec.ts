@@ -179,6 +179,49 @@ for (const width of [1440, 800, 390]) {
   });
 }
 
+for (const [slug, { pageFrame, rows }] of Object.entries(BOARDS)) {
+  test(`${slug}: the page shows the section its board picks`, async ({
+    page,
+  }) => {
+    await page.goto(`/projects/${slug}`);
+    await settled(page);
+    const shown = await page.evaluate(() => {
+      const board = document.querySelector("[data-board]")!;
+      const { left, right, top, bottom } = board.getBoundingClientRect();
+      return [...board.querySelectorAll("[data-board-frame]")].flatMap(
+        (frame) => {
+          const box = frame.getBoundingClientRect();
+          const isInside =
+            box.left >= left &&
+            box.right <= right &&
+            box.top >= top &&
+            box.bottom <= bottom;
+          return isInside ? frame.getAttribute("aria-label") : [];
+        },
+      );
+    });
+    const titles = rows.flatMap((row) => row.frames.map(({ title }) => title));
+    expect(shown).toEqual([pageFrame ?? titles[1]]);
+  });
+}
+
+test("a board that starts on its last section zooms out to all of them", async ({
+  page,
+}) => {
+  const { rows, pageFrame } = BOARDS["skyway-gateway"];
+  const titles = rows.flatMap((row) => row.frames.map(({ title }) => title));
+  expect(pageFrame).toBe(titles.at(-1));
+  await page.goto("/projects/skyway-gateway");
+  const atRest = await settled(page);
+  await openButton(page).click();
+  const opened = await settled(page);
+  expect(opened.scale).toBeLessThan(atRest.scale);
+  for (const title of titles)
+    await expect(
+      page.locator(`[data-board-frame][aria-label="${title}"]`),
+    ).toBeInViewport({ ratio: 0.99 });
+});
+
 test("a board opens full screen and closes back into the page", async ({
   page,
 }) => {

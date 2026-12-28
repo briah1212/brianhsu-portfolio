@@ -165,6 +165,11 @@ export interface BoardFrame {
 export interface BoardSpec {
   /** One word or two between each frame and the next: "so I made". */
   links: readonly string[];
-  /** At most four frames in all. The page shows the second one. */
+  /**
+   * Title of the frame the project page shows before the board is opened.
+   * The second one when left out.
+   */
+  pageFrame?: string;
+  /** At most four frames in all. */
   rows: readonly { height: number; frames: readonly BoardFrame[] }[];
 }

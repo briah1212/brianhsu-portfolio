@@ -36,7 +36,7 @@ npm run test:e2e   # Playwright against that build; `npx playwright install chro
 - `src/content/profile.ts` - the single source of truth for Brian's name, links, experience, education and skills on the website and in the chatbot.
 - `src/content/projects/` - one file per project, listed in order in `index.ts`. The list, the pages, next and previous, and the chatbot read from it. `src/content/content.test.ts` fails on a repeated slug, a missing image, empty alt text or a leftover draft note.
 - A project with a `mac` field shows up on the Mac, in the Projects folder and in Terminal. A class gets a folder with a note from `src/content/notes/`, which never contains code. Any other project opens an app of its own (`MacDemo` in `types.ts`).
-- `src/content/boards/` - one board per project page, written as data with the helpers in `items.ts` and listed in `index.ts` by slug. Four sections at most.
+- `src/content/boards/` - one board per project page, written as data with the helpers in `items.ts` and listed in `index.ts` by slug. Four sections at most. The page shows the second one unless `pageFrame` names another.
 - `src/lib/chatPrompt.ts` - builds the chatbot's system prompt from the data above and sanitizes incoming chat history.
 - `src/app/(site)/` and `src/components/site/` - the website, with its own fonts, theme values and styles in `site.css`.
 - `src/components/board/` - draws a board at build time (`BoardCanvas`), and pans and zooms it (`BoardViewer`, `boardMotion.ts`, `gestures.ts`, with the math in `camera.ts`). `boards.test.ts` and `e2e/boards.spec.ts` fail on overlaps, text that does not fit, a fifth section or an arrow to nowhere.
