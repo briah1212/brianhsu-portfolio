@@ -16,7 +16,7 @@ const path = (x: number, id: string, held: readonly string[]): BoardItem[] => [
 ];
 
 export const operatingSystemsBoard: BoardSpec = {
-  links: ["the parts", "what we did", "for example"],
+  links: ["the parts", "my part", "for example"],
   rows: [
     {
       height: 1040,
@@ -45,7 +45,7 @@ export const operatingSystemsBoard: BoardSpec = {
             note(
               [64, 656, 752, 320],
               "sun",
-              "The course keeps solutions private, so there's no code here. This board covers the ideas and how the pieces fit together.",
+              "The course keeps solutions private, so there's no code here. This board covers the ideas and the pieces I worked on.",
               { size: 28, tilt: -0.6 },
             ),
           ],
@@ -187,25 +187,25 @@ export const operatingSystemsBoard: BoardSpec = {
       height: 1000,
       frames: [
         {
-          title: "What we did",
+          title: "What I did",
           width: 1160,
           items: [
             card(
               [64, 64, 1032, 248],
               "Threads",
-              "We wrote the ready queue, join and the interrupt handlers, then debugged the segfaults that showed up on the course machines.",
+              "I wrote the ready queue, join and the interrupt handlers, then debugged the segfaults that showed up on the course machines.",
               { fill: "sun", titleSize: 32, bodySize: 24 },
             ),
             card(
               [64, 376, 1032, 248],
               "Memory",
-              "We built the page tables, then tested file pages that cross a boundary, the edges of the address space, and old page table entries left after a program ends.",
+              "I wrote test cases for the pager: file pages that cross a boundary, the edges of the address space, and old page table entries left after a program ends.",
               { fill: "sky", titleSize: 32, bodySize: 24 },
             ),
             card(
               [64, 688, 1032, 248],
               "Files",
-              "We built the sockets, the request parsing, the helpers that create files and find free blocks, and the locking on each path.",
+              "I built the socket setup and request parsing, and the helpers that create files and find free blocks.",
               { fill: "lake", titleSize: 32, bodySize: 24 },
             ),
           ],

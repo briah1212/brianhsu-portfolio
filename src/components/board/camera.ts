@@ -100,6 +100,20 @@ export function pageCamera({ width, height }: Size, frame: Rect): Camera {
   };
 }
 
+/** The widest the site's column gets, inside the border. */
+const PAGE_WIDTH = 1132;
+
+/**
+ * The shape of the board on the page. 16 by 10, or taller for a narrow frame,
+ * so that it fills the width with no empty space beside it.
+ */
+export function pageAspect(frame: Pick<Rect, "width" | "height">) {
+  const scale = (PAGE_WIDTH - 44) / frame.width;
+  const height =
+    28 + Math.max(78 + frame.height * scale, (frame.height + 118) * scale);
+  return Math.min(16 / 10, PAGE_WIDTH / height);
+}
+
 /** Where the board's own (0, 0) lands on screen. */
 export function boardOrigin(camera: Camera, { width, height }: Size) {
   return {

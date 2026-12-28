@@ -10,6 +10,7 @@ import {
 import { Icon } from "@/components/site/Icon";
 import { BoardControls } from "./BoardControls";
 import { BoardMotion } from "./boardMotion";
+import { pageAspect } from "./camera";
 import { listenForGestures } from "./gestures";
 import type { Rect } from "./layout";
 
@@ -178,7 +179,8 @@ export function BoardViewer({
   return (
     <div
       ref={slotRef}
-      className="relative aspect-[16/10] min-h-[300px] w-full rounded-panel border-2 border-navy bg-mist shadow-panel"
+      style={{ aspectRatio: pageAspect(shown) }}
+      className="relative min-h-[300px] w-full rounded-panel border-2 border-navy bg-mist shadow-panel"
     >
       <p className="sr-only">
         A board in {sections.length} parts:{" "}

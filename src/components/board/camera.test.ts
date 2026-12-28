@@ -6,6 +6,7 @@ import {
   fitCamera,
   MAX_SCALE,
   mixCameras,
+  pageAspect,
   pageCamera,
   sectionCamera,
   zoomAt,
@@ -148,5 +149,20 @@ describe("arrows", () => {
 
   it("fails on an item that is not there", () => {
     expect(() => arrowPoints({ from: "a", to: "z" }, items)).toThrow('"z"');
+  });
+});
+
+describe("the shape of the board on the page", () => {
+  it("is 16 by 10 for a wide section", () => {
+    expect(pageAspect({ width: 1980, height: 1000 })).toBe(16 / 10);
+  });
+
+  it("is taller for a narrow section, which then fills the width", () => {
+    const frame = { x: 0, y: 0, width: 1420, height: 1000 };
+    const width = 1132;
+    const height = width / pageAspect(frame);
+    expect(height).toBeGreaterThan(width / 1.6);
+    const { scale } = pageCamera({ width, height }, frame);
+    expect(frame.width * scale).toBeCloseTo(width - 44);
   });
 });
