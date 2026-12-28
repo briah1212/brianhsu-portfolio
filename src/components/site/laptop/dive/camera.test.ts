@@ -63,5 +63,8 @@ describe("the way into the laptop", () => {
   it("dims the room from Home's own color", () => {
     expect(roomColorAt(0)).toEqual([228, 237, 243]);
     expect(roomColorAt(9)).toEqual([7, 9, 24]);
+    // At night it starts dark, or it would flash.
+    expect(roomColorAt(0, true)).toEqual([11, 16, 38]);
+    expect(roomColorAt(9, true)).toEqual([7, 9, 24]);
   });
 });

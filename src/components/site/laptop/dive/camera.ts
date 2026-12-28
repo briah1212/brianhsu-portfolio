@@ -198,10 +198,16 @@ const ROOM: readonly (readonly [number, Vector])[] = [
   [1.15, [18, 25, 58]],
   [1.5, [7, 9, 24]],
 ];
-export function roomColorAt(seconds: number): Vector {
-  const next = ROOM.findIndex(([at]) => at > seconds);
-  if (next <= 0) return (next ? ROOM[ROOM.length - 1] : ROOM[0])[1];
-  const [[from, a], [to, b]] = [ROOM[next - 1], ROOM[next]];
+/** The same room with its lights off already. */
+const DARK_ROOM: typeof ROOM = [
+  [0, [11, 16, 38]],
+  [1.5, [7, 9, 24]],
+];
+export function roomColorAt(seconds: number, isNight = false): Vector {
+  const room = isNight ? DARK_ROOM : ROOM;
+  const next = room.findIndex(([at]) => at > seconds);
+  if (next <= 0) return (next ? room[room.length - 1] : room[0])[1];
+  const [[from, a], [to, b]] = [room[next - 1], room[next]];
   const k = (seconds - from) / (to - from);
   return blend(a, b, k);
 }

@@ -20,7 +20,7 @@ export function Nav() {
       : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header>
+    <header className="relative z-10">
       <Container className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-3.5 pt-[22px]">
         <Link
           href="/"
