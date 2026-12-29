@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { Button } from "@/components/site/Button";
 import { Container } from "@/components/site/Container";
-import { Mascot } from "@/components/site/Mascot";
 import { Timeline } from "@/components/site/Timeline";
 import { CONTACT, EXPERIENCES, PROFILE, SKILLS } from "@/content/profile";
 import { pageMetadata } from "@/lib/siteMetadata";
@@ -30,7 +29,7 @@ export default function AboutPage() {
             Resume (PDF)
           </Button>
         </div>
-        <div className="relative max-w-[380px] flex-[1_1_280px]">
+        <div className="max-w-[380px] flex-[1_1_280px]">
           <Image
             src="/site/headshot.webp"
             alt={PROFILE.name}
@@ -40,7 +39,6 @@ export default function AboutPage() {
             preload
             className="aspect-[4/5] w-full rounded-[28px] border-2 border-navy object-cover object-[50%_45%] shadow-photo"
           />
-          <Mascot size={124} className="absolute -bottom-[34px] -right-4" />
         </div>
       </div>
 

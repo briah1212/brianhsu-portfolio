@@ -63,7 +63,7 @@ export const EXPERIENCES = [
     org: "University of Michigan, Student Life",
     period: "Jan 2025 to May 2026",
     detail:
-      "Basically, I fixed TVs on campus. I learned how to diagnose and troubleshoot all kinds of devices, and worked with the school to install new systems.",
+      "Repaired TVs across campus, diagnosed and troubleshot a wide range of devices, and worked with the university to install new systems.",
   },
   {
     role: "Business Consultant",
