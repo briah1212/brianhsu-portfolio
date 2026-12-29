@@ -63,14 +63,14 @@ export const EXPERIENCES = [
     org: "University of Michigan, Student Life",
     period: "Jan 2025 to May 2026",
     detail:
-      "Repaired TVs across campus, diagnosed and troubleshot a wide range of devices, and worked with the university to install new systems.",
+      "Diagnosed, troubleshot and repaired AV systems across campus, including displays and Crestron control systems, and worked with the university to install new AV infrastructure.",
   },
   {
     role: "Business Consultant",
     org: "Wootera, Prague",
     period: "Aug 2025 to Dec 2025",
     detail:
-      "A lot of business buzzwords: market research, evaluation, and surveys to measure feasibility. We put it all together in a business packet for the company, and built the prototype too.",
+      "Conducted market research, evaluation and feasibility surveys, compiled the findings into a business packet for the company, and built the prototype.",
   },
   {
     role: "Scientific Computing Engineer Intern",
